@@ -4,6 +4,7 @@ import { WikiPanel } from '@renderer/components/wiki/wiki-panel.tsx'
 import { NavigationProvider, useNavigation } from '@renderer/navigation/navigation-context.tsx'
 import { GoalPage } from '@renderer/pages/goal-page.tsx'
 import { HomePage } from '@renderer/pages/home-page.tsx'
+import { MaterialsPage } from '@renderer/pages/materials-page.tsx'
 import { SettingsPage } from '@renderer/pages/settings-page.tsx'
 import { WalletPage } from '@renderer/pages/wallet-page.tsx'
 import { useSession } from '@renderer/session/session-context.tsx'
@@ -20,6 +21,8 @@ function CurrentPage() {
       return <GoalPage key={route.setId} setId={route.setId} />
     case 'wallet':
       return <WalletPage />
+    case 'materials':
+      return <MaterialsPage />
     case 'settings':
       return <SettingsPage tab={route.tab} />
   }

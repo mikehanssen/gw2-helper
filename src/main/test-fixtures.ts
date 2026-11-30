@@ -52,6 +52,7 @@ export function buildGw2Client(overrides: Partial<Gw2Client> = {}): Gw2Client {
     getAccountMasteries: async () => [],
     getAccountRecipes: async () => [],
     getLegendaryArmory: async () => [],
+    getMaterialCategories: async () => [],
     getPrices: async () => [],
     getItems: async () => [],
     getCurrencies: async () => [],

@@ -1,5 +1,6 @@
 import type { AccountSummary } from '@shared/account.ts'
 import type { InventoryIndex } from '@shared/inventory.ts'
+import type { MaterialStorage } from '@shared/materials.ts'
 import type { HistoryEntry } from '@shared/legendary/eta/rates.ts'
 import type { WalletOverview } from '@shared/wallet.ts'
 import type { EtaSettings, ProgressSnapshot, SetId, TrackerState, Weight } from '@shared/legendary/tracker-types.ts'
@@ -32,7 +33,8 @@ export const IPC_CHANNELS = {
   /** Main → renderer push of the panel's navigation state. */
   wikiState: 'wiki:state',
   inventoryIndex: 'inventory:index',
-  walletOverview: 'wallet:overview'
+  walletOverview: 'wallet:overview',
+  materialStorage: 'materials:storage'
 } as const
 
 /** API exposed on `window.gwHelper` by the preload script. */
@@ -63,6 +65,10 @@ export interface GwHelperApi {
   wallet: {
     /** All currencies with the account's balances; cached for 5 minutes unless `force`. */
     getOverview: (input: { accountId: string; force: boolean }) => Promise<IpcResult<WalletOverview>>
+  }
+  materials: {
+    /** Current material storage grouped by category, including empty slots. */
+    getStorage: (accountId: string) => Promise<IpcResult<MaterialStorage>>
   }
   /** In-app wiki panel; only wiki.guildwars2.com URLs are accepted. */
   wiki: {

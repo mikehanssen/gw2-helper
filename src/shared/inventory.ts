@@ -34,7 +34,8 @@ export function isInventoryStale(fetchedAt: string, now: Date): boolean {
   return now.getTime() - Date.parse(fetchedAt) >= INVENTORY_CACHE_TTL_MS
 }
 
-function normalize(text: string): string {
+/** Lower-cases and strips accents so "Énergie" matches "energie". */
+export function normalizeSearchText(text: string): string {
   return text.toLocaleLowerCase().normalize('NFKD').replace(/[̀-ͯ]/g, '').trim()
 }
 
@@ -43,14 +44,14 @@ function normalize(text: string): string {
  * with the query rank first, then larger stacks. A numeric query also matches the item ID.
  */
 export function searchInventory(index: InventoryIndex, query: string, limit: number): InventoryEntry[] {
-  const needle = normalize(query)
+  const needle = normalizeSearchText(query)
   if (needle === '') return []
   const words = needle.split(/\s+/)
   const asId = /^\d+$/.test(needle) ? Number(needle) : null
 
   return index.entries
     .map((entry) => {
-      const name = normalize(entry.name)
+      const name = normalizeSearchText(entry.name)
       const isMatch = entry.itemId === asId || words.every((word) => name.includes(word))
       const rank = entry.itemId === asId || name === needle ? 0 : name.startsWith(needle) ? 1 : 2
       return { entry, isMatch, rank }

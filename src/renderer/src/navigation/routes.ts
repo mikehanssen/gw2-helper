@@ -6,6 +6,7 @@ export type Route =
   | { name: 'home' }
   | { name: 'goal'; setId: SetId }
   | { name: 'wallet' }
+  | { name: 'materials' }
   | { name: 'settings'; tab: SettingsTab }
 
 export const HOME_ROUTE: Route = { name: 'home' }

@@ -11,6 +11,7 @@ import { createFileItemDetailsRepository } from '@main/inventory/item-details-re
 import { registerAccountHandlers } from '@main/ipc/register-account-handlers.ts'
 import { registerInventoryHandlers } from '@main/ipc/register-inventory-handlers.ts'
 import { registerWalletHandlers } from '@main/ipc/register-wallet-handlers.ts'
+import { registerMaterialsHandlers } from '@main/ipc/register-materials-handlers.ts'
 import { registerTrackerHandlers } from '@main/ipc/register-tracker-handlers.ts'
 import { registerWikiHandlers } from '@main/ipc/register-wiki-handlers.ts'
 import { createSenderValidator } from '@main/ipc/trusted-sender.ts'
@@ -20,6 +21,7 @@ import { createProgressService } from '@main/legendary/progress-service.ts'
 import { createFileTrackerStateRepository } from '@main/legendary/tracker-state-repository.ts'
 import { logger } from '@main/logger.ts'
 import { createWalletService } from '@main/wallet/wallet-service.ts'
+import { createMaterialStorageService } from '@main/materials/material-storage-service.ts'
 import { createWikiPanel } from '@main/wiki/wiki-panel.ts'
 import type { WikiPanel } from '@main/wiki/wiki-panel.ts'
 
@@ -38,6 +40,8 @@ let wikiPanel: WikiPanel | null = null
 const RENDERER_INDEX_PATH = join(__dirname, '../renderer/index.html')
 /** electron-vite sets this in dev; it is ignored in packaged builds. */
 const DEV_SERVER_URL = !app.isPackaged ? (process.env['ELECTRON_RENDERER_URL'] ?? null) : null
+/** Packaged builds get their icon from electron-builder (build/); in dev, Electron would show its own. */
+const DEV_ICON_PATH = !app.isPackaged ? join(__dirname, '../../build/icon.png') : undefined
 
 function isAllowedExternalUrl(url: string): boolean {
   return EXTERNAL_LINK_ALLOWLIST.some((origin) => url === origin || url.startsWith(`${origin}/`))
@@ -48,6 +52,7 @@ function createMainWindow(): BrowserWindow {
     ...WINDOW_SIZE,
     show: false,
     title: 'GW Helper',
+    icon: DEV_ICON_PATH,
     backgroundColor: '#14161a',
     webPreferences: {
       preload: join(__dirname, '../preload/index.js'),
@@ -87,6 +92,7 @@ function createMainWindow(): BrowserWindow {
 }
 
 app.whenReady().then(() => {
+  if (DEV_ICON_PATH) app.dock?.setIcon(DEV_ICON_PATH)
   const userDataPath = app.getPath('userData')
   const gw2Client = createGw2Client()
   const trackerStateRepository = createFileTrackerStateRepository(join(userDataPath, TRACKER_FILE_NAME))
@@ -111,11 +117,17 @@ app.whenReady().then(() => {
   })
   const priceService = createPriceService({ gw2Client })
   const walletService = createWalletService({ gw2Client, getApiKey: accountService.getApiKey })
+  const itemDetails = createFileItemDetailsRepository(join(userDataPath, ITEM_DETAILS_FILE_NAME))
   const inventoryService = createInventoryService({
     gw2Client,
     getApiKey: accountService.getApiKey,
     cache: inventoryCache,
-    itemDetails: createFileItemDetailsRepository(join(userDataPath, ITEM_DETAILS_FILE_NAME))
+    itemDetails
+  })
+  const materialStorageService = createMaterialStorageService({
+    gw2Client,
+    getApiKey: accountService.getApiKey,
+    itemDetails
   })
 
   const isTrustedSender = createSenderValidator(RENDERER_INDEX_PATH, DEV_SERVER_URL)
@@ -123,6 +135,7 @@ app.whenReady().then(() => {
   registerWikiHandlers(() => wikiPanel, isTrustedSender)
   registerInventoryHandlers(inventoryService, isTrustedSender)
   registerWalletHandlers(walletService, isTrustedSender)
+  registerMaterialsHandlers(materialStorageService, isTrustedSender)
   registerTrackerHandlers(
     { accountService, progressService, trackerStateRepository, historyRepository, priceService },
     isTrustedSender

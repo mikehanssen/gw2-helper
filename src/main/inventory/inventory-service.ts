@@ -3,7 +3,8 @@ import type { InventoryEntry, InventoryIndex, ItemLocation } from '@shared/inven
 import type { Gw2Client } from '@main/gw2/gw2-client.ts'
 import type { Gw2Character, ItemSlots } from '@main/gw2/gw2-schemas.ts'
 import type { InventoryCacheRepository } from '@main/inventory/inventory-cache-repository.ts'
-import type { CachedItemDetails, ItemDetailsRepository } from '@main/inventory/item-details-repository.ts'
+import { createItemDetailsResolver } from '@main/inventory/item-details-resolver.ts'
+import type { ItemDetailsRepository } from '@main/inventory/item-details-repository.ts'
 
 export interface InventoryService {
   /** Returns the cached index unless it is 15+ minutes old or `force` is set. */
@@ -64,20 +65,7 @@ export function createInventoryService({
   // Concurrent searches while a rebuild is running share it instead of hitting the API again.
   const inFlight = new Map<string, Promise<InventoryIndex>>()
 
-  async function resolveDetails(itemIds: readonly number[]): Promise<Map<number, CachedItemDetails>> {
-    const known = await itemDetails.findMany(itemIds)
-    const missing = itemIds.filter((id) => !known.has(id))
-    if (missing.length === 0) return known
-
-    const fetched = new Map(
-      (await gw2Client.getItems(missing)).map((item) => [
-        item.id,
-        { name: item.name, icon: item.icon ?? null, rarity: item.rarity ?? null }
-      ])
-    )
-    await itemDetails.saveMany(fetched)
-    return new Map([...known, ...fetched])
-  }
+  const resolveDetails = createItemDetailsResolver(gw2Client, itemDetails)
 
   async function build(accountId: string): Promise<InventoryIndex> {
     const apiKey = await getApiKey(accountId)

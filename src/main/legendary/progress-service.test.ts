@@ -24,8 +24,8 @@ describe('createProgressService', () => {
   it('test_getSnapshot_itemsAcrossSources_sumsTrackedOnly', async () => {
     const { service } = buildService({
       getMaterials: async () => [
-        { id: 1, count: 10 },
-        { id: 999, count: 5 }
+        { id: 1, category: 5, count: 10 },
+        { id: 999, category: 5, count: 5 }
       ],
       getBank: async () => [{ id: 1, count: 2 }, null],
       getSharedInventory: async () => [null, { id: 2, count: 1 }],
@@ -174,7 +174,7 @@ describe('createProgressService', () => {
       getWallet: async () => {
         throw new Error('wallet down')
       },
-      getMaterials: async () => [{ id: 1, count: 4 }]
+      getMaterials: async () => [{ id: 1, category: 5, count: 4 }]
     })
 
     const snapshot = await service.getSnapshot('account-guid-1')
