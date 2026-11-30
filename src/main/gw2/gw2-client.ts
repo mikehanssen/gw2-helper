@@ -9,6 +9,7 @@ import {
   errorBodySchema,
   legendaryArmorySchema,
   itemDetailsSchema,
+  materialCategoriesSchema,
   materialsSchema,
   pricesSchema,
   sharedInventorySchema,
@@ -24,6 +25,8 @@ import type {
   ItemPrice,
   ItemSlots,
   ItemStack,
+  MaterialCategory,
+  MaterialStack,
   TokenInfo,
   WalletEntry
 } from '@main/gw2/gw2-schemas.ts'
@@ -50,7 +53,7 @@ export class Gw2ApiError extends Error {
 export interface Gw2Client {
   getTokenInfo: (apiKey: string) => Promise<TokenInfo>
   getAccount: (apiKey: string) => Promise<Gw2Account>
-  getMaterials: (apiKey: string) => Promise<ItemStack[]>
+  getMaterials: (apiKey: string) => Promise<MaterialStack[]>
   getBank: (apiKey: string) => Promise<ItemSlots>
   getSharedInventory: (apiKey: string) => Promise<ItemSlots>
   /** All characters with bags and crafting disciplines. */
@@ -62,6 +65,8 @@ export interface Gw2Client {
   getLegendaryArmory: (apiKey: string) => Promise<ItemStack[]>
   /** Public Trading Post prices; sent without the API key. */
   getPrices: (itemIds: readonly number[]) => Promise<ItemPrice[]>
+  /** Public material storage categories with their item IDs in in-game order. */
+  getMaterialCategories: () => Promise<MaterialCategory[]>
   /** Public item names and icons, fetched in pages of 200; unknown IDs are simply absent. */
   getItems: (itemIds: readonly number[]) => Promise<ItemDetails[]>
 }
@@ -140,6 +145,7 @@ export function createGw2Client(fetchImpl: typeof fetch = fetch): Gw2Client {
     getAccountRecipes: (apiKey) => authorizedGet(fetchImpl, '/account/recipes', apiKey, accountRecipesSchema),
     getLegendaryArmory: (apiKey) =>
       authorizedGet(fetchImpl, '/account/legendaryarmory', apiKey, legendaryArmorySchema),
+    getMaterialCategories: () => get(fetchImpl, '/materials?ids=all', null, materialCategoriesSchema),
     getPrices: (itemIds) => getPrices(fetchImpl, itemIds),
     getItems: (itemIds) => getItems(fetchImpl, itemIds)
   }

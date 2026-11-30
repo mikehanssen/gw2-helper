@@ -95,6 +95,27 @@ describe('createGw2Client', () => {
     ])
   })
 
+  it('test_getMaterials_bindingAndExtraFields_keepCategory', async () => {
+    const fetchMock = vi
+      .fn<typeof fetch>()
+      .mockResolvedValue(jsonResponse([{ id: 19721, category: 37, binding: 'Account', count: 0 }]))
+
+    await expect(createGw2Client(fetchMock).getMaterials(VALID_API_KEY)).resolves.toEqual([
+      { id: 19721, category: 37, count: 0 }
+    ])
+  })
+
+  it('test_getMaterialCategories_publicEndpoint_requestsAllWithoutKey', async () => {
+    const category = { id: 5, name: 'Basic Crafting Materials', items: [19699], order: 0 }
+    const fetchMock = vi.fn<typeof fetch>().mockResolvedValue(jsonResponse([category]))
+
+    await expect(createGw2Client(fetchMock).getMaterialCategories()).resolves.toEqual([category])
+
+    const [url, init] = fetchMock.mock.calls[0] ?? []
+    expect(url).toBe('https://api.guildwars2.com/v2/materials?ids=all')
+    expect(new Headers(init?.headers).has('Authorization')).toBe(false)
+  })
+
   it('test_getPrices_publicEndpoint_sendsNoAuthorizationHeader', async () => {
     const fetchMock = vi
       .fn<typeof fetch>()

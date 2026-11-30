@@ -10,6 +10,7 @@ import { createInventoryService } from '@main/inventory/inventory-service.ts'
 import { createFileItemDetailsRepository } from '@main/inventory/item-details-repository.ts'
 import { registerAccountHandlers } from '@main/ipc/register-account-handlers.ts'
 import { registerInventoryHandlers } from '@main/ipc/register-inventory-handlers.ts'
+import { registerMaterialsHandlers } from '@main/ipc/register-materials-handlers.ts'
 import { registerTrackerHandlers } from '@main/ipc/register-tracker-handlers.ts'
 import { registerWikiHandlers } from '@main/ipc/register-wiki-handlers.ts'
 import { createSenderValidator } from '@main/ipc/trusted-sender.ts'
@@ -18,6 +19,7 @@ import { createFileProgressHistoryRepository } from '@main/legendary/progress-hi
 import { createProgressService } from '@main/legendary/progress-service.ts'
 import { createFileTrackerStateRepository } from '@main/legendary/tracker-state-repository.ts'
 import { logger } from '@main/logger.ts'
+import { createMaterialStorageService } from '@main/materials/material-storage-service.ts'
 import { createWikiPanel } from '@main/wiki/wiki-panel.ts'
 import type { WikiPanel } from '@main/wiki/wiki-panel.ts'
 
@@ -111,17 +113,24 @@ app.whenReady().then(() => {
     onSnapshot: historyRepository.record
   })
   const priceService = createPriceService({ gw2Client })
+  const itemDetails = createFileItemDetailsRepository(join(userDataPath, ITEM_DETAILS_FILE_NAME))
   const inventoryService = createInventoryService({
     gw2Client,
     getApiKey: accountService.getApiKey,
     cache: inventoryCache,
-    itemDetails: createFileItemDetailsRepository(join(userDataPath, ITEM_DETAILS_FILE_NAME))
+    itemDetails
+  })
+  const materialStorageService = createMaterialStorageService({
+    gw2Client,
+    getApiKey: accountService.getApiKey,
+    itemDetails
   })
 
   const isTrustedSender = createSenderValidator(RENDERER_INDEX_PATH, DEV_SERVER_URL)
   registerAccountHandlers(accountService, isTrustedSender)
   registerWikiHandlers(() => wikiPanel, isTrustedSender)
   registerInventoryHandlers(inventoryService, isTrustedSender)
+  registerMaterialsHandlers(materialStorageService, isTrustedSender)
   registerTrackerHandlers(
     { accountService, progressService, trackerStateRepository, historyRepository, priceService },
     isTrustedSender

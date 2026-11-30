@@ -4,6 +4,7 @@ import { WikiPanel } from '@renderer/components/wiki/wiki-panel.tsx'
 import { NavigationProvider, useNavigation } from '@renderer/navigation/navigation-context.tsx'
 import { GoalPage } from '@renderer/pages/goal-page.tsx'
 import { HomePage } from '@renderer/pages/home-page.tsx'
+import { MaterialsPage } from '@renderer/pages/materials-page.tsx'
 import { SettingsPage } from '@renderer/pages/settings-page.tsx'
 import { useSession } from '@renderer/session/session-context.tsx'
 import { SyncProvider } from '@renderer/sync/sync-context.tsx'
@@ -17,6 +18,8 @@ function CurrentPage() {
     case 'goal':
       // Keyed so per-goal UI state (open phases, selected chip) resets when switching sets.
       return <GoalPage key={route.setId} setId={route.setId} />
+    case 'materials':
+      return <MaterialsPage />
     case 'settings':
       return <SettingsPage tab={route.tab} />
   }

@@ -27,7 +27,7 @@ describe('createInventoryService', () => {
 
   function buildClient(overrides: Partial<Gw2Client> = {}): Gw2Client {
     return buildGw2Client({
-      getMaterials: async () => [{ id: ECTO, count: 250 }],
+      getMaterials: async () => [{ id: ECTO, category: 37, count: 250 }],
       getBank: async () => [{ id: ECTO, count: 10 }, null, { id: CLOVER, count: 2 }],
       getSharedInventory: async () => [null, { id: CLOVER, count: 1 }],
       getCharacters: async () => [
@@ -120,7 +120,7 @@ describe('createInventoryService', () => {
   })
 
   it('test_getIndex_concurrentRebuilds_shareOneFetch', async () => {
-    const getMaterials = vi.fn(async () => [{ id: ECTO, count: 1 }])
+    const getMaterials = vi.fn(async () => [{ id: ECTO, category: 37, count: 1 }])
     const { service } = buildService(buildClient({ getMaterials }))
 
     await Promise.all([service.getIndex('a', { force: true }), service.getIndex('a', { force: true })])
