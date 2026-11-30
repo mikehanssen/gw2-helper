@@ -54,7 +54,7 @@ export const NAV_GROUPS: readonly NavGroupConfig[] = [
     id: 'account',
     label: 'Account',
     items: [
-      { id: 'wallet', label: 'Wallet', icon: Coins, status: 'soon' },
+      { id: 'wallet', label: 'Wallet', icon: Coins, route: { name: 'wallet' }, status: 'ready' },
       { id: 'materials', label: 'Materials', icon: Backpack, status: 'soon' },
       { id: 'characters', label: 'Characters', icon: Users, status: 'soon' }
     ]

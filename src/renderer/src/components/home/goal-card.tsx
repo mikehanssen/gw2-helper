@@ -1,5 +1,5 @@
 import { Shield } from 'lucide-react'
-import { formatWeeks } from '@renderer/components/goal/format.ts'
+import { formatWeeks } from '@renderer/lib/format.ts'
 import { SegmentedBar } from '@renderer/components/ui/segmented-bar.tsx'
 import type { SegmentState } from '@renderer/components/ui/segmented-bar.tsx'
 import { useNavigation } from '@renderer/navigation/navigation-context.tsx'

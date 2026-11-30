@@ -5,6 +5,7 @@ import { NavigationProvider, useNavigation } from '@renderer/navigation/navigati
 import { GoalPage } from '@renderer/pages/goal-page.tsx'
 import { HomePage } from '@renderer/pages/home-page.tsx'
 import { SettingsPage } from '@renderer/pages/settings-page.tsx'
+import { WalletPage } from '@renderer/pages/wallet-page.tsx'
 import { useSession } from '@renderer/session/session-context.tsx'
 import { SyncProvider } from '@renderer/sync/sync-context.tsx'
 import { WikiProvider } from '@renderer/wiki/wiki-context.tsx'
@@ -17,6 +18,8 @@ function CurrentPage() {
     case 'goal':
       // Keyed so per-goal UI state (open phases, selected chip) resets when switching sets.
       return <GoalPage key={route.setId} setId={route.setId} />
+    case 'wallet':
+      return <WalletPage />
     case 'settings':
       return <SettingsPage tab={route.tab} />
   }

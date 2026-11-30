@@ -10,6 +10,7 @@ import { createInventoryService } from '@main/inventory/inventory-service.ts'
 import { createFileItemDetailsRepository } from '@main/inventory/item-details-repository.ts'
 import { registerAccountHandlers } from '@main/ipc/register-account-handlers.ts'
 import { registerInventoryHandlers } from '@main/ipc/register-inventory-handlers.ts'
+import { registerWalletHandlers } from '@main/ipc/register-wallet-handlers.ts'
 import { registerTrackerHandlers } from '@main/ipc/register-tracker-handlers.ts'
 import { registerWikiHandlers } from '@main/ipc/register-wiki-handlers.ts'
 import { createSenderValidator } from '@main/ipc/trusted-sender.ts'
@@ -18,6 +19,7 @@ import { createFileProgressHistoryRepository } from '@main/legendary/progress-hi
 import { createProgressService } from '@main/legendary/progress-service.ts'
 import { createFileTrackerStateRepository } from '@main/legendary/tracker-state-repository.ts'
 import { logger } from '@main/logger.ts'
+import { createWalletService } from '@main/wallet/wallet-service.ts'
 import { createWikiPanel } from '@main/wiki/wiki-panel.ts'
 import type { WikiPanel } from '@main/wiki/wiki-panel.ts'
 
@@ -96,6 +98,7 @@ app.whenReady().then(() => {
     cipher: createSafeStorageCipher(),
     onRemoved: async (accountId) => {
       progressService.clear(accountId)
+      walletService.clear(accountId)
       await trackerStateRepository.delete(accountId)
       await historyRepository.delete(accountId)
       await inventoryCache.delete(accountId)
@@ -107,6 +110,7 @@ app.whenReady().then(() => {
     onSnapshot: historyRepository.record
   })
   const priceService = createPriceService({ gw2Client })
+  const walletService = createWalletService({ gw2Client, getApiKey: accountService.getApiKey })
   const inventoryService = createInventoryService({
     gw2Client,
     getApiKey: accountService.getApiKey,
@@ -118,6 +122,7 @@ app.whenReady().then(() => {
   registerAccountHandlers(accountService, isTrustedSender)
   registerWikiHandlers(() => wikiPanel, isTrustedSender)
   registerInventoryHandlers(inventoryService, isTrustedSender)
+  registerWalletHandlers(walletService, isTrustedSender)
   registerTrackerHandlers(
     { accountService, progressService, trackerStateRepository, historyRepository, priceService },
     isTrustedSender

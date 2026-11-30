@@ -19,6 +19,7 @@ import '@renderer/styles/settings.css'
 import '@renderer/styles/login.css'
 import '@renderer/styles/wiki.css'
 import '@renderer/styles/search.css'
+import '@renderer/styles/wallet.css'
 
 const rootElement = document.getElementById('root')
 if (!rootElement) throw new Error('Root element #root not found')

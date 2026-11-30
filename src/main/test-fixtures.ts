@@ -54,6 +54,7 @@ export function buildGw2Client(overrides: Partial<Gw2Client> = {}): Gw2Client {
     getLegendaryArmory: async () => [],
     getPrices: async () => [],
     getItems: async () => [],
+    getCurrencies: async () => [],
     ...overrides
   }
 }

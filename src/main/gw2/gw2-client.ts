@@ -6,6 +6,7 @@ import {
   accountSchema,
   bankSchema,
   charactersSchema,
+  currenciesSchema,
   errorBodySchema,
   legendaryArmorySchema,
   itemDetailsSchema,
@@ -18,6 +19,7 @@ import {
 import type {
   AccountAchievement,
   AccountMastery,
+  CurrencyDefinition,
   Gw2Account,
   Gw2Character,
   ItemDetails,
@@ -64,6 +66,8 @@ export interface Gw2Client {
   getPrices: (itemIds: readonly number[]) => Promise<ItemPrice[]>
   /** Public item names and icons, fetched in pages of 200; unknown IDs are simply absent. */
   getItems: (itemIds: readonly number[]) => Promise<ItemDetails[]>
+  /** Public definitions of every wallet currency (name, description, icon, order). */
+  getCurrencies: () => Promise<CurrencyDefinition[]>
 }
 
 async function readErrorText(response: Response): Promise<string> {
@@ -141,6 +145,7 @@ export function createGw2Client(fetchImpl: typeof fetch = fetch): Gw2Client {
     getLegendaryArmory: (apiKey) =>
       authorizedGet(fetchImpl, '/account/legendaryarmory', apiKey, legendaryArmorySchema),
     getPrices: (itemIds) => getPrices(fetchImpl, itemIds),
-    getItems: (itemIds) => getItems(fetchImpl, itemIds)
+    getItems: (itemIds) => getItems(fetchImpl, itemIds),
+    getCurrencies: () => get(fetchImpl, '/currencies?ids=all', null, currenciesSchema)
   }
 }

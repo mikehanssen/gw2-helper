@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { formatGold } from '@renderer/components/goal/format.ts'
+import { formatGold } from '@renderer/lib/format.ts'
 import { ProgressBar } from '@renderer/components/ui/progress-bar.tsx'
 import { SegmentedControl } from '@renderer/components/ui/segmented-control.tsx'
 import { shoppingList } from '@shared/legendary/derived/shopping-list.ts'

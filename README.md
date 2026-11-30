@@ -90,6 +90,10 @@ src/
   next" card, collapsible phases (collections as chips with per-item instructions), time remaining, and a shopping
   list (Missing / All / Both sets, optional Trading Post pricing).
 - **Settings › Accounts:** saved accounts with sync, permissions and key storage; add or remove accounts.
+- **Wallet** (sidebar › Account › Wallet): every currency from `/v2/currencies` with your balance from
+  `/v2/account/wallet`. Coin, Karma, Gems, Laurels and Spirit Shards are highlighted at the top. Filter by name or
+  description, show owned or all, and sort by game order, name or amount. Balances are cached for 5 minutes
+  (**Refresh** forces a reload); currency definitions for 24 hours. Currency names open on the wiki panel.
 - **Item search** (top bar, ⌘K): type any item name (or item ID) to see how many you own and where: material
   storage, bank, shared inventory slots, each character's bags, and equipped gear. The index is cached in memory and in
   `<userData>/inventory-cache.json`; a search reloads it from the API only when it is 15 minutes old or more, and

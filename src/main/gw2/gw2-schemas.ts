@@ -65,6 +65,16 @@ export const itemDetailsSchema = z.array(
   z.object({ id: z.number().int(), name: z.string(), icon: z.string().optional(), rarity: z.string().optional() })
 )
 
+export const currenciesSchema = z.array(
+  z.object({
+    id: z.number().int(),
+    name: z.string(),
+    description: z.string().default(''),
+    icon: z.string(),
+    order: z.number().int()
+  })
+)
+
 export type TokenInfo = z.infer<typeof tokenInfoSchema>
 export type Gw2Account = z.infer<typeof accountSchema>
 export type ItemStack = z.infer<typeof itemStackSchema>
@@ -75,3 +85,4 @@ export type AccountAchievement = z.infer<typeof accountAchievementsSchema>[numbe
 export type AccountMastery = z.infer<typeof accountMasteriesSchema>[number]
 export type ItemPrice = z.infer<typeof pricesSchema>[number]
 export type ItemDetails = z.infer<typeof itemDetailsSchema>[number]
+export type CurrencyDefinition = z.infer<typeof currenciesSchema>[number]

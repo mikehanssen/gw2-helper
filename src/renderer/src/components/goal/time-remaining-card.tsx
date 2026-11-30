@@ -1,6 +1,6 @@
 import { ChevronRight } from 'lucide-react'
 import { EtaSettingsForm } from '@renderer/components/goal/eta-settings.tsx'
-import { formatDate, formatGold, formatHours, formatWeeks } from '@renderer/components/goal/format.ts'
+import { formatDate, formatGold, formatHours, formatWeeks } from '@renderer/lib/format.ts'
 import { useSync } from '@renderer/sync/sync-context.tsx'
 import { useEta } from '@renderer/sync/use-eta.ts'
 import { findEtaResource } from '@shared/legendary/eta/catalog.ts'

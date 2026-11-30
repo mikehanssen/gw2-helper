@@ -24,6 +24,9 @@ const api: GwHelperApi = {
   inventory: {
     getIndex: (input) => ipcRenderer.invoke(IPC_CHANNELS.inventoryIndex, input)
   },
+  wallet: {
+    getOverview: (input) => ipcRenderer.invoke(IPC_CHANNELS.walletOverview, input)
+  },
   wiki: {
     open: (url) => ipcRenderer.invoke(IPC_CHANNELS.wikiOpen, url),
     close: () => ipcRenderer.invoke(IPC_CHANNELS.wikiClose),
