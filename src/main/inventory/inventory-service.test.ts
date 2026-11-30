@@ -1,0 +1,158 @@
+import { mkdtemp, rm } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { createFileInventoryCacheRepository } from '@main/inventory/inventory-cache-repository.ts'
+import { createInventoryService } from '@main/inventory/inventory-service.ts'
+import { createFileItemDetailsRepository } from '@main/inventory/item-details-repository.ts'
+import type { Gw2Client } from '@main/gw2/gw2-client.ts'
+import { VALID_API_KEY, buildGw2Client } from '@main/test-fixtures.ts'
+
+const START = new Date('2026-11-30T12:00:00.000Z')
+const ECTO = 19721
+const CLOVER = 19675
+
+describe('createInventoryService', () => {
+  let directory: string
+  let now: Date
+
+  beforeEach(async () => {
+    directory = await mkdtemp(join(tmpdir(), 'gw-helper-test-'))
+    now = START
+  })
+
+  afterEach(async () => {
+    await rm(directory, { recursive: true, force: true })
+  })
+
+  function buildClient(overrides: Partial<Gw2Client> = {}): Gw2Client {
+    return buildGw2Client({
+      getMaterials: async () => [{ id: ECTO, count: 250 }],
+      getBank: async () => [{ id: ECTO, count: 10 }, null, { id: CLOVER, count: 2 }],
+      getSharedInventory: async () => [null, { id: CLOVER, count: 1 }],
+      getCharacters: async () => [
+        { name: 'Test Ranger', crafting: [], bags: [{ inventory: [{ id: ECTO, count: 3 }, { id: ECTO, count: 2 }] }], equipment: [] },
+        { name: 'Test Guardian', crafting: [], bags: null, equipment: [{ id: 80387 }] }
+      ],
+      getItems: vi.fn(async (ids: readonly number[]) =>
+        ids.flatMap((id) =>
+          id === ECTO
+            ? [{ id, name: 'Glob of Ectoplasm', icon: 'https://render.guildwars2.com/ecto.png', rarity: 'Exotic' }]
+            : id === CLOVER
+              ? [{ id, name: 'Mystic Clover', rarity: 'Rare' }]
+              : []
+        )
+      ),
+      ...overrides
+    })
+  }
+
+  function buildService(gw2Client: Gw2Client) {
+    const getApiKey = vi.fn(async () => VALID_API_KEY)
+    const service = createInventoryService({
+      gw2Client,
+      getApiKey,
+      cache: createFileInventoryCacheRepository(join(directory, 'inventory-cache.json')),
+      itemDetails: createFileItemDetailsRepository(join(directory, 'item-details-cache.json')),
+      now: () => now
+    })
+    return { service, getApiKey }
+  }
+
+  it('test_getIndex_aggregatesEveryStorageWithLocations', async () => {
+    const { service } = buildService(buildClient())
+
+    const index = await service.getIndex('a')
+    const ecto = index.entries.find((entry) => entry.itemId === ECTO)
+
+    expect(ecto).toMatchObject({ name: 'Glob of Ectoplasm', rarity: 'Exotic', total: 265 })
+    expect(ecto?.locations).toEqual([
+      { kind: 'materials', character: null, count: 250 },
+      { kind: 'bank', character: null, count: 10 },
+      { kind: 'character', character: 'Test Ranger', count: 5 }
+    ])
+    expect(index.entries.find((entry) => entry.itemId === CLOVER)?.locations).toEqual([
+      { kind: 'bank', character: null, count: 2 },
+      { kind: 'shared', character: null, count: 1 }
+    ])
+  })
+
+  it('test_getIndex_equippedAndUnknownItems_areIncluded', async () => {
+    const { service } = buildService(buildClient())
+
+    const equipped = (await service.getIndex('a')).entries.find((entry) => entry.itemId === 80387)
+
+    expect(equipped).toMatchObject({
+      name: 'Unknown item #80387',
+      locations: [{ kind: 'equipped', character: 'Test Guardian', count: 1 }]
+    })
+  })
+
+  it('test_getIndex_withinFifteenMinutes_usesCacheAcrossInstances', async () => {
+    const first = buildService(buildClient())
+    await first.service.getIndex('a')
+
+    now = new Date(START.getTime() + 14 * 60 * 1000)
+    const second = buildService(buildClient())
+    await second.service.getIndex('a')
+
+    expect(second.getApiKey).not.toHaveBeenCalled()
+  })
+
+  it('test_getIndex_afterFifteenMinutes_rebuilds', async () => {
+    const { service, getApiKey } = buildService(buildClient())
+    await service.getIndex('a')
+
+    now = new Date(START.getTime() + 15 * 60 * 1000)
+    const index = await service.getIndex('a')
+
+    expect(getApiKey).toHaveBeenCalledTimes(2)
+    expect(index.fetchedAt).toBe(now.toISOString())
+  })
+
+  it('test_getIndex_force_rebuildsFreshCache', async () => {
+    const { service, getApiKey } = buildService(buildClient())
+    await service.getIndex('a')
+
+    await service.getIndex('a', { force: true })
+
+    expect(getApiKey).toHaveBeenCalledTimes(2)
+  })
+
+  it('test_getIndex_concurrentRebuilds_shareOneFetch', async () => {
+    const getMaterials = vi.fn(async () => [{ id: ECTO, count: 1 }])
+    const { service } = buildService(buildClient({ getMaterials }))
+
+    await Promise.all([service.getIndex('a', { force: true }), service.getIndex('a', { force: true })])
+
+    expect(getMaterials).toHaveBeenCalledTimes(1)
+  })
+
+  it('test_getIndex_itemNames_areFetchedOnceAndKept', async () => {
+    const client = buildClient()
+    const { service } = buildService(client)
+    await service.getIndex('a')
+
+    await service.getIndex('a', { force: true })
+
+    // Second build only asks for the ID the API did not know the first time.
+    expect(vi.mocked(client.getItems).mock.calls[1]?.[0]).toEqual([80387])
+  })
+
+  it('test_getIndex_apiFailure_rejectsAndKeepsOldCache', async () => {
+    const { service } = buildService(buildClient())
+    const original = await service.getIndex('a')
+    now = new Date(START.getTime() + 20 * 60 * 1000)
+    const failing = buildService(
+      buildClient({
+        getBank: async () => {
+          throw new Error('bank down')
+        }
+      })
+    )
+
+    await expect(failing.service.getIndex('a')).rejects.toThrow('bank down')
+    now = START
+    await expect(failing.service.getIndex('a')).resolves.toEqual(original)
+  })
+})

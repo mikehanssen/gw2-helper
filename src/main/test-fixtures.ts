@@ -43,6 +43,17 @@ export function buildGw2Client(overrides: Partial<Gw2Client> = {}): Gw2Client {
   return {
     getTokenInfo: async () => buildTokenInfo(),
     getAccount: async () => buildGw2Account(),
+    getMaterials: async () => [],
+    getBank: async () => [],
+    getSharedInventory: async () => [],
+    getCharacters: async () => [],
+    getWallet: async () => [],
+    getAccountAchievements: async () => [],
+    getAccountMasteries: async () => [],
+    getAccountRecipes: async () => [],
+    getLegendaryArmory: async () => [],
+    getPrices: async () => [],
+    getItems: async () => [],
     ...overrides
   }
 }

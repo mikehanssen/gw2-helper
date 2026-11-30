@@ -1,9 +1,6 @@
-import { randomUUID } from 'node:crypto'
-import { mkdir, readFile, rename, writeFile } from 'node:fs/promises'
-import { dirname } from 'node:path'
 import { z } from 'zod'
 import { accountSummarySchema } from '@shared/account.ts'
-import { logger } from '@main/logger.ts'
+import { createJsonFileStore } from '@main/storage/json-file-store.ts'
 
 const STORE_VERSION = 1
 
@@ -18,6 +15,7 @@ const storeFileSchema = z.object({
 })
 
 export type StoredAccount = z.infer<typeof storedAccountSchema>
+type StoreFile = z.infer<typeof storeFileSchema>
 
 export class AccountNotFoundError extends Error {
   constructor(id: string) {
@@ -39,66 +37,28 @@ export interface AccountRepository {
   delete: (id: string) => Promise<boolean>
 }
 
-function isMissingFileError(error: unknown): boolean {
-  return error instanceof Error && 'code' in error && error.code === 'ENOENT'
-}
-
-/** Runs async tasks one at a time, in call order. */
-function createSerialQueue(): <T>(task: () => Promise<T>) => Promise<T> {
-  let tail: Promise<unknown> = Promise.resolve()
-  return (task) => {
-    const run = tail.then(task, task)
-    tail = run.catch(() => undefined)
-    return run
-  }
-}
-
-/**
- * JSON-file backed repository. All operations are serialized, and writes go through a
- * temp file + rename so a crash never truncates the store.
- */
+/** JSON-file backed repository. All operations are serialized and written atomically. */
 export function createFileAccountRepository(filePath: string): AccountRepository {
-  const exclusive = createSerialQueue()
-  let cache: readonly StoredAccount[] | null = null
+  const store = createJsonFileStore<StoreFile>({
+    filePath,
+    schema: storeFileSchema,
+    emptyValue: { version: STORE_VERSION, accounts: [] },
+    label: 'Account store'
+  })
 
-  async function quarantineCorruptStore(error: unknown): Promise<void> {
-    const backupPath = `${filePath}.corrupt-${Date.now()}`
-    logger.warn(`Account store is unreadable; moved it to ${backupPath} and starting empty`, error)
-    await rename(filePath, backupPath)
+  function exclusive<R>(
+    task: (accounts: readonly StoredAccount[], persist: (next: readonly StoredAccount[]) => Promise<void>) => Promise<R>
+  ): Promise<R> {
+    return store.exclusive((file, save) =>
+      task(file.accounts, (next) => save({ version: STORE_VERSION, accounts: [...next] }))
+    )
   }
 
-  async function load(): Promise<readonly StoredAccount[]> {
-    if (cache) return cache
-    let raw: string
-    try {
-      raw = await readFile(filePath, 'utf8')
-    } catch (error) {
-      if (!isMissingFileError(error)) throw error
-      cache = []
-      return cache
-    }
-
-    try {
-      cache = storeFileSchema.parse(JSON.parse(raw)).accounts
-    } catch (error) {
-      await quarantineCorruptStore(error)
-      cache = []
-    }
-    return cache
-  }
-
-  async function persist(accounts: readonly StoredAccount[]): Promise<void> {
-    const tempPath = `${filePath}.${randomUUID()}.tmp`
-    await mkdir(dirname(filePath), { recursive: true })
-    await writeFile(tempPath, JSON.stringify({ version: STORE_VERSION, accounts }, null, 2), {
-      encoding: 'utf8',
-      mode: 0o600
-    })
-    await rename(tempPath, filePath)
-    cache = accounts
-  }
-
-  async function replace(accounts: readonly StoredAccount[], account: StoredAccount): Promise<StoredAccount> {
+  async function replace(
+    accounts: readonly StoredAccount[],
+    account: StoredAccount,
+    persist: (next: readonly StoredAccount[]) => Promise<void>
+  ): Promise<StoredAccount> {
     await persist(accounts.map((existing) => (existing.id === account.id ? account : existing)))
     return account
   }
@@ -108,13 +68,12 @@ export function createFileAccountRepository(filePath: string): AccountRepository
   }
 
   return {
-    findAll: () => exclusive(async () => [...(await load())]),
+    findAll: () => exclusive(async (accounts) => [...accounts]),
 
-    findById: (id) => exclusive(async () => (await load()).find((account) => account.id === id) ?? null),
+    findById: (id) => exclusive(async (accounts) => accounts.find((account) => account.id === id) ?? null),
 
     create: (account) =>
-      exclusive(async () => {
-        const accounts = await load()
+      exclusive(async (accounts, persist) => {
         if (accounts.some((existing) => existing.id === account.id)) {
           throw new Error(`Account ${account.id} already exists.`)
         }
@@ -123,29 +82,26 @@ export function createFileAccountRepository(filePath: string): AccountRepository
       }),
 
     update: (id, updater) =>
-      exclusive(async () => {
-        const accounts = await load()
+      exclusive(async (accounts, persist) => {
         const current = accounts.find((existing) => existing.id === id)
         if (!current) throw new AccountNotFoundError(id)
         const updated = updater(current)
         assertSameId(id, updated)
-        return replace(accounts, updated)
+        return replace(accounts, updated, persist)
       }),
 
     upsert: (id, upserter) =>
-      exclusive(async () => {
-        const accounts = await load()
+      exclusive(async (accounts, persist) => {
         const current = accounts.find((existing) => existing.id === id) ?? null
         const next = upserter(current)
         assertSameId(id, next)
-        if (current) return replace(accounts, next)
+        if (current) return replace(accounts, next, persist)
         await persist([...accounts, next])
         return next
       }),
 
     delete: (id) =>
-      exclusive(async () => {
-        const accounts = await load()
+      exclusive(async (accounts, persist) => {
         const remaining = accounts.filter((account) => account.id !== id)
         if (remaining.length === accounts.length) return false
         await persist(remaining)

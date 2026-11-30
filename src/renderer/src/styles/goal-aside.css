@@ -1,0 +1,172 @@
+/* Time remaining */
+.eta-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 16px;
+}
+
+.eta-value {
+  font-family: var(--font-display);
+  font-size: 26px;
+  font-weight: 600;
+}
+
+.eta-bottleneck {
+  font-size: 13px;
+  color: var(--gold);
+}
+
+.eta-done {
+  color: var(--done);
+}
+
+.eta-table {
+  width: 100%;
+  margin-top: 6px;
+  border-collapse: collapse;
+  font-size: 12px;
+}
+
+.eta-table th,
+.eta-table td {
+  padding: 5px 4px;
+  border-top: 1px solid var(--divider);
+  text-align: left;
+}
+
+.eta-table th {
+  color: var(--text-faint);
+  font-weight: 600;
+}
+
+.eta-row--bottleneck td {
+  color: var(--gold);
+}
+
+.eta-settings-form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 8px;
+  font-size: 13px;
+}
+
+.eta-settings-form label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.eta-settings-form input,
+.eta-settings-form select {
+  width: 120px;
+  min-height: 32px;
+  padding: 0 8px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-strong);
+  background: var(--surface-sunk);
+}
+
+.eta-rates {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 10px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border);
+}
+
+.eta-rates legend {
+  padding: 0 4px;
+  color: var(--text-faint);
+  font-size: 12px;
+}
+
+/* Shopping list */
+.shopping-list {
+  overflow: hidden;
+}
+
+.shopping-head {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 16px;
+  border-bottom: 1px solid var(--divider);
+}
+
+.shopping-title-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+}
+
+.shopping-title-row h2 {
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.shopping-group-title {
+  padding: 12px 16px 4px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-faint);
+}
+
+.shopping-empty {
+  padding: 16px;
+}
+
+.material-row {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px 16px;
+}
+
+.material-row-top {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 13px;
+}
+
+.material-row-top > span:last-child {
+  flex: none;
+  white-space: nowrap;
+}
+
+.material-row-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.material-row-cost {
+  font-size: 12px;
+  color: var(--gold);
+}
+
+.shopping-foot {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 8px;
+  padding: 14px 16px 16px;
+  border-top: 1px solid var(--divider);
+}
+
+.shopping-total {
+  font-size: 13px;
+  color: var(--gold);
+}
+
+.shopping-price {
+  min-height: 40px;
+}

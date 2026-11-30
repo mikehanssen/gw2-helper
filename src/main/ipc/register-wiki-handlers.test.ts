@@ -1,0 +1,77 @@
+import type { IpcMainInvokeEvent } from 'electron'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { IPC_CHANNELS } from '@shared/ipc.ts'
+import type { IpcResult } from '@shared/ipc.ts'
+import { registerWikiHandlers } from '@main/ipc/register-wiki-handlers.ts'
+import type { WikiPanel } from '@main/wiki/wiki-panel.ts'
+
+type Handler = (event: IpcMainInvokeEvent, input: unknown) => Promise<IpcResult<unknown>>
+
+const handlers = vi.hoisted(() => new Map<string, Handler>())
+
+vi.mock('electron', () => ({
+  ipcMain: { handle: (channel: string, handler: Handler) => handlers.set(channel, handler) }
+}))
+
+function buildPanel(): WikiPanel {
+  return {
+    open: vi.fn(),
+    close: vi.fn(),
+    setBounds: vi.fn(),
+    back: vi.fn(),
+    forward: vi.fn(),
+    openInBrowser: vi.fn(),
+    dispose: vi.fn()
+  }
+}
+
+describe('registerWikiHandlers', () => {
+  let panel: WikiPanel
+  let isTrusted: boolean
+
+  beforeEach(() => {
+    handlers.clear()
+    panel = buildPanel()
+    isTrusted = true
+    registerWikiHandlers(() => panel, () => isTrusted)
+  })
+
+  function invoke(channel: string, input?: unknown): Promise<IpcResult<unknown>> {
+    const handler = handlers.get(channel)
+    if (!handler) throw new Error(`No handler for ${channel}`)
+    return handler({} as IpcMainInvokeEvent, input)
+  }
+
+  it('test_open_wikiUrl_opensPanel', async () => {
+    const url = 'https://wiki.guildwars2.com/wiki/Obsidian_armor'
+
+    await expect(invoke(IPC_CHANNELS.wikiOpen, url)).resolves.toMatchObject({ success: true })
+    expect(panel.open).toHaveBeenCalledWith(url)
+  })
+
+  it('test_open_nonWikiUrl_isRejectedWithoutLoading', async () => {
+    await expect(invoke(IPC_CHANNELS.wikiOpen, 'https://evil.example/phish')).resolves.toMatchObject({ success: false })
+    expect(panel.open).not.toHaveBeenCalled()
+  })
+
+  it('test_setBounds_invalid_isRejected', async () => {
+    await expect(invoke(IPC_CHANNELS.wikiSetBounds, { x: -5, y: 0, width: 10, height: 10 })).resolves.toMatchObject({
+      success: false
+    })
+    expect(panel.setBounds).not.toHaveBeenCalled()
+  })
+
+  it('test_untrustedSender_isRejected', async () => {
+    isTrusted = false
+
+    await expect(invoke(IPC_CHANNELS.wikiClose)).resolves.toMatchObject({ success: false })
+    expect(panel.close).not.toHaveBeenCalled()
+  })
+
+  it('test_noWindow_isANoOp', async () => {
+    handlers.clear()
+    registerWikiHandlers(() => null, () => true)
+
+    await expect(invoke(IPC_CHANNELS.wikiBack)).resolves.toMatchObject({ success: true })
+  })
+})

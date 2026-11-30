@@ -1,0 +1,72 @@
+import { Gem } from 'lucide-react'
+import { AccountCard } from '@renderer/components/shell/account-card.tsx'
+import { NAV_GROUPS } from '@renderer/navigation/nav-config.ts'
+import type { NavItemConfig } from '@renderer/navigation/nav-config.ts'
+import { useNavigation } from '@renderer/navigation/navigation-context.tsx'
+import { isSameRoute } from '@renderer/navigation/routes.ts'
+
+function NavItem({ item, isChild = false }: Readonly<{ item: NavItemConfig; isChild?: boolean }>) {
+  const { route, navigate } = useNavigation()
+  const Icon = item.icon
+  const isActive = item.route !== undefined && isSameRoute(route, item.route)
+  const isParentOfActive = item.children?.some((child) => child.route && isSameRoute(route, child.route)) ?? false
+  const className = ['nav-item', isChild ? 'nav-item--child' : '', isActive || isParentOfActive ? 'nav-item--active' : '']
+    .filter(Boolean)
+    .join(' ')
+
+  if (item.status === 'soon' || !item.route) {
+    return (
+      <span className="nav-item nav-item--soon" aria-disabled="true">
+        {Icon && <Icon size={16} strokeWidth={2} aria-hidden="true" />}
+        <span className="nav-item-label" title={item.label}>
+          {item.label}
+        </span>
+        <span className="soon-pill">Soon</span>
+      </span>
+    )
+  }
+
+  const target = item.route
+  return (
+    <>
+      <button
+        type="button"
+        className={className}
+        aria-current={isActive ? 'page' : undefined}
+        onClick={() => navigate(target)}
+      >
+        {isChild ? (
+          <span className={isActive ? 'nav-dot nav-dot--active' : 'nav-dot'} aria-hidden="true" />
+        ) : (
+          Icon && <Icon size={16} strokeWidth={2} aria-hidden="true" />
+        )}
+        <span className="nav-item-label">{item.label}</span>
+        {item.badge && <span className="nav-item-badge">{item.badge}</span>}
+      </button>
+      {item.children?.map((child) => <NavItem key={child.id} item={child} isChild />)}
+    </>
+  )
+}
+
+export function Sidebar() {
+  return (
+    <nav className="sidebar" aria-label="Main">
+      <div className="sidebar-brand">
+        <span className="sidebar-logo" aria-hidden="true">
+          <Gem size={16} strokeWidth={2} />
+        </span>
+        GW Helper
+      </div>
+      {NAV_GROUPS.map((group) => (
+        <div key={group.id} className="nav-group">
+          {group.label && <div className="nav-group-label">{group.label}</div>}
+          {group.items.map((item) => (
+            <NavItem key={item.id} item={item} />
+          ))}
+        </div>
+      ))}
+      <div className="sidebar-spacer" />
+      <AccountCard />
+    </nav>
+  )
+}

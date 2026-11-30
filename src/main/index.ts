@@ -1,17 +1,37 @@
 import { join } from 'node:path'
+import { IPC_CHANNELS } from '@shared/ipc.ts'
 import { app, BrowserWindow, shell } from 'electron'
 import { createFileAccountRepository } from '@main/accounts/account-repository.ts'
 import { createAccountService } from '@main/accounts/account-service.ts'
 import { createSafeStorageCipher } from '@main/accounts/secret-cipher.ts'
 import { createGw2Client } from '@main/gw2/gw2-client.ts'
+import { createFileInventoryCacheRepository } from '@main/inventory/inventory-cache-repository.ts'
+import { createInventoryService } from '@main/inventory/inventory-service.ts'
+import { createFileItemDetailsRepository } from '@main/inventory/item-details-repository.ts'
 import { registerAccountHandlers } from '@main/ipc/register-account-handlers.ts'
+import { registerInventoryHandlers } from '@main/ipc/register-inventory-handlers.ts'
+import { registerTrackerHandlers } from '@main/ipc/register-tracker-handlers.ts'
+import { registerWikiHandlers } from '@main/ipc/register-wiki-handlers.ts'
 import { createSenderValidator } from '@main/ipc/trusted-sender.ts'
+import { createPriceService } from '@main/legendary/price-service.ts'
+import { createFileProgressHistoryRepository } from '@main/legendary/progress-history-repository.ts'
+import { createProgressService } from '@main/legendary/progress-service.ts'
+import { createFileTrackerStateRepository } from '@main/legendary/tracker-state-repository.ts'
 import { logger } from '@main/logger.ts'
+import { createWikiPanel } from '@main/wiki/wiki-panel.ts'
+import type { WikiPanel } from '@main/wiki/wiki-panel.ts'
 
 const ACCOUNTS_FILE_NAME = 'accounts.json'
+const TRACKER_FILE_NAME = 'legendary-tracker.json'
+const HISTORY_FILE_NAME = 'progress-history.json'
+const INVENTORY_CACHE_FILE_NAME = 'inventory-cache.json'
+const ITEM_DETAILS_FILE_NAME = 'item-details-cache.json'
 const WINDOW_SIZE = { width: 1100, height: 720, minWidth: 820, minHeight: 560 }
 /** Only these origins may be opened in the user's browser from links inside the app. */
 const EXTERNAL_LINK_ALLOWLIST = ['https://account.arena.net', 'https://wiki.guildwars2.com']
+
+/** Wiki handlers are registered once; each window (macOS can recreate it) gets its own panel. */
+let wikiPanel: WikiPanel | null = null
 
 const RENDERER_INDEX_PATH = join(__dirname, '../renderer/index.html')
 /** electron-vite sets this in dev; it is ignored in packaged builds. */
@@ -21,7 +41,7 @@ function isAllowedExternalUrl(url: string): boolean {
   return EXTERNAL_LINK_ALLOWLIST.some((origin) => url === origin || url.startsWith(`${origin}/`))
 }
 
-function createMainWindow(): void {
+function createMainWindow(): BrowserWindow {
   const window = new BrowserWindow({
     ...WINDOW_SIZE,
     show: false,
@@ -43,20 +63,65 @@ function createMainWindow(): void {
   })
   window.webContents.on('will-navigate', (event) => event.preventDefault())
 
+  const panel = createWikiPanel(window, (state) => {
+    if (!window.isDestroyed()) window.webContents.send(IPC_CHANNELS.wikiState, state)
+  })
+  wikiPanel = panel
+  // A renderer reload (dev) forgets the panel chrome, so drop the native view too.
+  window.webContents.on('did-start-navigation', (details) => {
+    if (details.isMainFrame && !details.isSameDocument) panel.close()
+  })
+  window.on('closed', () => {
+    panel.dispose()
+    if (wikiPanel === panel) wikiPanel = null
+  })
+
   if (DEV_SERVER_URL) {
     void window.loadURL(DEV_SERVER_URL)
   } else {
     void window.loadFile(RENDERER_INDEX_PATH)
   }
+  return window
 }
 
 app.whenReady().then(() => {
+  const userDataPath = app.getPath('userData')
+  const gw2Client = createGw2Client()
+  const trackerStateRepository = createFileTrackerStateRepository(join(userDataPath, TRACKER_FILE_NAME))
+  const historyRepository = createFileProgressHistoryRepository(join(userDataPath, HISTORY_FILE_NAME))
+  const inventoryCache = createFileInventoryCacheRepository(join(userDataPath, INVENTORY_CACHE_FILE_NAME))
   const accountService = createAccountService({
-    repository: createFileAccountRepository(join(app.getPath('userData'), ACCOUNTS_FILE_NAME)),
-    gw2Client: createGw2Client(),
-    cipher: createSafeStorageCipher()
+    repository: createFileAccountRepository(join(userDataPath, ACCOUNTS_FILE_NAME)),
+    gw2Client,
+    cipher: createSafeStorageCipher(),
+    onRemoved: async (accountId) => {
+      progressService.clear(accountId)
+      await trackerStateRepository.delete(accountId)
+      await historyRepository.delete(accountId)
+      await inventoryCache.delete(accountId)
+    }
   })
-  registerAccountHandlers(accountService, createSenderValidator(RENDERER_INDEX_PATH, DEV_SERVER_URL))
+  const progressService = createProgressService({
+    gw2Client,
+    getApiKey: accountService.getApiKey,
+    onSnapshot: historyRepository.record
+  })
+  const priceService = createPriceService({ gw2Client })
+  const inventoryService = createInventoryService({
+    gw2Client,
+    getApiKey: accountService.getApiKey,
+    cache: inventoryCache,
+    itemDetails: createFileItemDetailsRepository(join(userDataPath, ITEM_DETAILS_FILE_NAME))
+  })
+
+  const isTrustedSender = createSenderValidator(RENDERER_INDEX_PATH, DEV_SERVER_URL)
+  registerAccountHandlers(accountService, isTrustedSender)
+  registerWikiHandlers(() => wikiPanel, isTrustedSender)
+  registerInventoryHandlers(inventoryService, isTrustedSender)
+  registerTrackerHandlers(
+    { accountService, progressService, trackerStateRepository, historyRepository, priceService },
+    isTrustedSender
+  )
   createMainWindow()
 
   app.on('activate', () => {

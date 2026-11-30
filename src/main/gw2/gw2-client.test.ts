@@ -51,4 +51,80 @@ describe('createGw2Client', () => {
 
     await expect(createGw2Client(fetchMock).getTokenInfo(VALID_API_KEY)).rejects.toMatchObject({ status: null })
   })
+
+  it('test_accountEndpoints_requestExpectedPaths', async () => {
+    const fetchMock = vi.fn<typeof fetch>().mockImplementation(async () => jsonResponse([]))
+    const client = createGw2Client(fetchMock)
+
+    await Promise.all([
+      client.getMaterials(VALID_API_KEY),
+      client.getBank(VALID_API_KEY),
+      client.getSharedInventory(VALID_API_KEY),
+      client.getCharacters(VALID_API_KEY),
+      client.getWallet(VALID_API_KEY),
+      client.getAccountAchievements(VALID_API_KEY),
+      client.getAccountMasteries(VALID_API_KEY),
+      client.getAccountRecipes(VALID_API_KEY),
+      client.getLegendaryArmory(VALID_API_KEY)
+    ])
+
+    expect(fetchMock.mock.calls.map(([url]) => String(url).replace('https://api.guildwars2.com/v2', ''))).toEqual([
+      '/account/materials',
+      '/account/bank',
+      '/account/inventory',
+      '/characters?ids=all',
+      '/account/wallet',
+      '/account/achievements',
+      '/account/masteries',
+      '/account/recipes',
+      '/account/legendaryarmory'
+    ])
+  })
+
+  it('test_getBank_emptySlots_areKeptAsNull', async () => {
+    const fetchMock = vi.fn<typeof fetch>().mockResolvedValue(jsonResponse([null, { id: 1, count: 2, binding: 'Account' }]))
+
+    await expect(createGw2Client(fetchMock).getBank(VALID_API_KEY)).resolves.toEqual([null, { id: 1, count: 2 }])
+  })
+
+  it('test_getCharacters_missingCraftingAndBags_defaultsToEmpty', async () => {
+    const fetchMock = vi.fn<typeof fetch>().mockResolvedValue(jsonResponse([{ name: 'Test Character', level: 80 }]))
+
+    await expect(createGw2Client(fetchMock).getCharacters(VALID_API_KEY)).resolves.toEqual([
+      { name: 'Test Character', crafting: [], bags: [], equipment: [] }
+    ])
+  })
+
+  it('test_getPrices_publicEndpoint_sendsNoAuthorizationHeader', async () => {
+    const fetchMock = vi
+      .fn<typeof fetch>()
+      .mockResolvedValue(jsonResponse([{ id: 19721, buys: { unit_price: 1 }, sells: { unit_price: 2 } }], 206))
+
+    await expect(createGw2Client(fetchMock).getPrices([19721, 19675])).resolves.toEqual([
+      { id: 19721, buys: { unit_price: 1 }, sells: { unit_price: 2 } }
+    ])
+
+    const [url, init] = fetchMock.mock.calls[0] ?? []
+    expect(url).toBe('https://api.guildwars2.com/v2/commerce/prices?ids=19721,19675')
+    expect(new Headers(init?.headers).has('Authorization')).toBe(false)
+  })
+
+  it('test_getPrices_noIds_skipsRequest', async () => {
+    const fetchMock = vi.fn<typeof fetch>()
+
+    await expect(createGw2Client(fetchMock).getPrices([])).resolves.toEqual([])
+    expect(fetchMock).not.toHaveBeenCalled()
+  })
+
+  it('test_getItems_manyIds_pagesBy200WithoutKey', async () => {
+    const fetchMock = vi.fn<typeof fetch>().mockImplementation(async () => jsonResponse([{ id: 1, name: 'Item' }]))
+    const ids = Array.from({ length: 450 }, (_, index) => index + 1)
+
+    const items = await createGw2Client(fetchMock).getItems(ids)
+
+    expect(fetchMock).toHaveBeenCalledTimes(3)
+    expect(items).toHaveLength(3)
+    for (const [, init] of fetchMock.mock.calls) expect(new Headers(init?.headers).has('Authorization')).toBe(false)
+  })
 })
+

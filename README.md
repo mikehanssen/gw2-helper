@@ -31,12 +31,20 @@ Adding a key for an account that is already saved replaces (rotates) its stored 
 ```
 src/
   shared/     Zod schemas + IPC contract shared by all processes
+    legendary/  Legendary armor seed data (verified GW2 IDs), check evaluator
   main/       Electron main process
     gw2/        GW2 API client and key/permission validation
     accounts/   Repository (JSON file), service, OS-keychain cipher
+    legendary/  Progress snapshot service, tracker state repository
+    storage/    Serialized, atomic JSON file store shared by the repositories
     ipc/        IPC handlers, all returning { success, data, error }
   preload/    Exposes a typed `window.gwHelper` API via contextBridge
-  renderer/   React UI (login page, sidebar shell, feature pages)
+  renderer/   React UI
+    navigation/ Typed in-app routes + the data-driven sidebar config (nav-config.ts)
+    sync/       Per-account sync store: snapshot, tracker state, prices, history, derived goal data
+    components/ shell/ (sidebar, top bar), ui/ (primitives), goal/, home/, settings/, account/
+    pages/      Home, goal detail, settings, login
+    styles/     tokens.css (design tokens) + one stylesheet per area
 ```
 
 ### Security
@@ -47,11 +55,71 @@ src/
 - Account store: `<userData>/accounts.json`, written atomically with `0600` permissions.
 - Renderer runs with `contextIsolation`, `sandbox`, no Node integration, a strict CSP, and navigation /
   `window.open` blocked (except an allowlist of GW2 sites, opened in the system browser).
+- The wiki panel never shares a session, preload or IPC with the app; the renderer can only ask the main process to
+  open a validated wiki URL and tell it where to draw the panel.
+
+## Screens
+
+- **Home:** next steps across goals, active goal cards (pieces, progress, ETA, biggest gap), and the biggest material
+  gaps across both sets.
+- **Goal pages** (sidebar › Legendary armor › Obsidian / Perfected Envoy): weight switch, piece-slot status, a "Do this
+  next" card, collapsible phases (collections as chips with per-item instructions), time remaining, and a shopping
+  list (Missing / All / Both sets, optional Trading Post pricing).
+- **Settings › Accounts:** saved accounts with sync, permissions and key storage; add or remove accounts.
+- **Item search** (top bar, ⌘K): type any item name (or item ID) to see how many you own and where: material
+  storage, bank, shared inventory slots, each character's bags, and equipped gear. The index is cached in memory and in
+  `<userData>/inventory-cache.json`; a search reloads it from the API only when it is 15 minutes old or more, and
+  **Refresh** forces a reload. Item names and icons come from the public `/v2/items` endpoint (no key) and are cached
+  permanently in `<userData>/item-details-cache.json`.
+- **Wiki panel:** every "Open on wiki" link opens the page in a resizable panel on the right of the window (drag its
+  edge; back/forward, open in browser, close). It is an isolated Electron `WebContentsView` with its own session and no
+  preload, locked to `https://wiki.guildwars2.com`; links to other https sites open in your browser, everything else is
+  blocked. Pages use the full window width.
+
+Design rules: violet for progress and actions, gold for materials, teal for done, and red only for "Remove account".
+Colours come from `styles/tokens.css`; fonts (Inter, Space Grotesk) and icons (Lucide) are bundled, so the CSP needs no
+external hosts.
+
+## Legendary armor tracker
+
+- Steps are resolved against the GW2 API (materials, bank, shared inventory, character bags and equipment, wallet,
+  achievements, masteries, recipes, crafting levels, Legendary Armory). Each endpoint syncs independently; one failing
+  endpoint marks only its sections as not synced. Partial syncs are neither cached nor kept as history. Steps the API cannot see (expansion ownership, map completion,
+  gift recipes, skin unlocks) have a **Mark done** button.
+- Crafted gifts count toward the materials they consumed, and targets shrink as pieces land in the Legendary Armory.
+- Progress is fetched in the main process and cached for 5 minutes per account (the GW2 API caches about as long);
+  **Sync** bypasses the cache.
+- Manual completions and weight choices are stored per account in `<userData>/legendary-tracker.json` (`0600`) and are
+  deleted when the account is removed.
+- Shared materials (clovers, shards, T6, …) are allocated to the priority set first (Perfected Envoy by default,
+  changeable in the calculator settings), so the same stock is never counted for both sets.
+- GW2 IDs live in `src/shared/legendary/gw2-ids.ts`. They were verified against the live API; re-verify them there if
+  ArenaNet changes an item.
+
+### Time-remaining calculator
+
+Each tab estimates how long the set still takes. Calendar time is the **maximum** of the hard gates and your playtime,
+not their sum, because farming happens during the weeks you wait for resets.
+
+- **Hard gates:** Legendary Insights (78/week since the February 2026 raid update), Provisioner Tokens (weekly vendor
+  limits) and Envoy Armor I raid drops (one full clear). Dates are counted in weekly resets (Monday 07:30 UTC).
+- **Farming:** map currencies, HoT materials, Obsidian/Spirit Shards, Rift Essences, mastery XP and collection items.
+- **Gold:** ecto and T6 materials at live instant-buy Trading Post prices (public `/v2/commerce/prices`, sent without
+  the API key); Mystic Clovers by expected Mystic Forge attempts (~31% success). Gold becomes playtime via your
+  gold per hour.
+- **Optimistic vs realistic:** optimistic uses caps and defaults; realistic uses your gains over the last 28 days once
+  at least 7 days of history exist. One trimmed snapshot per account per day is kept in
+  `<userData>/progress-history.json` (60 days, deleted with the account).
+- Default farm rates and the clover odds are estimates. Set your own rates, play hours and gold per hour under
+  **Calculator settings**.
 
 ## Adding a feature
 
-1. Create a page component in `src/renderer/src/pages/`.
-2. Register it in `src/renderer/src/features/feature-registry.ts` — it appears in the sidebar automatically.
-3. If it needs GW2 data, add a client method in `src/main/gw2/gw2-client.ts`, a channel in
+1. Create a page component in `src/renderer/src/pages/` and add its route to `navigation/routes.ts` and
+   `components/shell/app-shell.tsx`.
+2. Add one entry to `src/renderer/src/navigation/nav-config.ts` (or flip an existing "Soon" entry to `ready`).
+3. A new legendary goal is data only: add a `LegendarySet` in `src/shared/legendary/sets/` (phases, materials with
+   group/source, piece recipe) and list it in `sets/index.ts`; it appears in the sidebar, Home and its own goal page.
+4. If it needs GW2 data, add a client method in `src/main/gw2/gw2-client.ts`, a channel in
    `src/shared/ipc.ts`, a handler in `src/main/ipc/`, and expose it in `src/preload/index.ts`.
    The handler looks up the active account's key in the main process — never send the key to the renderer.

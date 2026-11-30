@@ -1,27 +1,40 @@
-import { z } from 'zod'
+import type { z } from 'zod'
+import {
+  accountAchievementsSchema,
+  accountMasteriesSchema,
+  accountRecipesSchema,
+  accountSchema,
+  bankSchema,
+  charactersSchema,
+  errorBodySchema,
+  legendaryArmorySchema,
+  itemDetailsSchema,
+  materialsSchema,
+  pricesSchema,
+  sharedInventorySchema,
+  tokenInfoSchema,
+  walletSchema
+} from '@main/gw2/gw2-schemas.ts'
+import type {
+  AccountAchievement,
+  AccountMastery,
+  Gw2Account,
+  Gw2Character,
+  ItemDetails,
+  ItemPrice,
+  ItemSlots,
+  ItemStack,
+  TokenInfo,
+  WalletEntry
+} from '@main/gw2/gw2-schemas.ts'
 
 const GW2_API_BASE_URL = 'https://api.guildwars2.com/v2'
 const REQUEST_TIMEOUT_MS = 10_000
 const SCHEMA_VERSION = 'latest'
+/** Maximum IDs per request on bulk endpoints such as /v2/items. */
+const BULK_PAGE_SIZE = 200
 
-const tokenInfoSchema = z.object({
-  id: z.string(),
-  name: z.string(),
-  permissions: z.array(z.string())
-})
-
-const accountSchema = z.object({
-  id: z.string(),
-  name: z.string(),
-  world: z.number().int(),
-  access: z.array(z.string()),
-  created: z.string()
-})
-
-const errorBodySchema = z.object({ text: z.string() })
-
-export type TokenInfo = z.infer<typeof tokenInfoSchema>
-export type Gw2Account = z.infer<typeof accountSchema>
+export type { Gw2Account, TokenInfo } from '@main/gw2/gw2-schemas.ts'
 
 export class Gw2ApiError extends Error {
   constructor(
@@ -37,6 +50,20 @@ export class Gw2ApiError extends Error {
 export interface Gw2Client {
   getTokenInfo: (apiKey: string) => Promise<TokenInfo>
   getAccount: (apiKey: string) => Promise<Gw2Account>
+  getMaterials: (apiKey: string) => Promise<ItemStack[]>
+  getBank: (apiKey: string) => Promise<ItemSlots>
+  getSharedInventory: (apiKey: string) => Promise<ItemSlots>
+  /** All characters with bags and crafting disciplines. */
+  getCharacters: (apiKey: string) => Promise<Gw2Character[]>
+  getWallet: (apiKey: string) => Promise<WalletEntry[]>
+  getAccountAchievements: (apiKey: string) => Promise<AccountAchievement[]>
+  getAccountMasteries: (apiKey: string) => Promise<AccountMastery[]>
+  getAccountRecipes: (apiKey: string) => Promise<number[]>
+  getLegendaryArmory: (apiKey: string) => Promise<ItemStack[]>
+  /** Public Trading Post prices; sent without the API key. */
+  getPrices: (itemIds: readonly number[]) => Promise<ItemPrice[]>
+  /** Public item names and icons, fetched in pages of 200; unknown IDs are simply absent. */
+  getItems: (itemIds: readonly number[]) => Promise<ItemDetails[]>
 }
 
 async function readErrorText(response: Response): Promise<string> {
@@ -45,16 +72,20 @@ async function readErrorText(response: Response): Promise<string> {
   return parsed.success ? parsed.data.text : response.statusText
 }
 
-async function authorizedGet<T>(
+/** `apiKey` is null for public endpoints, so no key is ever sent where it isn't needed. */
+async function get<T>(
   fetchImpl: typeof fetch,
   path: string,
-  apiKey: string,
+  apiKey: string | null,
   schema: z.ZodType<T>
 ): Promise<T> {
+  const headers: Record<string, string> = { 'X-Schema-Version': SCHEMA_VERSION }
+  if (apiKey !== null) headers['Authorization'] = `Bearer ${apiKey}`
+
   let response: Response
   try {
     response = await fetchImpl(`${GW2_API_BASE_URL}${path}`, {
-      headers: { Authorization: `Bearer ${apiKey}`, 'X-Schema-Version': SCHEMA_VERSION },
+      headers,
       signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS)
     })
   } catch {
@@ -73,9 +104,43 @@ async function authorizedGet<T>(
   return parsed.data
 }
 
+function authorizedGet<T>(fetchImpl: typeof fetch, path: string, apiKey: string, schema: z.ZodType<T>): Promise<T> {
+  return get(fetchImpl, path, apiKey, schema)
+}
+
+async function getItems(fetchImpl: typeof fetch, itemIds: readonly number[]): Promise<ItemDetails[]> {
+  const pages: number[][] = []
+  for (let start = 0; start < itemIds.length; start += BULK_PAGE_SIZE) {
+    pages.push(itemIds.slice(start, start + BULK_PAGE_SIZE))
+  }
+  const results = await Promise.all(
+    pages.map((page) => get(fetchImpl, `/items?ids=${page.join(',')}`, null, itemDetailsSchema))
+  )
+  return results.flat()
+}
+
+/** /v2/commerce/prices answers 206 and omits IDs that cannot be traded. */
+async function getPrices(fetchImpl: typeof fetch, itemIds: readonly number[]): Promise<ItemPrice[]> {
+  if (itemIds.length === 0) return []
+  return get(fetchImpl, `/commerce/prices?ids=${itemIds.join(',')}`, null, pricesSchema)
+}
+
 export function createGw2Client(fetchImpl: typeof fetch = fetch): Gw2Client {
   return {
     getTokenInfo: (apiKey) => authorizedGet(fetchImpl, '/tokeninfo', apiKey, tokenInfoSchema),
-    getAccount: (apiKey) => authorizedGet(fetchImpl, '/account', apiKey, accountSchema)
+    getAccount: (apiKey) => authorizedGet(fetchImpl, '/account', apiKey, accountSchema),
+    getMaterials: (apiKey) => authorizedGet(fetchImpl, '/account/materials', apiKey, materialsSchema),
+    getBank: (apiKey) => authorizedGet(fetchImpl, '/account/bank', apiKey, bankSchema),
+    getSharedInventory: (apiKey) => authorizedGet(fetchImpl, '/account/inventory', apiKey, sharedInventorySchema),
+    getCharacters: (apiKey) => authorizedGet(fetchImpl, '/characters?ids=all', apiKey, charactersSchema),
+    getWallet: (apiKey) => authorizedGet(fetchImpl, '/account/wallet', apiKey, walletSchema),
+    getAccountAchievements: (apiKey) =>
+      authorizedGet(fetchImpl, '/account/achievements', apiKey, accountAchievementsSchema),
+    getAccountMasteries: (apiKey) => authorizedGet(fetchImpl, '/account/masteries', apiKey, accountMasteriesSchema),
+    getAccountRecipes: (apiKey) => authorizedGet(fetchImpl, '/account/recipes', apiKey, accountRecipesSchema),
+    getLegendaryArmory: (apiKey) =>
+      authorizedGet(fetchImpl, '/account/legendaryarmory', apiKey, legendaryArmorySchema),
+    getPrices: (itemIds) => getPrices(fetchImpl, itemIds),
+    getItems: (itemIds) => getItems(fetchImpl, itemIds)
   }
 }

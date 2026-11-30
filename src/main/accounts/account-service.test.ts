@@ -124,4 +124,32 @@ describe('createAccountService', () => {
 
     expect((await repository.findById(id))?.encryptedApiKey).toBe(`enc:${rotatedKey}`)
   })
+
+  it('test_getApiKey_storedAccount_returnsDecryptedKey', async () => {
+    const service = buildService()
+    const { id } = await service.add(VALID_API_KEY)
+
+    await expect(service.getApiKey(id)).resolves.toBe(VALID_API_KEY)
+  })
+
+  it('test_getApiKey_unknownAccount_throwsAccountError', async () => {
+    await expect(buildService().getApiKey('missing')).rejects.toBeInstanceOf(AccountError)
+  })
+
+  it('test_remove_existingAccount_callsOnRemoved', async () => {
+    const removed: string[] = []
+    const service = createAccountService({
+      repository,
+      gw2Client: buildGw2Client(),
+      cipher: fakeCipher,
+      onRemoved: async (accountId) => {
+        removed.push(accountId)
+      }
+    })
+    const { id } = await service.add(VALID_API_KEY)
+
+    await service.remove(id)
+
+    expect(removed).toEqual([id])
+  })
 })

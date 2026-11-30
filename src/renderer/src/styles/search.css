@@ -1,0 +1,128 @@
+/* Item search */
+.item-search {
+  position: relative;
+  flex: 0 1 460px;
+  min-width: 220px;
+}
+
+.item-search .search-field {
+  width: 100%;
+}
+
+.search-field input[type='search']::-webkit-search-cancel-button {
+  filter: grayscale(1);
+}
+
+.search-popover {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  z-index: 20;
+  width: min(620px, calc(100vw - 32px));
+  max-height: min(70vh, 640px);
+  display: flex;
+  flex-direction: column;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border-strong);
+  background: var(--surface);
+  box-shadow: 0 16px 40px rgb(0 0 0 / 45%);
+  overflow: hidden;
+}
+
+.search-popover-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--divider);
+}
+
+.search-popover-error,
+.search-popover-empty {
+  padding: 12px 14px;
+  font-size: 13px;
+}
+
+.search-popover-error {
+  color: var(--gold);
+}
+
+.search-results {
+  margin: 0;
+  padding: 4px 0;
+  list-style: none;
+  overflow-y: auto;
+}
+
+.search-result {
+  display: flex;
+  gap: 12px;
+  padding: 10px 14px;
+}
+
+.search-result + .search-result {
+  border-top: 1px solid var(--divider);
+}
+
+.search-result-icon {
+  flex: none;
+  width: 32px;
+  height: 32px;
+  border-radius: 6px;
+  background: var(--surface-2);
+}
+
+.search-result-body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.search-result-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.search-result-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 600;
+}
+
+.search-result-wiki {
+  width: 26px;
+  height: 26px;
+}
+
+.search-result-total {
+  margin-left: auto;
+  font-family: var(--font-display);
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--gold);
+}
+
+.search-result-locations {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.search-result-locations .chip {
+  padding: 2px 8px;
+  font-size: 12px;
+}
+
+.search-result-locations strong {
+  color: var(--text);
+  font-weight: 600;
+}

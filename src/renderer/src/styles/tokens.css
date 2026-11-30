@@ -1,0 +1,67 @@
+:root {
+  /* surfaces */
+  --bg: #0e1014;
+  --sidebar: #12151b;
+  --surface: #161920;
+  --surface-2: #1d2129;
+  --surface-sunk: #12151b;
+  --border: #262b36;
+  --border-strong: #2e3442;
+  --divider: #20242d;
+
+  /* text */
+  --text: #e8eaf0;
+  --text-2: #c3c8d4;
+  --text-muted: #9ba3b4; /* min for body-size secondary text */
+  --text-faint: #8a93a6; /* labels/captions only */
+  --text-3: #b7bdca; /* secondary control labels, counts */
+  --ring-idle: #3a4050; /* empty status circles and dots */
+  --chip-bg: #1a1e26;
+
+  /* accent: progress + primary actions (legendary violet) */
+  --accent: #b794f6;
+  --accent-btn: #7c5ce0;
+  --accent-soft: #2b2346;
+  --accent-panel: #1b1730;
+  --accent-border: #3a2f66;
+  --accent-text: #d9ccff;
+  /* partially complete segments (piece bars, in-progress parts) */
+  --accent-mid: #6b5aa8;
+  --accent-btn-hover: #8a6cec;
+  --accent-track: #2e2650; /* bar track on accent panels */
+  --accent-row: #1a1729; /* in-progress row tint */
+  --accent-outline: #4a3e7e;
+  --accent-outline-text: #e2d9ff;
+  --accent-eyebrow: #c4b5f0;
+  --accent-note: #c9c2de;
+  --on-accent: #ffffff;
+  --link: #c4a8ff;
+  --link-hover: #e2d4ff;
+
+  /* materials / currency */
+  --gold: #e7b65c;
+
+  /* done */
+  --done: #6fd3c1;
+  --done-bg: #18232a;
+  --done-border: #24433f;
+  --done-text: #cff3ec;
+
+  /* destructive — only for Remove account */
+  --danger: #f2a397;
+
+  /* track for empty bars */
+  --track: #262b36;
+
+  --radius-sm: 8px;
+  --radius-md: 9px;
+  --radius-lg: 14px;
+  --radius-pill: 999px;
+
+  --font-ui: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-display: 'Space Grotesk', 'Inter', system-ui, sans-serif;
+
+  --page-padding: 32px;
+  --settings-max: 860px;
+  --sidebar-width: 240px;
+}

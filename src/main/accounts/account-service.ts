@@ -16,12 +16,16 @@ export interface AccountService {
   add: (apiKey: string) => Promise<AccountSummary>
   remove: (accountId: string) => Promise<void>
   login: (accountId: string) => Promise<AccountSummary>
+  /** Main-process only: never expose this through IPC or the preload API. */
+  getApiKey: (accountId: string) => Promise<string>
 }
 
 interface AccountServiceDeps {
   repository: AccountRepository
   gw2Client: Gw2Client
   cipher: SecretCipher
+  /** Lets other features drop per-account data when an account is removed. */
+  onRemoved?: (accountId: string) => Promise<void>
   now?: () => Date
 }
 
@@ -40,6 +44,7 @@ export function createAccountService({
   repository,
   gw2Client,
   cipher,
+  onRemoved = async () => undefined,
   now = () => new Date()
 }: Readonly<AccountServiceDeps>): AccountService {
   async function getStored(accountId: string): Promise<StoredAccount> {
@@ -84,6 +89,7 @@ export function createAccountService({
     remove: async (accountId) => {
       const deleted = await repository.delete(accountId)
       if (!deleted) throw new AccountError('Account not found.')
+      await onRemoved(accountId)
     },
 
     login: async (accountId) => {
@@ -112,6 +118,8 @@ export function createAccountService({
           : { ...current, lastUsedAt }
       )
       return toSummary(updated)
-    }
+    },
+
+    getApiKey: async (accountId) => cipher.decrypt((await getStored(accountId)).encryptedApiKey)
   }
 }

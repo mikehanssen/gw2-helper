@@ -1,0 +1,62 @@
+import { Backpack, Coins, House, LibraryBig, Shield, Sword, Users } from 'lucide-react'
+import type { LucideIcon } from 'lucide-react'
+import type { Route } from '@renderer/navigation/routes.ts'
+import { LEGENDARY_SETS } from '@shared/legendary/sets/index.ts'
+
+export interface NavItemConfig {
+  id: string
+  label: string
+  icon?: LucideIcon
+  route?: Route
+  /** Not built yet: rendered muted with a "Soon" pill and not clickable. */
+  status: 'ready' | 'soon'
+  badge?: string
+  children?: readonly NavItemConfig[]
+}
+
+export interface NavGroupConfig {
+  id: string
+  label?: string
+  items: readonly NavItemConfig[]
+}
+
+const legendaryArmorChildren: NavItemConfig[] = LEGENDARY_SETS.map((set) => ({
+  id: set.id,
+  label: set.title,
+  route: { name: 'goal', setId: set.id },
+  status: 'ready'
+}))
+
+/** Sidebar structure. A new page or goal is one entry here (goal children come from the set definitions). */
+export const NAV_GROUPS: readonly NavGroupConfig[] = [
+  {
+    id: 'main',
+    items: [{ id: 'home', label: 'Home', icon: House, route: { name: 'home' }, status: 'ready' }]
+  },
+  {
+    id: 'goals',
+    label: 'Goals',
+    items: [
+      {
+        id: 'legendary-armor',
+        label: 'Legendary armor',
+        icon: Shield,
+        route: legendaryArmorChildren[0]?.route,
+        status: 'ready',
+        badge: String(legendaryArmorChildren.length),
+        children: legendaryArmorChildren
+      },
+      { id: 'legendary-weapons', label: 'Legendary weapons', icon: Sword, status: 'soon' },
+      { id: 'collections', label: 'Collections', icon: LibraryBig, status: 'soon' }
+    ]
+  },
+  {
+    id: 'account',
+    label: 'Account',
+    items: [
+      { id: 'wallet', label: 'Wallet', icon: Coins, status: 'soon' },
+      { id: 'materials', label: 'Materials', icon: Backpack, status: 'soon' },
+      { id: 'characters', label: 'Characters', icon: Users, status: 'soon' }
+    ]
+  }
+]
