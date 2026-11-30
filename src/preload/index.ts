@@ -24,6 +24,9 @@ const api: GwHelperApi = {
   inventory: {
     getIndex: (input) => ipcRenderer.invoke(IPC_CHANNELS.inventoryIndex, input)
   },
+  materials: {
+    getStorage: (accountId) => ipcRenderer.invoke(IPC_CHANNELS.materialStorage, accountId)
+  },
   wiki: {
     open: (url) => ipcRenderer.invoke(IPC_CHANNELS.wikiOpen, url),
     close: () => ipcRenderer.invoke(IPC_CHANNELS.wikiClose),

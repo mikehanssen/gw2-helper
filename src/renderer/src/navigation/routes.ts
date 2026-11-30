@@ -2,7 +2,11 @@ import type { SetId } from '@shared/legendary/tracker-types.ts'
 
 export type SettingsTab = 'accounts' | 'sync' | 'appearance'
 
-export type Route = { name: 'home' } | { name: 'goal'; setId: SetId } | { name: 'settings'; tab: SettingsTab }
+export type Route =
+  | { name: 'home' }
+  | { name: 'goal'; setId: SetId }
+  | { name: 'materials' }
+  | { name: 'settings'; tab: SettingsTab }
 
 export const HOME_ROUTE: Route = { name: 'home' }
 
