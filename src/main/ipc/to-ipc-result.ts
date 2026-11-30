@@ -1,0 +1,32 @@
+import type { IpcResult } from '@shared/ipc.ts'
+import { AccountNotFoundError } from '@main/accounts/account-repository.ts'
+import { AccountError } from '@main/accounts/account-service.ts'
+import { Gw2ApiError } from '@main/gw2/gw2-client.ts'
+import { logger } from '@main/logger.ts'
+
+/** GW2 answers 400 "invalid key" for unknown keys and 401/403 for revoked or under-scoped ones. */
+const KEY_REJECTED_STATUSES: readonly number[] = [400, 401, 403]
+const GENERIC_ERROR_MESSAGE = 'Something went wrong. Please try again.'
+
+function toUserMessage(error: unknown): string {
+  if (error instanceof AccountError) return error.message
+  if (error instanceof AccountNotFoundError) return 'Account not found.'
+  if (error instanceof Gw2ApiError) {
+    if (error.status !== null && KEY_REJECTED_STATUSES.includes(error.status)) {
+      return 'The Guild Wars 2 API rejected this key. It may have been deleted or mistyped.'
+    }
+    // Upstream error text is untrusted; only our own messages (no HTTP status) are shown verbatim.
+    return error.status === null ? error.message : `The Guild Wars 2 API returned an error (HTTP ${error.status}).`
+  }
+  return GENERIC_ERROR_MESSAGE
+}
+
+export async function toIpcResult<T>(operation: string, run: () => Promise<T>): Promise<IpcResult<T>> {
+  try {
+    return { success: true, data: await run(), error: null }
+  } catch (error) {
+    // Only the error type/message is logged — never the arguments, which may contain an API key.
+    logger.warn(`IPC operation "${operation}" failed`, error)
+    return { success: false, data: null, error: toUserMessage(error) }
+  }
+}
