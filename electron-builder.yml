@@ -1,0 +1,43 @@
+# Packaging for macOS (dmg + zip) and Windows (NSIS installer). Built by .github/workflows/release.yml on version tags.
+appId: com.gwhelper.app
+productName: GW Helper
+copyright: Copyright © 2026 GW Helper contributors
+directories:
+  output: release
+  buildResources: build
+# Only the compiled app and its runtime dependencies (zod) are shipped; sources, tests and configs are not.
+files:
+  - out/**/*
+  - package.json
+  - '!**/*.map'
+asar: true
+# The release workflow attaches the files itself; electron-builder never talks to GitHub.
+publish: null
+artifactName: GW-Helper-${version}-${os}-${arch}.${ext}
+
+mac:
+  category: public.app-category.games
+  target:
+    - target: dmg
+      arch: [arm64, x64]
+    - target: zip
+      arch: [arm64, x64]
+  # Unsigned until an Apple Developer ID is configured (see README › Releases).
+  identity: null
+  hardenedRuntime: false
+
+dmg:
+  writeUpdateInfo: false
+
+win:
+  target:
+    - target: nsis
+      arch: [x64]
+  # Unsigned until a code-signing certificate is configured (see README › Releases).
+  signAndEditExecutable: true
+
+nsis:
+  oneClick: false
+  perMachine: false
+  allowToChangeInstallationDirectory: true
+  differentialPackage: false

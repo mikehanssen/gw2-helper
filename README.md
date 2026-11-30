@@ -18,6 +18,34 @@ npm run typecheck
 > `ELECTRON_RUN_AS_NODE=1` set (common inside Electron-based IDEs/terminals). Run with
 > `env -u ELECTRON_RUN_AS_NODE npm run dev`.
 
+## Releases
+
+Pushing a version tag builds the macOS and Windows apps on GitHub Actions and publishes them as a GitHub release
+(`.github/workflows/release.yml`):
+
+```bash
+git tag v0.2.0          # or v0.2.0-beta.1 for a pre-release
+git push origin v0.2.0
+```
+
+1. **Verify:** checks the tag format, then runs `npm run typecheck` and `npm test`. A failure stops the release.
+2. **Build:** macOS (`.dmg` + `.zip`, Apple Silicon and Intel) and Windows (`.exe` installer, x64) in parallel. The app
+   version is set from the tag, so the tag is the single source of truth.
+3. **Publish:** creates the release for the tag with generated notes and attaches the installers. Tags with a suffix
+   (`-beta.1`) become pre-releases.
+
+Package locally with `npm run dist:mac` or `npm run dist:win` (output in `release/`; packaging config in
+`electron-builder.yml`).
+
+The app icon lives in `build/`: `icon.svg` is the source, and `icon.png` / `icon.icns` / `icon.ico` are generated from it
+with `./scripts/generate-icons.sh` (macOS, needs `brew install librsvg`). Commit the regenerated files, since the
+release builds use them as-is.
+
+**The builds are not code-signed yet.** macOS users must right-click › Open the first time (or allow it under System
+Settings › Privacy & Security); Windows SmartScreen shows "More info › Run anyway". To sign later, add an Apple Developer
+ID (`CSC_LINK`, `CSC_KEY_PASSWORD`, plus notarization credentials) and a Windows certificate as repository secrets,
+remove `identity: null` from `electron-builder.yml`, and drop `CSC_IDENTITY_AUTO_DISCOVERY` from the workflow.
+
 ## Signing in
 
 1. Create an API key with **all permissions** at <https://account.arena.net/applications>.
