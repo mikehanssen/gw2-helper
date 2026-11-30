@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <defs>
+    <linearGradient id="tile" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1d2129"/>
+      <stop offset="1" stop-color="#0e1014"/>
+    </linearGradient>
+    <linearGradient id="ring" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#d9ccff"/>
+      <stop offset="1" stop-color="#7c5ce0"/>
+    </linearGradient>
+    <linearGradient id="gem-light" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#e2d9ff"/>
+      <stop offset="1" stop-color="#b794f6"/>
+    </linearGradient>
+    <linearGradient id="gem-dark" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#8a6cec"/>
+      <stop offset="1" stop-color="#4a3e7e"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#7c5ce0" stop-opacity="0.45"/>
+      <stop offset="1" stop-color="#7c5ce0" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <!-- macOS icon grid: 824px tile centred on a 1024px canvas -->
+  <rect x="100" y="100" width="824" height="824" rx="185" fill="url(#tile)"/>
+  <rect x="101.5" y="101.5" width="821" height="821" rx="183.5" fill="none" stroke="#2e3442" stroke-width="3"/>
+
+  <circle cx="512" cy="512" r="300" fill="url(#glow)"/>
+
+  <!-- progress ring: track + 75% arc -->
+  <circle cx="512" cy="512" r="270" fill="none" stroke="#2e2650" stroke-width="44"/>
+  <circle cx="512" cy="512" r="270" fill="none" stroke="url(#ring)" stroke-width="44" stroke-linecap="round"
+          stroke-dasharray="1272 1696" transform="rotate(-90 512 512)"/>
+
+  <!-- legendary gem -->
+  <g stroke="#1b1730" stroke-width="6" stroke-linejoin="round">
+    <polygon points="512,322 642,452 512,702 382,452" fill="url(#gem-dark)"/>
+    <polygon points="512,322 642,452 512,452" fill="url(#gem-light)"/>
+    <polygon points="512,322 512,452 382,452" fill="#c4b5f0"/>
+    <polygon points="382,452 512,452 512,702" fill="#6b5aa8"/>
+  </g>
+</svg>

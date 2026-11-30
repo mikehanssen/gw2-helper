@@ -36,6 +36,8 @@ let wikiPanel: WikiPanel | null = null
 const RENDERER_INDEX_PATH = join(__dirname, '../renderer/index.html')
 /** electron-vite sets this in dev; it is ignored in packaged builds. */
 const DEV_SERVER_URL = !app.isPackaged ? (process.env['ELECTRON_RENDERER_URL'] ?? null) : null
+/** Packaged builds get their icon from electron-builder (build/); in dev, Electron would show its own. */
+const DEV_ICON_PATH = !app.isPackaged ? join(__dirname, '../../build/icon.png') : undefined
 
 function isAllowedExternalUrl(url: string): boolean {
   return EXTERNAL_LINK_ALLOWLIST.some((origin) => url === origin || url.startsWith(`${origin}/`))
@@ -46,6 +48,7 @@ function createMainWindow(): BrowserWindow {
     ...WINDOW_SIZE,
     show: false,
     title: 'GW Helper',
+    icon: DEV_ICON_PATH,
     backgroundColor: '#14161a',
     webPreferences: {
       preload: join(__dirname, '../preload/index.js'),
@@ -85,6 +88,7 @@ function createMainWindow(): BrowserWindow {
 }
 
 app.whenReady().then(() => {
+  if (DEV_ICON_PATH) app.dock?.setIcon(DEV_ICON_PATH)
   const userDataPath = app.getPath('userData')
   const gw2Client = createGw2Client()
   const trackerStateRepository = createFileTrackerStateRepository(join(userDataPath, TRACKER_FILE_NAME))

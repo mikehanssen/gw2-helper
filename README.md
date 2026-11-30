@@ -37,6 +37,10 @@ git push origin v0.2.0
 Package locally with `npm run dist:mac` or `npm run dist:win` (output in `release/`; packaging config in
 `electron-builder.yml`).
 
+The app icon lives in `build/`: `icon.svg` is the source, and `icon.png` / `icon.icns` / `icon.ico` are generated from it
+with `./scripts/generate-icons.sh` (macOS, needs `brew install librsvg`). Commit the regenerated files, since the
+release builds use them as-is.
+
 **The builds are not code-signed yet.** macOS users must right-click › Open the first time (or allow it under System
 Settings › Privacy & Security); Windows SmartScreen shows "More info › Run anyway". To sign later, add an Apple Developer
 ID (`CSC_LINK`, `CSC_KEY_PASSWORD`, plus notarization credentials) and a Windows certificate as repository secrets,
