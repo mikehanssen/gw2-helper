@@ -130,6 +130,10 @@ src/
   `/v2/items`. Filter by name and show all, unlocked or missing items. Teal counts are at max, violet partially
   unlocked, grey locked. The item list is fetched once per launch; your counts on every open (**Refresh** reloads).
   Item names open on the wiki panel.
+- **Bank** (sidebar › Account › Bank): `/v2/account/bank` split into its 30-slot tabs, including empty slots. Switch
+  to **All items** to see every distinct item with its total count across tabs and which tabs hold it. Filter by
+  name. The bank is fetched fresh each time the page opens (or on **Refresh**); item names and icons come from the
+  shared item details cache. Item tiles open on the wiki panel.
 - **Item search** (top bar, ⌘K): type any item name (or item ID) to see how many you own and where: material
   storage, bank, shared inventory slots, each character's bags, and equipped gear. The index is cached in memory and in
   `<userData>/inventory-cache.json`; a search reloads it from the API only when it is 15 minutes old or more, and

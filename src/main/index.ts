@@ -22,6 +22,7 @@ import { registerInventoryHandlers } from '@main/ipc/register-inventory-handlers
 import { registerWalletHandlers } from '@main/ipc/register-wallet-handlers.ts'
 import { registerMaterialsHandlers } from '@main/ipc/register-materials-handlers.ts'
 import { registerLegendaryArmoryHandlers } from '@main/ipc/register-legendary-armory-handlers.ts'
+import { registerBankHandlers } from '@main/ipc/register-bank-handlers.ts'
 import { registerTrackerHandlers } from '@main/ipc/register-tracker-handlers.ts'
 import { registerWikiHandlers } from '@main/ipc/register-wiki-handlers.ts'
 import { registerWizardsVaultHandlers } from '@main/ipc/register-wizards-vault-handlers.ts'
@@ -35,6 +36,7 @@ import { logger } from '@main/logger.ts'
 import { createWalletService } from '@main/wallet/wallet-service.ts'
 import { createFileNotesRepository } from '@main/notes/notes-repository.ts'
 import { createMaterialStorageService } from '@main/materials/material-storage-service.ts'
+import { createBankService } from '@main/bank/bank-service.ts'
 import { createWikiContentService } from '@main/wiki/wiki-content-service.ts'
 import { createWikiPanel } from '@main/wiki/wiki-panel.ts'
 import { createWizardsVaultService } from '@main/wizards-vault/wizards-vault-service.ts'
@@ -160,6 +162,7 @@ app.whenReady().then(() => {
     itemDetails
   })
   const legendaryArmoryService = createLegendaryArmoryService({ gw2Client, getApiKey: accountService.getApiKey })
+  const bankService = createBankService({ gw2Client, getApiKey: accountService.getApiKey, itemDetails })
   const achievementService = createAchievementService({
     gw2Client,
     getApiKey: accountService.getApiKey,
@@ -177,6 +180,7 @@ app.whenReady().then(() => {
   registerWalletHandlers(walletService, isTrustedSender)
   registerMaterialsHandlers(materialStorageService, isTrustedSender)
   registerLegendaryArmoryHandlers(legendaryArmoryService, isTrustedSender)
+  registerBankHandlers(bankService, isTrustedSender)
   registerWizardsVaultHandlers(wizardsVaultService, isTrustedSender)
   registerFractalsHandlers(dailyFractalsService, isTrustedSender)
   registerDashboardHandlers({ accountService, preferencesRepository: dashboardPreferences }, isTrustedSender)

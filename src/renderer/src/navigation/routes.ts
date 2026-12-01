@@ -8,6 +8,7 @@ export type Route =
   | { name: 'wallet' }
   | { name: 'materials' }
   | { name: 'legendary-armory' }
+  | { name: 'bank' }
   /** Without `categoryId` the page opens the first category; `achievementId` highlights a row. */
   | { name: 'achievements'; categoryId?: number; achievementId?: number }
   | { name: 'settings'; tab: SettingsTab }

@@ -1,0 +1,12 @@
+/* Bank (item tiles reuse the material storage styles) */
+.bank-slot--empty {
+  min-height: 96px;
+  border-radius: var(--radius-md);
+  border: 1px dashed var(--border);
+  background: transparent;
+}
+
+.bank-tile-detail {
+  font-size: 11px;
+  color: var(--text-faint);
+}

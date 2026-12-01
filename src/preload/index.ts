@@ -33,6 +33,9 @@ const api: GwHelperApi = {
   legendaryArmory: {
     get: (accountId) => ipcRenderer.invoke(IPC_CHANNELS.legendaryArmory, accountId)
   },
+  bank: {
+    getContents: (accountId) => ipcRenderer.invoke(IPC_CHANNELS.bankContents, accountId)
+  },
   wizardsVault: {
     getOverview: (input) => ipcRenderer.invoke(IPC_CHANNELS.wizardsVaultOverview, input)
   },
