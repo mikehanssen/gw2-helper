@@ -17,6 +17,7 @@ import { registerAccountHandlers } from '@main/ipc/register-account-handlers.ts'
 import { registerAchievementHandlers } from '@main/ipc/register-achievement-handlers.ts'
 import { registerDashboardHandlers } from '@main/ipc/register-dashboard-handlers.ts'
 import { registerFractalsHandlers } from '@main/ipc/register-fractals-handlers.ts'
+import { registerRaidsHandlers } from '@main/ipc/register-raids-handlers.ts'
 import { registerNotesHandlers } from '@main/ipc/register-notes-handlers.ts'
 import { registerInventoryHandlers } from '@main/ipc/register-inventory-handlers.ts'
 import { registerWalletHandlers } from '@main/ipc/register-wallet-handlers.ts'
@@ -35,6 +36,7 @@ import { createFileTrackerStateRepository } from '@main/legendary/tracker-state-
 import { logger } from '@main/logger.ts'
 import { createWalletService } from '@main/wallet/wallet-service.ts'
 import { createFileNotesRepository } from '@main/notes/notes-repository.ts'
+import { createWeeklyRaidsService } from '@main/raids/weekly-raids-service.ts'
 import { createMaterialStorageService } from '@main/materials/material-storage-service.ts'
 import { createBankService } from '@main/bank/bank-service.ts'
 import { createWikiContentService } from '@main/wiki/wiki-content-service.ts'
@@ -131,6 +133,7 @@ app.whenReady().then(() => {
       walletService.clear(accountId)
       wizardsVaultService.clear(accountId)
       dailyFractalsService.clear(accountId)
+      weeklyRaidsService.clear(accountId)
       achievementService.clear(accountId)
       await trackerStateRepository.delete(accountId)
       await historyRepository.delete(accountId)
@@ -149,6 +152,7 @@ app.whenReady().then(() => {
   const walletService = createWalletService({ gw2Client, getApiKey: accountService.getApiKey })
   const wizardsVaultService = createWizardsVaultService({ gw2Client, getApiKey: accountService.getApiKey })
   const dailyFractalsService = createDailyFractalsService({ gw2Client, getApiKey: accountService.getApiKey })
+  const weeklyRaidsService = createWeeklyRaidsService({ gw2Client, getApiKey: accountService.getApiKey })
   const itemDetails = createFileItemDetailsRepository(join(userDataPath, ITEM_DETAILS_FILE_NAME))
   const inventoryService = createInventoryService({
     gw2Client,
@@ -183,6 +187,7 @@ app.whenReady().then(() => {
   registerBankHandlers(bankService, isTrustedSender)
   registerWizardsVaultHandlers(wizardsVaultService, isTrustedSender)
   registerFractalsHandlers(dailyFractalsService, isTrustedSender)
+  registerRaidsHandlers(weeklyRaidsService, isTrustedSender)
   registerDashboardHandlers({ accountService, preferencesRepository: dashboardPreferences }, isTrustedSender)
   registerNotesHandlers({ accountService, notesRepository }, isTrustedSender)
   registerAchievementHandlers(

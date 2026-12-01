@@ -7,6 +7,7 @@ import type {
 } from '@shared/achievements.ts'
 import type { BankContents } from '@shared/bank.ts'
 import type { DailyFractals } from '@shared/fractals.ts'
+import type { WeeklyRaids } from '@shared/raids.ts'
 import type { DashboardPreferences, DashboardWidgetId } from '@shared/dashboard.ts'
 import type { InventoryIndex } from '@shared/inventory.ts'
 import type { LegendaryArmory } from '@shared/legendary-armory.ts'
@@ -52,6 +53,7 @@ export const IPC_CHANNELS = {
   bankContents: 'bank:contents',
   wizardsVaultOverview: 'wizardsVault:overview',
   fractalsDaily: 'fractals:daily',
+  raidsWeekly: 'raids:weekly',
   dashboardPreferences: 'dashboard:preferences',
   dashboardSetWidgetVisible: 'dashboard:setWidgetVisible',
   achievementsCatalog: 'achievements:catalog',
@@ -111,6 +113,10 @@ export interface GwHelperApi {
   fractals: {
     /** Today's daily fractals with completion; cached for 5 minutes (never past daily reset) unless `force`. */
     getDaily: (input: { accountId: string; force: boolean }) => Promise<IpcResult<DailyFractals>>
+  }
+  raids: {
+    /** Every raid wing with this week's clears; cached for 5 minutes (never past weekly reset) unless `force`. */
+    getWeekly: (input: { accountId: string; force: boolean }) => Promise<IpcResult<WeeklyRaids>>
   }
   /** Which home dashboard widgets are shown, saved per account. */
   dashboard: {

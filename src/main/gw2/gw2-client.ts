@@ -1,6 +1,7 @@
 import type { z } from 'zod'
 import {
   accountAchievementsSchema,
+  accountRaidsSchema,
   achievementCategoriesSchema,
   achievementCategorySchema,
   achievementDefinitionsSchema,
@@ -20,6 +21,7 @@ import {
   materialsSchema,
   namedIconsSchema,
   pricesSchema,
+  raidsSchema,
   sharedInventorySchema,
   tokenInfoSchema,
   walletSchema,
@@ -44,6 +46,7 @@ import type {
   MaterialCategory,
   MaterialStack,
   NamedIcon,
+  Raid,
   TokenInfo,
   WalletEntry,
   WizardsVaultProgress
@@ -112,6 +115,10 @@ export interface Gw2Client {
   getWizardsVaultDaily: (apiKey: string) => Promise<WizardsVaultProgress>
   getWizardsVaultWeekly: (apiKey: string) => Promise<WizardsVaultProgress>
   getWizardsVaultSpecial: (apiKey: string) => Promise<WizardsVaultProgress>
+  /** Public raid definitions: wings and their bosses/checkpoints in release order. */
+  getRaids: () => Promise<Raid[]>
+  /** IDs of the raid events the account cleared since weekly reset. */
+  getAccountRaids: (apiKey: string) => Promise<string[]>
 }
 
 async function readErrorText(response: Response): Promise<string> {
@@ -246,6 +253,8 @@ export function createGw2Client(fetchImpl: typeof fetch = fetch): Gw2Client {
     getWizardsVaultWeekly: (apiKey) =>
       authorizedGet(fetchImpl, '/account/wizardsvault/weekly', apiKey, wizardsVaultProgressSchema),
     getWizardsVaultSpecial: (apiKey) =>
-      authorizedGet(fetchImpl, '/account/wizardsvault/special', apiKey, wizardsVaultProgressSchema)
+      authorizedGet(fetchImpl, '/account/wizardsvault/special', apiKey, wizardsVaultProgressSchema),
+    getRaids: () => get(fetchImpl, '/raids?ids=all', null, raidsSchema),
+    getAccountRaids: (apiKey) => authorizedGet(fetchImpl, '/account/raids', apiKey, accountRaidsSchema)
   }
 }

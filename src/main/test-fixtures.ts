@@ -84,6 +84,8 @@ export function buildGw2Client(overrides: Partial<Gw2Client> = {}): Gw2Client {
     getWizardsVaultDaily: async () => ({ objectives: [] }),
     getWizardsVaultWeekly: async () => ({ objectives: [] }),
     getWizardsVaultSpecial: async () => ({ objectives: [] }),
+    getRaids: async () => [],
+    getAccountRaids: async () => [],
     ...overrides
   }
 }

@@ -3,7 +3,9 @@ import { DailyFractalsSection } from '@renderer/components/dashboard/daily-fract
 import { useDailyFractals } from '@renderer/components/dashboard/use-daily-fractals.ts'
 import { useDashboardPreferences } from '@renderer/components/dashboard/use-dashboard-preferences.ts'
 import { TrackedAchievementsSection } from '@renderer/components/dashboard/tracked-achievements-section.tsx'
+import { useWeeklyRaids } from '@renderer/components/dashboard/use-weekly-raids.ts'
 import { useWizardsVault } from '@renderer/components/dashboard/use-wizards-vault.ts'
+import { WeeklyRaidsSection } from '@renderer/components/dashboard/weekly-raids-section.tsx'
 import { WizardsVaultSection } from '@renderer/components/dashboard/wizards-vault-section.tsx'
 import { expansionName, expansions, firstName } from '@renderer/lib/account-format.ts'
 import { useSession } from '@renderer/session/session-context.tsx'
@@ -32,6 +34,7 @@ export function HomePage() {
   )
   const vault = useWizardsVault(accountId, dashboard.isLoaded && vaultPeriods.length > 0)
   const fractals = useDailyFractals(accountId, dashboard.isLoaded && dashboard.isVisible('daily-fractals'))
+  const raids = useWeeklyRaids(accountId, dashboard.isLoaded && dashboard.isVisible('weekly-raids'))
   if (!activeAccount) return null
 
   const goalList = LEGENDARY_SETS.map((set) => ({ set, progress: goals[set.id].progress }))
@@ -81,6 +84,8 @@ export function HomePage() {
       {vaultPeriods.length > 0 && dashboard.isLoaded && <WizardsVaultSection periods={vaultPeriods} state={vault} />}
 
       {show('daily-fractals') && <DailyFractalsSection state={fractals} />}
+
+      {show('weekly-raids') && <WeeklyRaidsSection state={raids} />}
 
       {show('tracked-achievements') && <TrackedAchievementsSection />}
     </div>
