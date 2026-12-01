@@ -5,6 +5,7 @@ import type {
   ObjectiveNames,
   TrackedAchievements
 } from '@shared/achievements.ts'
+import type { BankContents } from '@shared/bank.ts'
 import type { DailyFractals } from '@shared/fractals.ts'
 import type { DashboardPreferences, DashboardWidgetId } from '@shared/dashboard.ts'
 import type { InventoryIndex } from '@shared/inventory.ts'
@@ -46,6 +47,7 @@ export const IPC_CHANNELS = {
   inventoryIndex: 'inventory:index',
   walletOverview: 'wallet:overview',
   materialStorage: 'materials:storage',
+  bankContents: 'bank:contents',
   wizardsVaultOverview: 'wizardsVault:overview',
   fractalsDaily: 'fractals:daily',
   dashboardPreferences: 'dashboard:preferences',
@@ -91,6 +93,10 @@ export interface GwHelperApi {
   materials: {
     /** Current material storage grouped by category, including empty slots. */
     getStorage: (accountId: string) => Promise<IpcResult<MaterialStorage>>
+  }
+  bank: {
+    /** Current bank contents split into 30-slot tabs, including empty slots. */
+    getContents: (accountId: string) => Promise<IpcResult<BankContents>>
   }
   wizardsVault: {
     /** Daily, weekly and special objectives; cached for 5 minutes unless `force`. */

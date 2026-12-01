@@ -5,6 +5,7 @@ import { TopBar } from '@renderer/components/shell/top-bar.tsx'
 import { WikiPanel } from '@renderer/components/wiki/wiki-panel.tsx'
 import { NavigationProvider, useNavigation } from '@renderer/navigation/navigation-context.tsx'
 import { AchievementsPage } from '@renderer/pages/achievements-page.tsx'
+import { BankPage } from '@renderer/pages/bank-page.tsx'
 import { GoalPage } from '@renderer/pages/goal-page.tsx'
 import { HomePage } from '@renderer/pages/home-page.tsx'
 import { MaterialsPage } from '@renderer/pages/materials-page.tsx'
@@ -26,6 +27,8 @@ function CurrentPage() {
       return <WalletPage />
     case 'materials':
       return <MaterialsPage />
+    case 'bank':
+      return <BankPage />
     case 'achievements':
       return <AchievementsPage categoryId={route.categoryId} achievementId={route.achievementId} />
     case 'settings':

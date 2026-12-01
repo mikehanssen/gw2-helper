@@ -123,6 +123,10 @@ src/
   `/v2/account/wallet`. Coin, Karma, Gems, Laurels and Spirit Shards are highlighted at the top. Filter by name or
   description, show owned or all, and sort by game order, name or amount. Balances are cached for 5 minutes
   (**Refresh** forces a reload); currency definitions for 24 hours. Currency names open on the wiki panel.
+- **Bank** (sidebar › Account › Bank): `/v2/account/bank` split into its 30-slot tabs, including empty slots. Switch
+  to **All items** to see every distinct item with its total count across tabs and which tabs hold it. Filter by
+  name. The bank is fetched fresh each time the page opens (or on **Refresh**); item names and icons come from the
+  shared item details cache. Item tiles open on the wiki panel.
 - **Item search** (top bar, ⌘K): type any item name (or item ID) to see how many you own and where: material
   storage, bank, shared inventory slots, each character's bags, and equipped gear. The index is cached in memory and in
   `<userData>/inventory-cache.json`; a search reloads it from the API only when it is 15 minutes old or more, and
