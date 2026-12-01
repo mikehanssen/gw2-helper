@@ -12,7 +12,9 @@ import {
   charactersSchema,
   currenciesSchema,
   errorBodySchema,
+  legendaryArmoryDefinitionsSchema,
   legendaryArmorySchema,
+  itemSummariesSchema,
   itemDetailsSchema,
   materialCategoriesSchema,
   materialsSchema,
@@ -37,6 +39,8 @@ import type {
   ItemPrice,
   ItemSlots,
   ItemStack,
+  ItemSummary,
+  LegendaryArmoryDefinition,
   MaterialCategory,
   MaterialStack,
   NamedIcon,
@@ -93,12 +97,16 @@ export interface Gw2Client {
   getAccountMasteries: (apiKey: string) => Promise<AccountMastery[]>
   getAccountRecipes: (apiKey: string) => Promise<number[]>
   getLegendaryArmory: (apiKey: string) => Promise<ItemStack[]>
+  /** Public list of every Legendary Armory item with its maximum count. */
+  getLegendaryArmoryDefinitions: () => Promise<LegendaryArmoryDefinition[]>
   /** Public Trading Post prices; sent without the API key. */
   getPrices: (itemIds: readonly number[]) => Promise<ItemPrice[]>
   /** Public material storage categories with their item IDs in in-game order. */
   getMaterialCategories: () => Promise<MaterialCategory[]>
   /** Public item names and icons, fetched in pages of 200; unknown IDs are simply absent. */
   getItems: (itemIds: readonly number[]) => Promise<ItemDetails[]>
+  /** Public item names, icons, types and type details, fetched in pages of 200; unknown IDs are simply absent. */
+  getItemSummaries: (itemIds: readonly number[]) => Promise<ItemSummary[]>
   /** Public definitions of every wallet currency (name, description, icon, order). */
   getCurrencies: () => Promise<CurrencyDefinition[]>
   getWizardsVaultDaily: (apiKey: string) => Promise<WizardsVaultProgress>
@@ -226,9 +234,12 @@ export function createGw2Client(fetchImpl: typeof fetch = fetch): Gw2Client {
     getAccountRecipes: (apiKey) => authorizedGet(fetchImpl, '/account/recipes', apiKey, accountRecipesSchema),
     getLegendaryArmory: (apiKey) =>
       authorizedGet(fetchImpl, '/account/legendaryarmory', apiKey, legendaryArmorySchema),
+    getLegendaryArmoryDefinitions: () =>
+      get(fetchImpl, '/legendaryarmory?ids=all', null, legendaryArmoryDefinitionsSchema),
     getMaterialCategories: () => get(fetchImpl, '/materials?ids=all', null, materialCategoriesSchema),
     getPrices: (itemIds) => getPrices(fetchImpl, itemIds),
     getItems: (itemIds) => getItems(fetchImpl, itemIds),
+    getItemSummaries: (itemIds) => getPaged(fetchImpl, '/items', itemIds, itemSummariesSchema),
     getCurrencies: () => get(fetchImpl, '/currencies?ids=all', null, currenciesSchema),
     getWizardsVaultDaily: (apiKey) =>
       authorizedGet(fetchImpl, '/account/wizardsvault/daily', apiKey, wizardsVaultProgressSchema),

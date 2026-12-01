@@ -1,0 +1,83 @@
+/* Legendary Armory */
+.armory-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+.armory-category .section-head {
+  margin-bottom: 10px;
+}
+
+.armory-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.armory-tile {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 6px 8px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border);
+  background: var(--surface);
+  cursor: pointer;
+}
+
+.armory-tile:hover {
+  border-color: var(--border-strong);
+  background: var(--surface-2);
+}
+
+.armory-tile-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 6px;
+  background: var(--surface-2);
+}
+
+/* Partially unlocked: progress colour. */
+.armory-tile-count {
+  font-family: var(--font-display);
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--accent);
+}
+
+.armory-tile-name {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  font-size: 12px;
+  line-height: 1.3;
+  text-align: center;
+  color: var(--text-2);
+}
+
+.armory-tile--complete {
+  border-color: var(--done-border);
+}
+
+.armory-tile--complete .armory-tile-count {
+  color: var(--done);
+}
+
+.armory-tile--locked .armory-tile-icon {
+  filter: grayscale(1);
+  opacity: 0.35;
+}
+
+.armory-tile--locked .armory-tile-count,
+.armory-tile--locked .armory-tile-name {
+  color: var(--text-faint);
+}

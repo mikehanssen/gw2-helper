@@ -7,6 +7,7 @@ import { NavigationProvider, useNavigation } from '@renderer/navigation/navigati
 import { AchievementsPage } from '@renderer/pages/achievements-page.tsx'
 import { GoalPage } from '@renderer/pages/goal-page.tsx'
 import { HomePage } from '@renderer/pages/home-page.tsx'
+import { LegendaryArmoryPage } from '@renderer/pages/legendary-armory-page.tsx'
 import { MaterialsPage } from '@renderer/pages/materials-page.tsx'
 import { SettingsPage } from '@renderer/pages/settings-page.tsx'
 import { WalletPage } from '@renderer/pages/wallet-page.tsx'
@@ -26,6 +27,8 @@ function CurrentPage() {
       return <WalletPage />
     case 'materials':
       return <MaterialsPage />
+    case 'legendary-armory':
+      return <LegendaryArmoryPage />
     case 'achievements':
       return <AchievementsPage categoryId={route.categoryId} achievementId={route.achievementId} />
     case 'settings':

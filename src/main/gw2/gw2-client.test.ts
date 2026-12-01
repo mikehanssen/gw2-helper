@@ -116,6 +116,37 @@ describe('createGw2Client', () => {
     expect(new Headers(init?.headers).has('Authorization')).toBe(false)
   })
 
+  it('test_getLegendaryArmoryDefinitions_publicEndpoint_requestsAllWithoutKey', async () => {
+    const fetchMock = vi.fn<typeof fetch>().mockResolvedValue(jsonResponse([{ id: 30704, max_count: 2 }]))
+
+    await expect(createGw2Client(fetchMock).getLegendaryArmoryDefinitions()).resolves.toEqual([
+      { id: 30704, max_count: 2 }
+    ])
+
+    const [url, init] = fetchMock.mock.calls[0] ?? []
+    expect(url).toBe('https://api.guildwars2.com/v2/legendaryarmory?ids=all')
+    expect(new Headers(init?.headers).has('Authorization')).toBe(false)
+  })
+
+  it('test_getItemSummaries_keepsTypeAndGroupingDetails', async () => {
+    const fetchMock = vi.fn<typeof fetch>().mockResolvedValue(
+      jsonResponse([
+        {
+          id: 80384,
+          name: 'Perseverance Helm',
+          rarity: 'Legendary',
+          type: 'Armor',
+          details: { type: 'Helm', weight_class: 'Heavy', defense: 121 }
+        }
+      ])
+    )
+
+    await expect(createGw2Client(fetchMock).getItemSummaries([80384])).resolves.toEqual([
+      { id: 80384, name: 'Perseverance Helm', type: 'Armor', details: { type: 'Helm', weight_class: 'Heavy' } }
+    ])
+    expect(fetchMock.mock.calls[0]?.[0]).toBe('https://api.guildwars2.com/v2/items?ids=80384')
+  })
+
   it('test_getPrices_publicEndpoint_sendsNoAuthorizationHeader', async () => {
     const fetchMock = vi
       .fn<typeof fetch>()

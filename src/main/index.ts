@@ -21,10 +21,12 @@ import { registerNotesHandlers } from '@main/ipc/register-notes-handlers.ts'
 import { registerInventoryHandlers } from '@main/ipc/register-inventory-handlers.ts'
 import { registerWalletHandlers } from '@main/ipc/register-wallet-handlers.ts'
 import { registerMaterialsHandlers } from '@main/ipc/register-materials-handlers.ts'
+import { registerLegendaryArmoryHandlers } from '@main/ipc/register-legendary-armory-handlers.ts'
 import { registerTrackerHandlers } from '@main/ipc/register-tracker-handlers.ts'
 import { registerWikiHandlers } from '@main/ipc/register-wiki-handlers.ts'
 import { registerWizardsVaultHandlers } from '@main/ipc/register-wizards-vault-handlers.ts'
 import { createSenderValidator } from '@main/ipc/trusted-sender.ts'
+import { createLegendaryArmoryService } from '@main/legendary-armory/legendary-armory-service.ts'
 import { createPriceService } from '@main/legendary/price-service.ts'
 import { createFileProgressHistoryRepository } from '@main/legendary/progress-history-repository.ts'
 import { createProgressService } from '@main/legendary/progress-service.ts'
@@ -157,6 +159,7 @@ app.whenReady().then(() => {
     getApiKey: accountService.getApiKey,
     itemDetails
   })
+  const legendaryArmoryService = createLegendaryArmoryService({ gw2Client, getApiKey: accountService.getApiKey })
   const achievementService = createAchievementService({
     gw2Client,
     getApiKey: accountService.getApiKey,
@@ -173,6 +176,7 @@ app.whenReady().then(() => {
   registerInventoryHandlers(inventoryService, isTrustedSender)
   registerWalletHandlers(walletService, isTrustedSender)
   registerMaterialsHandlers(materialStorageService, isTrustedSender)
+  registerLegendaryArmoryHandlers(legendaryArmoryService, isTrustedSender)
   registerWizardsVaultHandlers(wizardsVaultService, isTrustedSender)
   registerFractalsHandlers(dailyFractalsService, isTrustedSender)
   registerDashboardHandlers({ accountService, preferencesRepository: dashboardPreferences }, isTrustedSender)
