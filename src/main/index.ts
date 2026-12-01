@@ -4,16 +4,26 @@ import { app, BrowserWindow, shell } from 'electron'
 import { createFileAccountRepository } from '@main/accounts/account-repository.ts'
 import { createAccountService } from '@main/accounts/account-service.ts'
 import { createSafeStorageCipher } from '@main/accounts/secret-cipher.ts'
+import { createFileAchievementCatalogRepository } from '@main/achievements/achievement-catalog-repository.ts'
+import { createAchievementService } from '@main/achievements/achievement-service.ts'
+import { createFileTrackedAchievementsRepository } from '@main/achievements/tracked-achievements-repository.ts'
+import { createFileDashboardPreferencesRepository } from '@main/dashboard/dashboard-preferences-repository.ts'
+import { createDailyFractalsService } from '@main/fractals/daily-fractals-service.ts'
 import { createGw2Client } from '@main/gw2/gw2-client.ts'
 import { createFileInventoryCacheRepository } from '@main/inventory/inventory-cache-repository.ts'
 import { createInventoryService } from '@main/inventory/inventory-service.ts'
 import { createFileItemDetailsRepository } from '@main/inventory/item-details-repository.ts'
 import { registerAccountHandlers } from '@main/ipc/register-account-handlers.ts'
+import { registerAchievementHandlers } from '@main/ipc/register-achievement-handlers.ts'
+import { registerDashboardHandlers } from '@main/ipc/register-dashboard-handlers.ts'
+import { registerFractalsHandlers } from '@main/ipc/register-fractals-handlers.ts'
+import { registerNotesHandlers } from '@main/ipc/register-notes-handlers.ts'
 import { registerInventoryHandlers } from '@main/ipc/register-inventory-handlers.ts'
 import { registerWalletHandlers } from '@main/ipc/register-wallet-handlers.ts'
 import { registerMaterialsHandlers } from '@main/ipc/register-materials-handlers.ts'
 import { registerTrackerHandlers } from '@main/ipc/register-tracker-handlers.ts'
 import { registerWikiHandlers } from '@main/ipc/register-wiki-handlers.ts'
+import { registerWizardsVaultHandlers } from '@main/ipc/register-wizards-vault-handlers.ts'
 import { createSenderValidator } from '@main/ipc/trusted-sender.ts'
 import { createPriceService } from '@main/legendary/price-service.ts'
 import { createFileProgressHistoryRepository } from '@main/legendary/progress-history-repository.ts'
@@ -21,8 +31,11 @@ import { createProgressService } from '@main/legendary/progress-service.ts'
 import { createFileTrackerStateRepository } from '@main/legendary/tracker-state-repository.ts'
 import { logger } from '@main/logger.ts'
 import { createWalletService } from '@main/wallet/wallet-service.ts'
+import { createFileNotesRepository } from '@main/notes/notes-repository.ts'
 import { createMaterialStorageService } from '@main/materials/material-storage-service.ts'
+import { createWikiContentService } from '@main/wiki/wiki-content-service.ts'
 import { createWikiPanel } from '@main/wiki/wiki-panel.ts'
+import { createWizardsVaultService } from '@main/wizards-vault/wizards-vault-service.ts'
 import type { WikiPanel } from '@main/wiki/wiki-panel.ts'
 
 const ACCOUNTS_FILE_NAME = 'accounts.json'
@@ -30,6 +43,10 @@ const TRACKER_FILE_NAME = 'legendary-tracker.json'
 const HISTORY_FILE_NAME = 'progress-history.json'
 const INVENTORY_CACHE_FILE_NAME = 'inventory-cache.json'
 const ITEM_DETAILS_FILE_NAME = 'item-details-cache.json'
+const DASHBOARD_FILE_NAME = 'dashboard-preferences.json'
+const ACHIEVEMENT_CATALOG_FILE_NAME = 'achievement-catalog.json'
+const TRACKED_ACHIEVEMENTS_FILE_NAME = 'tracked-achievements.json'
+const NOTES_FILE_NAME = 'notes.json'
 const WINDOW_SIZE = { width: 1100, height: 720, minWidth: 820, minHeight: 560 }
 /** Only these origins may be opened in the user's browser from links inside the app. */
 const EXTERNAL_LINK_ALLOWLIST = ['https://account.arena.net', 'https://wiki.guildwars2.com']
@@ -98,6 +115,9 @@ app.whenReady().then(() => {
   const trackerStateRepository = createFileTrackerStateRepository(join(userDataPath, TRACKER_FILE_NAME))
   const historyRepository = createFileProgressHistoryRepository(join(userDataPath, HISTORY_FILE_NAME))
   const inventoryCache = createFileInventoryCacheRepository(join(userDataPath, INVENTORY_CACHE_FILE_NAME))
+  const dashboardPreferences = createFileDashboardPreferencesRepository(join(userDataPath, DASHBOARD_FILE_NAME))
+  const trackedAchievements = createFileTrackedAchievementsRepository(join(userDataPath, TRACKED_ACHIEVEMENTS_FILE_NAME))
+  const notesRepository = createFileNotesRepository(join(userDataPath, NOTES_FILE_NAME))
   const accountService = createAccountService({
     repository: createFileAccountRepository(join(userDataPath, ACCOUNTS_FILE_NAME)),
     gw2Client,
@@ -105,9 +125,15 @@ app.whenReady().then(() => {
     onRemoved: async (accountId) => {
       progressService.clear(accountId)
       walletService.clear(accountId)
+      wizardsVaultService.clear(accountId)
+      dailyFractalsService.clear(accountId)
+      achievementService.clear(accountId)
       await trackerStateRepository.delete(accountId)
       await historyRepository.delete(accountId)
       await inventoryCache.delete(accountId)
+      await dashboardPreferences.delete(accountId)
+      await trackedAchievements.delete(accountId)
+      await notesRepository.delete(accountId)
     }
   })
   const progressService = createProgressService({
@@ -117,6 +143,8 @@ app.whenReady().then(() => {
   })
   const priceService = createPriceService({ gw2Client })
   const walletService = createWalletService({ gw2Client, getApiKey: accountService.getApiKey })
+  const wizardsVaultService = createWizardsVaultService({ gw2Client, getApiKey: accountService.getApiKey })
+  const dailyFractalsService = createDailyFractalsService({ gw2Client, getApiKey: accountService.getApiKey })
   const itemDetails = createFileItemDetailsRepository(join(userDataPath, ITEM_DETAILS_FILE_NAME))
   const inventoryService = createInventoryService({
     gw2Client,
@@ -129,13 +157,30 @@ app.whenReady().then(() => {
     getApiKey: accountService.getApiKey,
     itemDetails
   })
+  const achievementService = createAchievementService({
+    gw2Client,
+    getApiKey: accountService.getApiKey,
+    catalogRepository: createFileAchievementCatalogRepository(join(userDataPath, ACHIEVEMENT_CATALOG_FILE_NAME)),
+    itemDetails
+  })
 
   const isTrustedSender = createSenderValidator(RENDERER_INDEX_PATH, DEV_SERVER_URL)
   registerAccountHandlers(accountService, isTrustedSender)
-  registerWikiHandlers(() => wikiPanel, isTrustedSender)
+  const wikiContentService = createWikiContentService({
+    userAgent: `GW-Helper/${app.getVersion()} (Guild Wars 2 desktop companion app)`
+  })
+  registerWikiHandlers(() => wikiPanel, wikiContentService, isTrustedSender)
   registerInventoryHandlers(inventoryService, isTrustedSender)
   registerWalletHandlers(walletService, isTrustedSender)
   registerMaterialsHandlers(materialStorageService, isTrustedSender)
+  registerWizardsVaultHandlers(wizardsVaultService, isTrustedSender)
+  registerFractalsHandlers(dailyFractalsService, isTrustedSender)
+  registerDashboardHandlers({ accountService, preferencesRepository: dashboardPreferences }, isTrustedSender)
+  registerNotesHandlers({ accountService, notesRepository }, isTrustedSender)
+  registerAchievementHandlers(
+    { accountService, achievementService, trackedRepository: trackedAchievements },
+    isTrustedSender
+  )
   registerTrackerHandlers(
     { accountService, progressService, trackerStateRepository, historyRepository, priceService },
     isTrustedSender

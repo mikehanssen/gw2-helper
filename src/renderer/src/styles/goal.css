@@ -235,8 +235,7 @@
 }
 
 .step-row:hover .step-undo,
-.step-undo:focus-visible,
-.next-up-card .step-undo {
+.step-undo:focus-visible {
   opacity: 1;
 }
 
@@ -348,10 +347,20 @@
   font-size: 14px;
 }
 
-.chip-detail-link {
-  display: inline-flex;
+.chip-detail-name {
+  display: flex;
   align-items: center;
-  gap: 4px;
+  gap: 6px;
+}
+
+.chip-detail-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.collection-chip-note {
+  flex: none;
+  color: var(--gold);
 }
 
 .hero-count,

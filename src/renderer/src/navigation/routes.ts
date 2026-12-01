@@ -7,6 +7,8 @@ export type Route =
   | { name: 'goal'; setId: SetId }
   | { name: 'wallet' }
   | { name: 'materials' }
+  /** Without `categoryId` the page opens the first category; `achievementId` highlights a row. */
+  | { name: 'achievements'; categoryId?: number; achievementId?: number }
   | { name: 'settings'; tab: SettingsTab }
 
 export const HOME_ROUTE: Route = { name: 'home' }
@@ -15,5 +17,8 @@ export function isSameRoute(a: Route, b: Route): boolean {
   if (a.name !== b.name) return false
   if (a.name === 'goal' && b.name === 'goal') return a.setId === b.setId
   if (a.name === 'settings' && b.name === 'settings') return a.tab === b.tab
+  if (a.name === 'achievements' && b.name === 'achievements') {
+    return a.categoryId === b.categoryId && a.achievementId === b.achievementId
+  }
   return true
 }

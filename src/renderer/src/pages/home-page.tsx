@@ -1,34 +1,48 @@
-import { Plus } from 'lucide-react'
-import { GapsList } from '@renderer/components/home/gaps-list.tsx'
-import { GoalCard } from '@renderer/components/home/goal-card.tsx'
-import { NextUpCard } from '@renderer/components/home/next-up-card.tsx'
+import { CustomizeDashboard } from '@renderer/components/dashboard/customize-dashboard.tsx'
+import { DailyFractalsSection } from '@renderer/components/dashboard/daily-fractals-section.tsx'
+import { useDailyFractals } from '@renderer/components/dashboard/use-daily-fractals.ts'
+import { useDashboardPreferences } from '@renderer/components/dashboard/use-dashboard-preferences.ts'
+import { TrackedAchievementsSection } from '@renderer/components/dashboard/tracked-achievements-section.tsx'
+import { useWizardsVault } from '@renderer/components/dashboard/use-wizards-vault.ts'
+import { WizardsVaultSection } from '@renderer/components/dashboard/wizards-vault-section.tsx'
 import { expansionName, expansions, firstName } from '@renderer/lib/account-format.ts'
-import { useNavigation } from '@renderer/navigation/navigation-context.tsx'
 import { useSession } from '@renderer/session/session-context.tsx'
 import { useSync } from '@renderer/sync/sync-context.tsx'
+import { DASHBOARD_WIDGET_IDS, WIZARDS_VAULT_WIDGET_IDS } from '@shared/dashboard.ts'
+import type { DashboardWidgetId } from '@shared/dashboard.ts'
 import { isOpen } from '@shared/legendary/derived/goal-progress.ts'
-import { nextSteps } from '@shared/legendary/derived/next-steps.ts'
-import { biggestGaps } from '@shared/legendary/derived/shopping-list.ts'
 import { LEGENDARY_SETS } from '@shared/legendary/sets/index.ts'
+import type { WizardsVaultPeriodId } from '@shared/wizards-vault.ts'
 
-const NEXT_UP_LIMIT = 3
-const GAPS_LIMIT = 5
 const ALL_EXPANSIONS_COUNT = 5
+
+const WIZARDS_VAULT_PERIOD_BY_WIDGET: Readonly<Partial<Record<DashboardWidgetId, WizardsVaultPeriodId>>> = {
+  'wv-daily': 'daily',
+  'wv-weekly': 'weekly',
+  'wv-special': 'special'
+}
 
 export function HomePage() {
   const { activeAccount } = useSession()
-  const { goals, allocation, trackerState, setManual } = useSync()
-  const { navigate } = useNavigation()
+  const { goals } = useSync()
+  const accountId = activeAccount?.id ?? ''
+  const dashboard = useDashboardPreferences(accountId)
+  const vaultPeriods = WIZARDS_VAULT_WIDGET_IDS.filter(dashboard.isVisible).flatMap(
+    (widgetId) => WIZARDS_VAULT_PERIOD_BY_WIDGET[widgetId] ?? []
+  )
+  const vault = useWizardsVault(accountId, dashboard.isLoaded && vaultPeriods.length > 0)
+  const fractals = useDailyFractals(accountId, dashboard.isLoaded && dashboard.isVisible('daily-fractals'))
   if (!activeAccount) return null
 
   const goalList = LEGENDARY_SETS.map((set) => ({ set, progress: goals[set.id].progress }))
-  const upcoming = nextSteps(goalList, NEXT_UP_LIMIT)
   // Steps in each goal's current phase that are still open: the ones that can be worked on now.
   const doableNow = goalList.reduce((total, { progress }) => {
     const phase = progress.phases[progress.currentPhaseIndex]
     return total + (phase?.results.filter(isOpen).length ?? 0)
   }, 0)
   const owned = expansions(activeAccount.access)
+  const show = (widgetId: DashboardWidgetId) => dashboard.isLoaded && dashboard.isVisible(widgetId)
+  const isEmpty = dashboard.isLoaded && !DASHBOARD_WIDGET_IDS.some(dashboard.isVisible)
 
   return (
     <div className="page">
@@ -40,6 +54,7 @@ export function HomePage() {
           </p>
         </div>
         <div className="header-chips">
+          <CustomizeDashboard isVisible={dashboard.isVisible} onChange={dashboard.setVisible} />
           <span className="chip chip--muted">Since {new Date(activeAccount.created).getFullYear()}</span>
           {owned.length === ALL_EXPANSIONS_COUNT ? (
             <span className="chip chip--muted">All {ALL_EXPANSIONS_COUNT} expansions</span>
@@ -53,52 +68,21 @@ export function HomePage() {
         </div>
       </header>
 
-      <section aria-labelledby="next-up">
-        <div className="section-head">
-          <h2 id="next-up" className="section-label">
-            Next up
-          </h2>
-          <button type="button" className="link-button" onClick={() => navigate({ name: 'goal', setId: trackerState.priority })}>
-            All steps
-          </button>
-        </div>
-        <div className="next-up-grid">
-          {upcoming.map((next, index) => (
-            <NextUpCard
-              key={next.step.id}
-              next={next}
-              isFeatured={index === 0}
-              onToggle={(stepId, isDone) => void setManual(stepId, isDone)}
-            />
-          ))}
-        </div>
-      </section>
+      {dashboard.error && (
+        <p className="error-text" role="alert">
+          Dashboard layout could not be loaded or saved: {dashboard.error}
+        </p>
+      )}
 
-      <div className="home-columns">
-        <section aria-labelledby="goals-title" className="home-column">
-          <h2 id="goals-title" className="section-label">
-            Active goals
-          </h2>
-          {LEGENDARY_SETS.map((set) => (
-            <GoalCard key={set.id} set={set} />
-          ))}
-          <button type="button" className="add-goal" disabled title="Soon: more goal types">
-            <Plus size={16} strokeWidth={2} aria-hidden="true" /> Add a goal
-          </button>
-        </section>
+      {isEmpty && (
+        <p className="card card--padded muted">All dashboard widgets are hidden. Use Customize to bring them back.</p>
+      )}
 
-        <section aria-labelledby="gaps-title" className="home-column">
-          <div className="section-head">
-            <h2 id="gaps-title" className="section-label">
-              Biggest gaps across goals
-            </h2>
-            <button type="button" className="link-button" onClick={() => navigate({ name: 'goal', setId: trackerState.priority })}>
-              Shopping list
-            </button>
-          </div>
-          <GapsList rows={biggestGaps(allocation, GAPS_LIMIT)} />
-        </section>
-      </div>
+      {vaultPeriods.length > 0 && dashboard.isLoaded && <WizardsVaultSection periods={vaultPeriods} state={vault} />}
+
+      {show('daily-fractals') && <DailyFractalsSection state={fractals} />}
+
+      {show('tracked-achievements') && <TrackedAchievementsSection />}
     </div>
   )
 }

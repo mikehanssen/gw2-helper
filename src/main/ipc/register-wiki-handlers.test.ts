@@ -3,6 +3,8 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { IPC_CHANNELS } from '@shared/ipc.ts'
 import type { IpcResult } from '@shared/ipc.ts'
 import { registerWikiHandlers } from '@main/ipc/register-wiki-handlers.ts'
+import type { WikiContentService } from '@main/wiki/wiki-content-service.ts'
+import { WikiContentError } from '@main/wiki/wiki-content-service.ts'
 import type { WikiPanel } from '@main/wiki/wiki-panel.ts'
 
 type Handler = (event: IpcMainInvokeEvent, input: unknown) => Promise<IpcResult<unknown>>
@@ -27,13 +29,15 @@ function buildPanel(): WikiPanel {
 
 describe('registerWikiHandlers', () => {
   let panel: WikiPanel
+  let content: WikiContentService
   let isTrusted: boolean
 
   beforeEach(() => {
     handlers.clear()
     panel = buildPanel()
     isTrusted = true
-    registerWikiHandlers(() => panel, () => isTrusted)
+    content = { getArticle: vi.fn(async (path: string) => ({ title: path, html: '<p>Hi</p>' })) }
+    registerWikiHandlers(() => panel, content, () => isTrusted)
   })
 
   function invoke(channel: string, input?: unknown): Promise<IpcResult<unknown>> {
@@ -70,8 +74,34 @@ describe('registerWikiHandlers', () => {
 
   it('test_noWindow_isANoOp', async () => {
     handlers.clear()
-    registerWikiHandlers(() => null, () => true)
+    registerWikiHandlers(() => null, content, () => true)
 
     await expect(invoke(IPC_CHANNELS.wikiBack)).resolves.toMatchObject({ success: true })
+  })
+
+  it('test_article_validPath_returnsArticle', async () => {
+    await expect(invoke(IPC_CHANNELS.wikiArticle, 'Recipe:_Legendary_Obsidian_Armor')).resolves.toEqual({
+      success: true,
+      data: { title: 'Recipe:_Legendary_Obsidian_Armor', html: '<p>Hi</p>' },
+      error: null
+    })
+  })
+
+  it('test_article_urlOrQuery_isRejectedWithoutFetching', async () => {
+    for (const input of ['https://evil.example/x', 'Gift of Blood', 'Page?action=raw', 42]) {
+      await expect(invoke(IPC_CHANNELS.wikiArticle, input)).resolves.toMatchObject({ success: false })
+    }
+    expect(content.getArticle).not.toHaveBeenCalled()
+  })
+
+  it('test_article_contentError_passesOwnMessage', async () => {
+    content.getArticle = vi.fn(async () => {
+      throw new WikiContentError('This page does not exist on the wiki.')
+    })
+
+    await expect(invoke(IPC_CHANNELS.wikiArticle, 'Missing')).resolves.toMatchObject({
+      success: false,
+      error: 'This page does not exist on the wiki.'
+    })
   })
 })

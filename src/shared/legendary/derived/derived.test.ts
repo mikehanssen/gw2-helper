@@ -4,7 +4,7 @@ import { nextSteps } from '@shared/legendary/derived/next-steps.ts'
 import { pieceSlots } from '@shared/legendary/derived/piece-slots.ts'
 import { biggestGaps, shoppingList } from '@shared/legendary/derived/shopping-list.ts'
 import { allocateShared } from '@shared/legendary/eta/allocate.ts'
-import { ARCANUM_BY_SLOT, ITEM, REFINED_ENVOY_BY_WEIGHT } from '@shared/legendary/gw2-ids.ts'
+import { AMALGAMATED_RIFT_ESSENCE_RECIPE, ARCANUM_BY_SLOT, ITEM, REFINED_ENVOY_BY_WEIGHT } from '@shared/legendary/gw2-ids.ts'
 import { LEGENDARY_SETS } from '@shared/legendary/sets/index.ts'
 import { OBSIDIAN_SET } from '@shared/legendary/sets/obsidian.ts'
 import { PERFECTED_ENVOY_SET } from '@shared/legendary/sets/perfected-envoy.ts'
@@ -26,8 +26,8 @@ describe('goalProgress', () => {
   })
 
   it('test_goalProgress_firstPhaseDone_movesCurrentPhase', () => {
-    const snapshot = buildSnapshot({ crafting: { Armorsmith: 500 } })
-    const manual = ['obsidian.access.soto', 'obsidian.access.gift-recipes']
+    const snapshot = buildSnapshot({ crafting: { Armorsmith: 500 }, recipes: [AMALGAMATED_RIFT_ESSENCE_RECIPE] })
+    const manual = ['obsidian.access.soto']
 
     const progress = goalProgress(context(OBSIDIAN_SET, snapshot, manual))
 
@@ -97,7 +97,7 @@ describe('nextSteps', () => {
     expect(steps.map((step) => step.step.id)).toEqual([
       'obsidian.access.crafting',
       'perfected-envoy.access.expansions',
-      'obsidian.access.gift-recipes'
+      'obsidian.access.essence-recipe'
     ])
     expect(steps[0]).toMatchObject({ phaseNumber: 1, stepNumber: 2 })
   })

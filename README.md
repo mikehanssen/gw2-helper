@@ -64,13 +64,16 @@ src/
     gw2/        GW2 API client and key/permission validation
     accounts/   Repository (JSON file), service, OS-keychain cipher
     legendary/  Progress snapshot service, tracker state repository
+    wizards-vault/ Wizard's Vault service (cached daily/weekly/special objectives)
+    dashboard/  Per-account dashboard widget preferences repository
+    fractals/   Daily fractals service (today's list + account completion)
     storage/    Serialized, atomic JSON file store shared by the repositories
     ipc/        IPC handlers, all returning { success, data, error }
   preload/    Exposes a typed `window.gwHelper` API via contextBridge
   renderer/   React UI
     navigation/ Typed in-app routes + the data-driven sidebar config (nav-config.ts)
     sync/       Per-account sync store: snapshot, tracker state, prices, history, derived goal data
-    components/ shell/ (sidebar, top bar), ui/ (primitives), goal/, home/, settings/, account/
+    components/ shell/ (sidebar, top bar), ui/ (primitives), goal/, home/, dashboard/, settings/, account/
     pages/      Home, goal detail, settings, login
     styles/     tokens.css (design tokens) + one stylesheet per area
 ```
@@ -88,11 +91,33 @@ src/
 
 ## Screens
 
-- **Home:** next steps across goals, active goal cards (pieces, progress, ETA, biggest gap), and the biggest material
-  gaps across both sets.
+- **Home:** Wizard's Vault progress, daily fractals and tracked achievements. **Customize** shows or hides each section. The choice is saved per
+  account in `<userData>/dashboard-preferences.json` (`0600`) and deleted with the account.
+- **Wizard's Vault** (on Home): Daily, Weekly and Special objectives from `/v2/account/wizardsvault/*`, with progress,
+  Astral Acclaim earned vs available, the daily/weekly meta reward and reset countdowns. Cached for 5 minutes
+  (**Refresh** forces a reload). Hidden cards are not fetched.
+- **Daily fractals** (on Home): today's Tier 1–4 dailies per fractal and the Recommended scales, read from the public
+  "Daily Fractals" achievement category (`/v2/achievements/categories/88`). Completion comes from
+  `/v2/account/achievements` for just those IDs. The day's list is cached until daily reset; progress for 5 minutes.
+- **Achievements** (sidebar › Goals › Achievements): every achievement group and category from
+  `/v2/achievements/groups` and `/v2/achievements/categories`, with per-category completed / AP counts. Account totals
+  split AP into Permanent and Daily & Monthly (from `/v2/account`, capped at 15,000). Each achievement shows its
+  requirement, lore, rewards, AP, tiers and expandable objectives (item, skin and mini names are looked up when the
+  row is opened). Search covers all categories. All ~7,000 definitions are downloaded once and cached in
+  `<userData>/achievement-catalog.json` for 24 hours; if a refresh fails, the cached copy is shown. Progress comes
+  from `/v2/account/achievements` and is cached for 5 minutes (**Refresh** forces a reload).
+- **Tracked achievements:** the star on any achievement tracks it (up to 50). Tracked achievements appear on Home
+  with progress and the next tier, and under Achievements in the sidebar. Saved per account in
+  `<userData>/tracked-achievements.json` (`0600`) and deleted with the account.
 - **Goal pages** (sidebar › Legendary armor › Obsidian / Perfected Envoy): weight switch, piece-slot status, a "Do this
   next" card, collapsible phases (collections as chips with per-item instructions), time remaining, and a shopping
   list (Missing / All / Both sets, optional Trading Post pricing).
+  Opening a collection chip shows its wiki article inline: the page's parser output from the wiki's `api.php`
+  (fetched by the main process, cached for an hour), sanitized with DOMPurify and without navboxes (`.nav`),
+  equipment templates (`.equip`), edit links or hidden popups. Wiki links inside it open in the wiki panel.
+- **Notes:** every legendary step, collection item and achievement has an "Add note" link for your own free-text notes
+  (up to 5,000 characters). Collection chips with a note show a note marker. Saved per account in
+  `<userData>/notes.json` (`0600`) and deleted with the account.
 - **Settings › Accounts:** saved accounts with sync, permissions and key storage; add or remove accounts.
 - **Wallet** (sidebar › Account › Wallet): every currency from `/v2/currencies` with your balance from
   `/v2/account/wallet`. Coin, Karma, Gems, Laurels and Spirit Shards are highlighted at the top. Filter by name or

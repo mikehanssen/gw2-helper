@@ -1,9 +1,11 @@
 import { BookOpen } from 'lucide-react'
 import { StepAction } from '@renderer/components/goal/step-actions.tsx'
+import { NoteEditor } from '@renderer/components/notes/note-editor.tsx'
 import { StatusCircle } from '@renderer/components/ui/status-circle.tsx'
 import { WikiLink } from '@renderer/components/wiki/wiki-link.tsx'
 import type { StepProgress } from '@shared/legendary/evaluate.ts'
 import type { Step } from '@shared/legendary/tracker-types.ts'
+import { stepNoteKey } from '@shared/notes.ts'
 
 interface StepRowProps {
   step: Step
@@ -32,6 +34,7 @@ export function StepRow({ step, progress, onToggle }: Readonly<StepRowProps>) {
           )}
         </div>
         {step.detail && <div className="step-row-sub">{step.detail}</div>}
+        <NoteEditor noteKey={stepNoteKey(step.id)} subject={step.label} />
       </div>
       <div className="step-row-meta">
         {hasCount(progress) && !isDone && (

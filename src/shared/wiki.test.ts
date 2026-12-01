@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { classifyWikiPanelLink, isWikiUrl, toWikiUrl, wikiBoundsSchema, wikiUrlSchema } from '@shared/wiki.ts'
+import { classifyWikiPanelLink, isWikiUrl, toWikiSearchPath, toWikiUrl, wikiBoundsSchema, wikiUrlSchema } from '@shared/wiki.ts'
 
 describe('isWikiUrl', () => {
   it('test_isWikiUrl_wikiPage_isAllowed', () => {
@@ -35,5 +35,18 @@ describe('schemas', () => {
     expect(wikiBoundsSchema.safeParse({ x: 0, y: 0, width: 400, height: 800 }).success).toBe(true)
     expect(wikiBoundsSchema.safeParse({ x: -1, y: 0, width: 400, height: 800 }).success).toBe(false)
     expect(wikiBoundsSchema.safeParse({ x: 0.5, y: 0, width: 400, height: 800 }).success).toBe(false)
+  })
+})
+
+describe('toWikiSearchPath', () => {
+  it('test_toWikiSearchPath_spacesBecomeUnderscores', () => {
+    expect(toWikiSearchPath(' Here and Now ')).toBe('Special:Search/Here_and_Now')
+  })
+
+  it('test_toWikiSearchPath_specialCharacters_areEncodedAndStayOnWiki', () => {
+    const path = toWikiSearchPath('What? #1/2')
+
+    expect(path).toBe('Special:Search/What%3F_%231%2F2')
+    expect(isWikiUrl(toWikiUrl(path))).toBe(true)
   })
 })

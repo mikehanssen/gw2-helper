@@ -147,5 +147,121 @@ describe('createGw2Client', () => {
     expect(items).toHaveLength(3)
     for (const [, init] of fetchMock.mock.calls) expect(new Headers(init?.headers).has('Authorization')).toBe(false)
   })
-})
 
+  it('test_getItems_pageOfUnknownIds_skipsThatPageOn404', async () => {
+    const fetchMock = vi
+      .fn<typeof fetch>()
+      .mockResolvedValueOnce(jsonResponse([{ id: 1, name: 'Item' }]))
+      .mockResolvedValueOnce(jsonResponse({ text: 'all ids provided are invalid' }, 404))
+    const ids = Array.from({ length: 201 }, (_, index) => index + 1)
+
+    await expect(createGw2Client(fetchMock).getItems(ids)).resolves.toEqual([{ id: 1, name: 'Item' }])
+  })
+
+  it('test_getItems_otherError_throws', async () => {
+    const fetchMock = vi.fn<typeof fetch>().mockResolvedValue(jsonResponse({ text: 'too many requests' }, 429))
+
+    await expect(createGw2Client(fetchMock).getItems([1])).rejects.toMatchObject({ status: 429 })
+  })
+
+  it('test_getAccountAchievementsByIds_noneStarted_returnsEmptyOn404', async () => {
+    const fetchMock = vi.fn<typeof fetch>().mockResolvedValue(jsonResponse({ text: 'all ids provided are invalid' }, 404))
+
+    await expect(createGw2Client(fetchMock).getAccountAchievementsByIds(VALID_API_KEY, [1, 2])).resolves.toEqual([])
+
+    const [url, init] = fetchMock.mock.calls[0] ?? []
+    expect(url).toBe('https://api.guildwars2.com/v2/account/achievements?ids=1,2')
+    expect(new Headers(init?.headers).get('Authorization')).toBe(`Bearer ${VALID_API_KEY}`)
+  })
+
+  it('test_getAccountAchievementsByIds_otherError_throws', async () => {
+    const fetchMock = vi.fn<typeof fetch>().mockResolvedValue(jsonResponse({ text: 'Invalid access token' }, 401))
+
+    await expect(createGw2Client(fetchMock).getAccountAchievementsByIds(VALID_API_KEY, [1])).rejects.toMatchObject({
+      status: 401
+    })
+  })
+
+  it('test_getAchievementCategory_objectEntries_mapToIdsWithoutKey', async () => {
+    const fetchMock = vi
+      .fn<typeof fetch>()
+      .mockResolvedValue(jsonResponse({ id: 88, name: 'Daily Fractals', achievements: [{ id: 2362 }, 8037], tomorrow: [] }))
+
+    await expect(createGw2Client(fetchMock).getAchievementCategory(88)).resolves.toEqual({
+      id: 88,
+      name: 'Daily Fractals',
+      achievements: [2362, 8037]
+    })
+
+    const [url, init] = fetchMock.mock.calls[0] ?? []
+    expect(url).toBe('https://api.guildwars2.com/v2/achievements/categories/88')
+    expect(new Headers(init?.headers).has('Authorization')).toBe(false)
+  })
+
+  it('test_getAchievements_manyIds_pagesBy200AndDefaultsOptionalFields', async () => {
+    const fetchMock = vi.fn<typeof fetch>().mockImplementation(async () => jsonResponse([{ id: 1, name: 'Achievement' }]))
+    const ids = Array.from({ length: 401 }, (_, index) => index + 1)
+
+    const achievements = await createGw2Client(fetchMock).getAchievements(ids)
+
+    expect(fetchMock).toHaveBeenCalledTimes(3)
+    expect(String(fetchMock.mock.calls[2]?.[0])).toBe('https://api.guildwars2.com/v2/achievements?ids=401')
+    expect(achievements[0]).toEqual({
+      id: 1,
+      name: 'Achievement',
+      description: '',
+      requirement: '',
+      locked_text: '',
+      flags: [],
+      tiers: [],
+      bits: [],
+      rewards: []
+    })
+  })
+
+  it('test_getAchievements_emptyBitAndMalformedEntry_keepsBitIndexAndDropsEntry', async () => {
+    const fetchMock = vi.fn<typeof fetch>().mockResolvedValue(
+      jsonResponse([
+        { id: 1, name: 'Infuser', bits: [{ type: 'Item', id: 5 }, {}] },
+        { id: 2, name: 42 }
+      ])
+    )
+
+    const achievements = await createGw2Client(fetchMock).getAchievements([1, 2])
+
+    expect(achievements.map((achievement) => achievement.id)).toEqual([1])
+    expect(achievements[0]?.bits).toEqual([{ type: 'Item', id: 5 }, { type: '' }])
+  })
+
+  it('test_getAchievements_noIds_skipsRequest', async () => {
+    const fetchMock = vi.fn<typeof fetch>()
+
+    await expect(createGw2Client(fetchMock).getAchievements([])).resolves.toEqual([])
+    expect(fetchMock).not.toHaveBeenCalled()
+  })
+
+  it('test_achievementCatalogEndpoints_requestAllWithoutKey', async () => {
+    const fetchMock = vi.fn<typeof fetch>().mockImplementation(async () => jsonResponse([]))
+    const client = createGw2Client(fetchMock)
+
+    await Promise.all([client.getAchievementGroups(), client.getAchievementCategories(), client.getSkins([1]), client.getMinis([2])])
+
+    expect(fetchMock.mock.calls.map(([url]) => String(url).replace('https://api.guildwars2.com/v2', ''))).toEqual([
+      '/achievements/groups?ids=all',
+      '/achievements/categories?ids=all',
+      '/skins?ids=1',
+      '/minis?ids=2'
+    ])
+    for (const [, init] of fetchMock.mock.calls) expect(new Headers(init?.headers).has('Authorization')).toBe(false)
+  })
+
+  it('test_getAchievementCategories_mixedEntries_mapToIds', async () => {
+    const fetchMock = vi
+      .fn<typeof fetch>()
+      .mockResolvedValue(jsonResponse([{ id: 1, name: 'Slayer', order: 3, icon: 'https://render.guildwars2.com/x.png', achievements: [{ id: 5 }, 6] }]))
+
+    await expect(createGw2Client(fetchMock).getAchievementCategories()).resolves.toEqual([
+      { id: 1, name: 'Slayer', description: '', order: 3, icon: 'https://render.guildwars2.com/x.png', achievements: [5, 6] }
+    ])
+  })
+})

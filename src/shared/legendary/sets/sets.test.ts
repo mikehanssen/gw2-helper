@@ -70,7 +70,9 @@ describe('legendary set seed data', () => {
     expect(tracked.currencies.has(70)).toBe(true)
     expect(tracked.achievements.has(2646)).toBe(true)
     expect(tracked.masteries.has(37)).toBe(true)
-    expect(tracked.recipes.size).toBe(18)
+    // 18 Obsidian armor recipes plus Amalgamated Rift Essence.
+    expect(tracked.recipes.size).toBe(19)
+    expect(tracked.recipes.has(14025)).toBe(true)
   })
 
   it('test_subSteps_onlyOnSingleAchievementStepsWithUniqueBitsMatchingIndex', () => {

@@ -394,3 +394,130 @@
   opacity: 0.4;
   cursor: default;
 }
+
+/* Notes (steps, collection items, achievements) */
+.note-add {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  align-self: flex-start;
+  margin-top: 4px;
+  font-size: 12px;
+}
+
+.note-view {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin-top: 6px;
+  padding: 8px 10px;
+  border-left: 2px solid var(--gold);
+  border-radius: var(--radius-sm);
+  background: var(--surface-sunk);
+}
+
+.note-view-icon {
+  flex: none;
+  margin-top: 2px;
+  color: var(--gold);
+}
+
+.note-text {
+  flex: 1;
+  margin: 0;
+  font-size: 13px;
+  color: var(--text-2);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.note-edit {
+  flex: none;
+  width: 24px;
+  height: 24px;
+}
+
+.note-editor {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 6px;
+}
+
+.note-textarea {
+  min-height: 72px;
+  padding: 8px 10px;
+  font: inherit;
+  font-size: 13px;
+  resize: vertical;
+}
+
+.note-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.note-actions > .faint {
+  margin-right: auto;
+}
+
+/* Wiki article content (sanitized parser output) */
+.wiki-article {
+  max-height: 420px;
+  margin-top: 8px;
+  padding: 10px 12px;
+  overflow: auto;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--text-2);
+}
+
+.wiki-article :is(h2, h3, h4) {
+  margin: 12px 0 6px;
+  font-size: 14px;
+  color: var(--text);
+}
+
+.wiki-article p,
+.wiki-article ul,
+.wiki-article ol {
+  margin: 0 0 8px;
+}
+
+.wiki-article a {
+  color: var(--link);
+}
+
+.wiki-article img {
+  max-width: 100%;
+  height: auto;
+  vertical-align: middle;
+}
+
+.wiki-article table {
+  max-width: 100%;
+  border-collapse: collapse;
+}
+
+.wiki-article :is(th, td) {
+  padding: 4px 8px;
+  border: 1px solid var(--border);
+  background: transparent !important;
+  color: inherit !important;
+}
+
+/* The wiki's own infobox floats right in a page layout; inline it reads better as a block. */
+.wiki-article .infobox {
+  float: none;
+  margin-bottom: 8px;
+}
+
+.wiki-article-error {
+  margin-top: 8px;
+}
+

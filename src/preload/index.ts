@@ -30,6 +30,27 @@ const api: GwHelperApi = {
   materials: {
     getStorage: (accountId) => ipcRenderer.invoke(IPC_CHANNELS.materialStorage, accountId)
   },
+  wizardsVault: {
+    getOverview: (input) => ipcRenderer.invoke(IPC_CHANNELS.wizardsVaultOverview, input)
+  },
+  fractals: {
+    getDaily: (input) => ipcRenderer.invoke(IPC_CHANNELS.fractalsDaily, input)
+  },
+  dashboard: {
+    getPreferences: (accountId) => ipcRenderer.invoke(IPC_CHANNELS.dashboardPreferences, accountId),
+    setWidgetVisible: (input) => ipcRenderer.invoke(IPC_CHANNELS.dashboardSetWidgetVisible, input)
+  },
+  achievements: {
+    getCatalog: (input) => ipcRenderer.invoke(IPC_CHANNELS.achievementsCatalog, input),
+    getProgress: (input) => ipcRenderer.invoke(IPC_CHANNELS.achievementsProgress, input),
+    getObjectiveNames: (achievementId) => ipcRenderer.invoke(IPC_CHANNELS.achievementsObjectiveNames, achievementId),
+    getTracked: (accountId) => ipcRenderer.invoke(IPC_CHANNELS.achievementsTracked, accountId),
+    setTracked: (input) => ipcRenderer.invoke(IPC_CHANNELS.achievementsSetTracked, input)
+  },
+  notes: {
+    get: (accountId) => ipcRenderer.invoke(IPC_CHANNELS.notesGet, accountId),
+    set: (input) => ipcRenderer.invoke(IPC_CHANNELS.notesSet, input)
+  },
   wiki: {
     open: (url) => ipcRenderer.invoke(IPC_CHANNELS.wikiOpen, url),
     close: () => ipcRenderer.invoke(IPC_CHANNELS.wikiClose),
@@ -37,6 +58,7 @@ const api: GwHelperApi = {
     back: () => ipcRenderer.invoke(IPC_CHANNELS.wikiBack),
     forward: () => ipcRenderer.invoke(IPC_CHANNELS.wikiForward),
     openInBrowser: () => ipcRenderer.invoke(IPC_CHANNELS.wikiOpenInBrowser),
+    getArticle: (wikiPath) => ipcRenderer.invoke(IPC_CHANNELS.wikiArticle, wikiPath),
     onState: (listener) => {
       // Only the state object crosses the bridge, never the IPC event (it exposes `sender`).
       const handler = (_event: Electron.IpcRendererEvent, state: WikiState) => listener(state)

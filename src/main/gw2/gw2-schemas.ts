@@ -11,7 +11,10 @@ export const accountSchema = z.object({
   name: z.string(),
   world: z.number().int(),
   access: z.array(z.string()),
-  created: z.string()
+  created: z.string(),
+  /** Only present when the key has the `progression` permission. */
+  daily_ap: z.number().int().optional(),
+  monthly_ap: z.number().int().optional()
 })
 
 export const errorBodySchema = z.object({ text: z.string() })
@@ -47,7 +50,11 @@ export const accountAchievementsSchema = z.array(
     current: z.number().int().optional(),
     max: z.number().int().optional(),
     done: z.boolean(),
-    bits: z.array(z.number().int()).optional()
+    bits: z.array(z.number().int()).optional(),
+    /** Times a repeatable achievement was completed. */
+    repeated: z.number().int().optional(),
+    /** False for achievements that still need unlocking (flag `RequiresUnlock`). */
+    unlocked: z.boolean().optional()
   })
 )
 
@@ -80,6 +87,100 @@ export const currenciesSchema = z.array(
   })
 )
 
+const wizardsVaultObjectiveSchema = z.object({
+  id: z.number().int(),
+  title: z.string(),
+  track: z.string(),
+  acclaim: z.number().int(),
+  progress_current: z.number().int(),
+  progress_complete: z.number().int(),
+  claimed: z.boolean()
+})
+
+/** Daily and weekly carry the meta reward fields; special objectives only list `objectives`. */
+export const wizardsVaultProgressSchema = z.object({
+  meta_progress_current: z.number().int().optional(),
+  meta_progress_complete: z.number().int().optional(),
+  meta_reward_astral: z.number().int().optional(),
+  meta_reward_claimed: z.boolean().optional(),
+  objectives: z.array(wizardsVaultObjectiveSchema)
+})
+
+/** Newer schema versions list `{ id }` objects; older ones plain IDs. */
+const categoryAchievementSchema = z
+  .union([z.number().int(), z.object({ id: z.number().int() })])
+  .transform((entry) => (typeof entry === 'number' ? entry : entry.id))
+
+export const achievementCategorySchema = z.object({
+  id: z.number().int(),
+  name: z.string(),
+  achievements: z.array(categoryAchievementSchema)
+})
+
+export const achievementCategoriesSchema = z.array(
+  z.object({
+    id: z.number().int(),
+    name: z.string(),
+    description: z.string().default(''),
+    order: z.number().int(),
+    icon: z.string().optional(),
+    achievements: z.array(categoryAchievementSchema)
+  })
+)
+
+export const achievementGroupsSchema = z.array(
+  z.object({
+    id: z.string(),
+    name: z.string(),
+    description: z.string().default(''),
+    order: z.number().int(),
+    categories: z.array(z.number().int())
+  })
+)
+
+const achievementTierSchema = z.object({ count: z.number().int(), points: z.number().int() })
+
+/**
+ * `id` is absent for Text bits; `text` only present on Text bits. A few bits are empty `{}` placeholders;
+ * they must be kept because account progress refers to bits by index.
+ */
+const achievementBitSchema = z.object({
+  type: z.string().default(''),
+  id: z.number().int().optional(),
+  text: z.string().optional()
+})
+
+/** Coins/Item carry `count`, Mastery carries `region`, Title only an `id`. */
+const achievementRewardSchema = z.object({
+  type: z.string(),
+  id: z.number().int().optional(),
+  count: z.number().int().optional(),
+  region: z.string().optional()
+})
+
+const achievementDefinitionSchema = z.object({
+  id: z.number().int(),
+  name: z.string(),
+  icon: z.string().optional(),
+  description: z.string().default(''),
+  requirement: z.string().default(''),
+  locked_text: z.string().default(''),
+  flags: z.array(z.string()).default([]),
+  tiers: z.array(achievementTierSchema).default([]),
+  bits: z.array(achievementBitSchema).default([]),
+  rewards: z.array(achievementRewardSchema).default([]),
+  /** Maximum AP a repeatable achievement can award in total; -1 when uncapped. */
+  point_cap: z.number().int().optional()
+})
+
+/** Lenient per entry: one malformed definition is dropped instead of failing a page of 200. */
+export const achievementDefinitionsSchema = z
+  .array(z.unknown())
+  .transform((entries) => entries.flatMap((entry) => achievementDefinitionSchema.safeParse(entry).data ?? []))
+
+/** Shape shared by /v2/skins and /v2/minis for objective names. */
+export const namedIconsSchema = z.array(z.object({ id: z.number().int(), name: z.string(), icon: z.string().optional() }))
+
 export type TokenInfo = z.infer<typeof tokenInfoSchema>
 export type Gw2Account = z.infer<typeof accountSchema>
 export type ItemStack = z.infer<typeof itemStackSchema>
@@ -93,3 +194,9 @@ export type AccountMastery = z.infer<typeof accountMasteriesSchema>[number]
 export type ItemPrice = z.infer<typeof pricesSchema>[number]
 export type ItemDetails = z.infer<typeof itemDetailsSchema>[number]
 export type CurrencyDefinition = z.infer<typeof currenciesSchema>[number]
+export type WizardsVaultProgress = z.infer<typeof wizardsVaultProgressSchema>
+export type AchievementCategory = z.infer<typeof achievementCategorySchema>
+export type AchievementDefinition = z.infer<typeof achievementDefinitionsSchema>[number]
+export type AchievementCategoryDetails = z.infer<typeof achievementCategoriesSchema>[number]
+export type AchievementGroup = z.infer<typeof achievementGroupsSchema>[number]
+export type NamedIcon = z.infer<typeof namedIconsSchema>[number]

@@ -27,3 +27,14 @@ export function formatDate(date: Date): string {
 export function formatAmount(amount: number): string {
   return Math.ceil(amount).toLocaleString()
 }
+
+const MINUTES_PER_HOUR = 60
+const HOURS_PER_DAY = 24
+
+/** Time left until `target`: "3h 12m", or "2d 5h" once it is a day or more away. */
+export function countdown(target: Date, now: Date): string {
+  const minutes = Math.max(0, Math.floor((target.getTime() - now.getTime()) / 60_000))
+  const hours = Math.floor(minutes / MINUTES_PER_HOUR)
+  if (hours >= HOURS_PER_DAY) return `${Math.floor(hours / HOURS_PER_DAY)}d ${hours % HOURS_PER_DAY}h`
+  return `${hours}h ${minutes % MINUTES_PER_HOUR}m`
+}

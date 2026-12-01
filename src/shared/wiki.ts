@@ -16,6 +16,14 @@ export function toWikiUrl(wikiPath: string): string {
   return `${WIKI_ORIGIN}/wiki/${wikiPath}`
 }
 
+/**
+ * Wiki path for a page title that may not exist (e.g. daily achievements): the wiki jumps straight to an
+ * exact title match and shows search results otherwise. Titles can contain `?`, `#` and `/`, so they are encoded.
+ */
+export function toWikiSearchPath(title: string): string {
+  return `Special:Search/${encodeURIComponent(title.trim().replace(/ /g, '_'))}`
+}
+
 export type LinkTarget = 'wiki-panel' | 'system-browser' | 'blocked'
 
 /** Where a link clicked inside the wiki panel goes: wiki pages stay, other https pages open in the browser. */
@@ -23,6 +31,15 @@ export function classifyWikiPanelLink(url: string): LinkTarget {
   if (isWikiUrl(url)) return 'wiki-panel'
   if (URL.canParse(url) && new URL(url).protocol === 'https:') return 'system-browser'
   return 'blocked'
+}
+
+/** A page path such as "Gift_of_Blood" or "Recipe:_Legendary_Obsidian_Armor"; never a URL. */
+export const wikiPathSchema = z.string().regex(/^[^\s?#<>"]{1,300}$/).refine((path) => !path.includes('://'))
+
+/** Parser output of a wiki page, as returned by the MediaWiki parse API. Untrusted HTML: sanitize before display. */
+export interface WikiArticle {
+  title: string
+  html: string
 }
 
 export const wikiUrlSchema = z.string().max(2_000).refine(isWikiUrl, 'Only wiki.guildwars2.com pages can open here.')

@@ -1,4 +1,4 @@
-import { Backpack, Coins, House, LibraryBig, Shield, Sword, Users } from 'lucide-react'
+import { Backpack, Coins, House, LibraryBig, Shield, Sword, Trophy, Users } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import type { Route } from '@renderer/navigation/routes.ts'
 import { LEGENDARY_SETS } from '@shared/legendary/sets/index.ts'
@@ -19,6 +19,9 @@ export interface NavGroupConfig {
   label?: string
   items: readonly NavItemConfig[]
 }
+
+/** The sidebar adds tracked achievements as children of this item. */
+export const ACHIEVEMENTS_NAV_ID = 'achievements'
 
 const legendaryArmorChildren: NavItemConfig[] = LEGENDARY_SETS.map((set) => ({
   id: set.id,
@@ -47,7 +50,8 @@ export const NAV_GROUPS: readonly NavGroupConfig[] = [
         children: legendaryArmorChildren
       },
       { id: 'legendary-weapons', label: 'Legendary weapons', icon: Sword, status: 'soon' },
-      { id: 'collections', label: 'Collections', icon: LibraryBig, status: 'soon' }
+      { id: 'collections', label: 'Collections', icon: LibraryBig, status: 'soon' },
+      { id: ACHIEVEMENTS_NAV_ID, label: 'Achievements', icon: Trophy, route: { name: 'achievements' }, status: 'ready' }
     ]
   },
   {

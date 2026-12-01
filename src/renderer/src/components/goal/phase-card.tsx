@@ -57,6 +57,7 @@ export function PhaseCard({ phase, isInitiallyOpen, snapshot, isCollectionSynced
                   <div className="phase-collection">
                     <CollectionChipGrid
                       id={step.id}
+                      stepId={step.id}
                       subSteps={step.subSteps}
                       completion={evaluateSubSteps(step, snapshot)}
                       isSynced={isCollectionSynced}

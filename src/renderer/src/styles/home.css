@@ -4,165 +4,218 @@
   gap: 8px;
 }
 
-.next-up-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-  gap: 12px;
+/* Dashboard customization */
+.customize-trigger {
+  anchor-name: --customize-trigger;
 }
 
-.next-up-card {
+.customize-popover {
+  position-anchor: --customize-trigger;
+  position-area: bottom span-left;
+  position-try-fallbacks: flip-block;
+  margin: 6px 0 0;
+  inset: auto;
+  min-width: 240px;
+  padding: 14px 16px;
+  color: var(--text);
+  box-shadow: 0 12px 32px rgb(0 0 0 / 0.45);
+}
+
+.customize-list {
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  padding: 16px;
-}
-
-.next-up-meta {
-  display: flex;
-  justify-content: space-between;
-  gap: 8px;
-  font-size: 12px;
-  color: var(--text-muted);
-}
-
-.next-up-title {
+  gap: 2px;
+  margin: 10px 0 0;
   padding: 0;
-  border: 0;
-  background: none;
-  color: var(--text);
-  font-weight: 600;
-  font-size: 15px;
-  text-align: left;
+  list-style: none;
+}
+
+.customize-option {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 32px;
+  font-size: 14px;
   cursor: pointer;
 }
 
-.next-up-title:hover {
-  color: var(--accent-text);
+.customize-option input {
+  accent-color: var(--accent-btn);
 }
 
-.next-up-progress {
+/* Wizard's Vault */
+.resource-section-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.resource-error {
+  margin-bottom: 12px;
+}
+
+.wv-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 12px;
+  align-items: start;
+}
+
+.wv-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+}
+
+.wv-card-head,
+.wv-card-summary {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.wv-card-title {
+  font-weight: 600;
+  font-size: 15px;
+}
+
+.wv-card-summary {
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.wv-acclaim,
+.wv-objective-acclaim {
+  color: var(--gold);
+}
+
+.wv-meta {
   display: flex;
   align-items: center;
-  justify-content: space-between;
   gap: 12px;
-  margin-top: auto;
 }
 
-.next-up-progress > span {
+.wv-meta > .progress {
+  flex: 1;
+}
+
+.wv-meta > span {
   flex: none;
   white-space: nowrap;
 }
 
-.home-columns {
+.wv-objectives {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.wv-objective {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
-  gap: 20px;
-  align-items: start;
-}
-
-.home-column {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-
-.goal-card {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  width: 100%;
-  padding: 16px 20px;
-  color: var(--text);
-  text-align: left;
-  cursor: pointer;
-}
-
-.goal-card:hover {
-  border-color: var(--border-strong);
-}
-
-.goal-card-head {
-  display: flex;
+  grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
-  gap: 12px;
+  gap: 10px;
+  padding: 8px 0;
 }
 
-.goal-card-icon {
-  flex: none;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 40px;
-  height: 40px;
-  border-radius: 10px;
-  background: var(--accent-soft);
-  color: var(--accent-text);
-}
-
-.goal-card-text {
-  display: flex;
-  flex-direction: column;
-  flex: 1;
-  min-width: 0;
-}
-
-.goal-card-name {
-  font-weight: 600;
-}
-
-.goal-card-percent {
-  font-family: var(--font-display);
-  font-size: 26px;
-  font-weight: 600;
-}
-
-.goal-card-foot {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: 8px;
-  font-size: 12px;
-  color: var(--text-muted);
-}
-
-.goal-card-eta {
-  font-size: 12px;
-  color: var(--gold);
-}
-
-.add-goal {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  min-height: 44px;
-  border-radius: var(--radius-lg);
-  border: 1px dashed var(--border-strong);
-  background: transparent;
-  color: var(--text-muted);
-  cursor: not-allowed;
-}
-
-.gaps-list {
-  padding: 6px 0;
-}
-
-.gap-row {
-  display: grid;
-  grid-template-columns: minmax(0, 1.4fr) minmax(60px, 1fr) auto;
-  align-items: center;
-  gap: 14px;
-  padding: 10px 16px;
-}
-
-.gap-row + .gap-row {
+.wv-objective + .wv-objective {
   border-top: 1px solid var(--divider);
 }
 
-.gap-row-name {
+.wv-objective-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.wv-objective-title {
+  font-size: 14px;
+}
+
+.wv-objective--done .wv-objective-title {
+  color: var(--text-muted);
+}
+
+.wv-objective-acclaim {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.wv-toggle {
+  align-self: flex-start;
+}
+
+/* Daily fractals */
+.fractals-card {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 16px 20px;
+}
+
+.fractals-card-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.fractals-count {
+  font-weight: 600;
+}
+
+.fractals-recommended {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.fractals-chips,
+.fractals-other {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.fractals-other li {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.fractals-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.fractals-table th,
+.fractals-table td {
+  padding: 8px 0;
+  text-align: center;
+}
+
+.fractals-table th:first-child {
+  text-align: left;
   font-weight: 500;
 }
 
-.gap-row-count {
-  font-size: 13px;
+.fractals-table thead th {
+  font-weight: 500;
+}
+
+.fractals-table tbody tr {
+  border-top: 1px solid var(--divider);
+}
+
+.fractals-table td .status-circle {
+  vertical-align: middle;
 }

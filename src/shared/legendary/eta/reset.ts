@@ -14,6 +14,11 @@ export function nextWeeklyReset(now: Date): Date {
   return candidate.getTime() > now.getTime() ? candidate : new Date(candidate.getTime() + MS_PER_WEEK)
 }
 
+/** Next daily reset (00:00 UTC) strictly after `now`. */
+export function nextDailyReset(now: Date): Date {
+  return new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + 1))
+}
+
 /**
  * Date of the `count`-th weekly reset from now. Weekly gates complete on resets, not after
  * 7-day spans, so "3 weeks" on a Sunday means three resets, the first of which is tomorrow.

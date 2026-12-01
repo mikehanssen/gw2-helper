@@ -1,5 +1,15 @@
 import { describe, expect, it } from 'vitest'
-import { nextWeeklyReset, nthWeeklyReset } from '@shared/legendary/eta/reset.ts'
+import { nextDailyReset, nextWeeklyReset, nthWeeklyReset } from '@shared/legendary/eta/reset.ts'
+
+describe('nextDailyReset', () => {
+  it('test_nextDailyReset_midday_isNextMidnightUtc', () => {
+    expect(nextDailyReset(new Date('2026-11-30T12:00:00Z')).toISOString()).toBe('2026-12-01T00:00:00.000Z')
+  })
+
+  it('test_nextDailyReset_atMidnight_isNextDay', () => {
+    expect(nextDailyReset(new Date('2026-11-30T00:00:00Z')).toISOString()).toBe('2026-12-01T00:00:00.000Z')
+  })
+})
 
 describe('nextWeeklyReset', () => {
   it('test_nextWeeklyReset_sunday_isNextMorning', () => {

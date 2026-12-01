@@ -97,6 +97,12 @@ export const MASTERY = {
 /** Index of "Obsidian Armor Crafting" in the Astral Ward mastery's levels array. */
 export const OBSIDIAN_ARMOR_CRAFTING_LEVEL = 4
 
+/**
+ * Taught by Recipe: Amalgamated Rift Essence (item 100599, `details.recipe_id`). /v2/recipes doesn't list it,
+ * but learned recipes still appear in /v2/account/recipes by ID.
+ */
+export const AMALGAMATED_RIFT_ESSENCE_RECIPE = 14025
+
 /** Recipes unlocked by Recipe: Legendary Obsidian Armor (one per piece and weight). */
 export const OBSIDIAN_ARMOR_RECIPES: readonly number[] = [
   13946, 13948, 13972, 13983, 14005, 14034, 14073, 14074, 14075, 14076, 14077, 14078, 14079, 14080, 14081, 14082,

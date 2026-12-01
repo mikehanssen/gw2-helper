@@ -1,6 +1,7 @@
 import { INFO, MANUAL, currencyAmount, itemAmount } from '@shared/legendary/check-builders.ts'
 import {
   ACHIEVEMENT,
+  AMALGAMATED_RIFT_ESSENCE_RECIPE,
   CURRENCY,
   ITEM,
   ARCANUM_BY_SLOT,
@@ -230,11 +231,11 @@ export const OBSIDIAN_SET: LegendarySet = {
           skip: { label: 'Skip, use Lyhr' }
         },
         {
-          id: 'obsidian.access.gift-recipes',
-          label: 'Buy the 8 gift recipes and the Amalgamated Rift Essence recipe',
-          detail: 'Account-wide, 130 total. These recipes are not exposed by the API.',
-          check: MANUAL,
-          wikiPath: 'Lyhr'
+          id: 'obsidian.access.essence-recipe',
+          label: 'Buy Recipe: Amalgamated Rift Essence from Lyhr',
+          detail: 'Account-wide, 50 silver. The Obsidian gifts themselves are Mystic Forge combinations and need no recipe.',
+          check: { kind: 'recipe', ids: [AMALGAMATED_RIFT_ESSENCE_RECIPE] },
+          wikiPath: 'Recipe:_Amalgamated_Rift_Essence'
         }
       ]
     },

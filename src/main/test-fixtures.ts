@@ -2,6 +2,7 @@ import type { StoredAccount } from '@main/accounts/account-repository.ts'
 import type { SecretCipher } from '@main/accounts/secret-cipher.ts'
 import { REQUIRED_PERMISSIONS } from '@main/gw2/api-key.ts'
 import type { Gw2Account, Gw2Client, TokenInfo } from '@main/gw2/gw2-client.ts'
+import type { AchievementDefinition } from '@main/gw2/gw2-schemas.ts'
 
 /** Fake key in the GW2 format — not a real credential. */
 export const VALID_API_KEY = '00000000-1111-2222-3333-44444444444444444444-AAAA-BBBB-CCCC-DDDDDDDDDDDD'
@@ -39,6 +40,21 @@ export const fakeCipher: SecretCipher = {
   decrypt: (cipherText) => cipherText.replace(/^enc:/, '')
 }
 
+export function buildAchievementDefinition(overrides: Partial<AchievementDefinition> = {}): AchievementDefinition {
+  return {
+    id: 1,
+    name: 'Achievement',
+    description: '',
+    requirement: '',
+    locked_text: '',
+    flags: [],
+    tiers: [{ count: 1, points: 5 }],
+    bits: [],
+    rewards: [],
+    ...overrides
+  }
+}
+
 export function buildGw2Client(overrides: Partial<Gw2Client> = {}): Gw2Client {
   return {
     getTokenInfo: async () => buildTokenInfo(),
@@ -49,6 +65,13 @@ export function buildGw2Client(overrides: Partial<Gw2Client> = {}): Gw2Client {
     getCharacters: async () => [],
     getWallet: async () => [],
     getAccountAchievements: async () => [],
+    getAccountAchievementsByIds: async () => [],
+    getAchievementCategory: async (categoryId) => ({ id: categoryId, name: 'Category', achievements: [] }),
+    getAchievements: async () => [],
+    getAchievementCategories: async () => [],
+    getAchievementGroups: async () => [],
+    getSkins: async () => [],
+    getMinis: async () => [],
     getAccountMasteries: async () => [],
     getAccountRecipes: async () => [],
     getLegendaryArmory: async () => [],
@@ -56,6 +79,9 @@ export function buildGw2Client(overrides: Partial<Gw2Client> = {}): Gw2Client {
     getPrices: async () => [],
     getItems: async () => [],
     getCurrencies: async () => [],
+    getWizardsVaultDaily: async () => ({ objectives: [] }),
+    getWizardsVaultWeekly: async () => ({ objectives: [] }),
+    getWizardsVaultSpecial: async () => ({ objectives: [] }),
     ...overrides
   }
 }

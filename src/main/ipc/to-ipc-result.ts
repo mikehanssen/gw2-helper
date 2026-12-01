@@ -3,6 +3,7 @@ import { AccountNotFoundError } from '@main/accounts/account-repository.ts'
 import { AccountError } from '@main/accounts/account-service.ts'
 import { Gw2ApiError } from '@main/gw2/gw2-client.ts'
 import { logger } from '@main/logger.ts'
+import { WikiContentError } from '@main/wiki/wiki-content-service.ts'
 
 /** GW2 answers 400 "invalid key" for unknown keys and 401/403 for revoked or under-scoped ones. */
 const KEY_REJECTED_STATUSES: readonly number[] = [400, 401, 403]
@@ -11,6 +12,8 @@ const GENERIC_ERROR_MESSAGE = 'Something went wrong. Please try again.'
 function toUserMessage(error: unknown): string {
   if (error instanceof AccountError) return error.message
   if (error instanceof AccountNotFoundError) return 'Account not found.'
+  // Our own messages, written for the user; upstream wiki text is never passed through.
+  if (error instanceof WikiContentError) return error.message
   if (error instanceof Gw2ApiError) {
     if (error.status !== null && KEY_REJECTED_STATUSES.includes(error.status)) {
       return 'The Guild Wars 2 API rejected this key. It may have been deleted or mistyped.'

@@ -1,10 +1,20 @@
 import type { AccountSummary } from '@shared/account.ts'
+import type {
+  AchievementCatalogResponse,
+  AchievementProgress,
+  ObjectiveNames,
+  TrackedAchievements
+} from '@shared/achievements.ts'
+import type { DailyFractals } from '@shared/fractals.ts'
+import type { DashboardPreferences, DashboardWidgetId } from '@shared/dashboard.ts'
 import type { InventoryIndex } from '@shared/inventory.ts'
 import type { MaterialStorage } from '@shared/materials.ts'
 import type { HistoryEntry } from '@shared/legendary/eta/rates.ts'
 import type { WalletOverview } from '@shared/wallet.ts'
+import type { WizardsVaultOverview } from '@shared/wizards-vault.ts'
 import type { EtaSettings, ProgressSnapshot, SetId, TrackerState, Weight } from '@shared/legendary/tracker-types.ts'
-import type { WikiBounds, WikiState } from '@shared/wiki.ts'
+import type { Notes, NoteKey } from '@shared/notes.ts'
+import type { WikiArticle, WikiBounds, WikiState } from '@shared/wiki.ts'
 
 /** Envelope returned by every IPC call so the renderer handles errors uniformly. */
 export type IpcResult<T> =
@@ -30,11 +40,23 @@ export const IPC_CHANNELS = {
   wikiBack: 'wiki:back',
   wikiForward: 'wiki:forward',
   wikiOpenInBrowser: 'wiki:openInBrowser',
+  wikiArticle: 'wiki:article',
   /** Main → renderer push of the panel's navigation state. */
   wikiState: 'wiki:state',
   inventoryIndex: 'inventory:index',
   walletOverview: 'wallet:overview',
-  materialStorage: 'materials:storage'
+  materialStorage: 'materials:storage',
+  wizardsVaultOverview: 'wizardsVault:overview',
+  fractalsDaily: 'fractals:daily',
+  dashboardPreferences: 'dashboard:preferences',
+  dashboardSetWidgetVisible: 'dashboard:setWidgetVisible',
+  achievementsCatalog: 'achievements:catalog',
+  achievementsProgress: 'achievements:progress',
+  achievementsObjectiveNames: 'achievements:objectiveNames',
+  achievementsTracked: 'achievements:tracked',
+  achievementsSetTracked: 'achievements:setTracked',
+  notesGet: 'notes:get',
+  notesSet: 'notes:set'
 } as const
 
 /** API exposed on `window.gwHelper` by the preload script. */
@@ -70,6 +92,44 @@ export interface GwHelperApi {
     /** Current material storage grouped by category, including empty slots. */
     getStorage: (accountId: string) => Promise<IpcResult<MaterialStorage>>
   }
+  wizardsVault: {
+    /** Daily, weekly and special objectives; cached for 5 minutes unless `force`. */
+    getOverview: (input: { accountId: string; force: boolean }) => Promise<IpcResult<WizardsVaultOverview>>
+  }
+  fractals: {
+    /** Today's daily fractals with completion; cached for 5 minutes (never past daily reset) unless `force`. */
+    getDaily: (input: { accountId: string; force: boolean }) => Promise<IpcResult<DailyFractals>>
+  }
+  /** Which home dashboard widgets are shown, saved per account. */
+  dashboard: {
+    getPreferences: (accountId: string) => Promise<IpcResult<DashboardPreferences>>
+    setWidgetVisible: (input: {
+      accountId: string
+      widgetId: DashboardWidgetId
+      isVisible: boolean
+    }) => Promise<IpcResult<DashboardPreferences>>
+  }
+  achievements: {
+    /** Every group, category and definition; cached on disk for 24h unless `force`. */
+    getCatalog: (input: { force: boolean }) => Promise<IpcResult<AchievementCatalogResponse>>
+    /** The account's progress and daily/monthly AP; cached for 5 minutes unless `force`. */
+    getProgress: (input: { accountId: string; force: boolean }) => Promise<IpcResult<AchievementProgress>>
+    /** Item, skin and mini names for an achievement's objectives, keyed by bit index. */
+    getObjectiveNames: (achievementId: number) => Promise<IpcResult<ObjectiveNames>>
+    /** Achievements the account tracks on the dashboard and in the sidebar, in tracking order. */
+    getTracked: (accountId: string) => Promise<IpcResult<TrackedAchievements>>
+    setTracked: (input: {
+      accountId: string
+      achievementId: number
+      isTracked: boolean
+    }) => Promise<IpcResult<TrackedAchievements>>
+  }
+  /** Free-text notes per step, collection item and achievement, saved per account. */
+  notes: {
+    get: (accountId: string) => Promise<IpcResult<Notes>>
+    /** Blank text removes the note. */
+    set: (input: { accountId: string; key: NoteKey; text: string }) => Promise<IpcResult<Notes>>
+  }
   /** In-app wiki panel; only wiki.guildwars2.com URLs are accepted. */
   wiki: {
     open: (url: string) => Promise<IpcResult<null>>
@@ -78,6 +138,8 @@ export interface GwHelperApi {
     back: () => Promise<IpcResult<null>>
     forward: () => Promise<IpcResult<null>>
     openInBrowser: () => Promise<IpcResult<null>>
+    /** A page's parser output (untrusted HTML), fetched by the main process and cached for an hour. */
+    getArticle: (wikiPath: string) => Promise<IpcResult<WikiArticle>>
     /** Returns an unsubscribe function. */
     onState: (listener: (state: WikiState) => void) => () => void
   }

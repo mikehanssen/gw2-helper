@@ -1,7 +1,10 @@
+import { AchievementsProvider } from '@renderer/components/achievements/achievements-context.tsx'
+import { NotesProvider } from '@renderer/components/notes/notes-context.tsx'
 import { Sidebar } from '@renderer/components/shell/sidebar.tsx'
 import { TopBar } from '@renderer/components/shell/top-bar.tsx'
 import { WikiPanel } from '@renderer/components/wiki/wiki-panel.tsx'
 import { NavigationProvider, useNavigation } from '@renderer/navigation/navigation-context.tsx'
+import { AchievementsPage } from '@renderer/pages/achievements-page.tsx'
 import { GoalPage } from '@renderer/pages/goal-page.tsx'
 import { HomePage } from '@renderer/pages/home-page.tsx'
 import { MaterialsPage } from '@renderer/pages/materials-page.tsx'
@@ -23,6 +26,8 @@ function CurrentPage() {
       return <WalletPage />
     case 'materials':
       return <MaterialsPage />
+    case 'achievements':
+      return <AchievementsPage categoryId={route.categoryId} achievementId={route.achievementId} />
     case 'settings':
       return <SettingsPage tab={route.tab} />
   }
@@ -36,16 +41,20 @@ export function AppShell() {
     // Keyed by account so switching accounts starts a fresh sync and navigation state.
     <SyncProvider key={activeAccount.id} accountId={activeAccount.id}>
       <NavigationProvider>
-        <WikiProvider>
-          <div className="app-shell">
-            <Sidebar />
-            <main className="app-main">
-              <TopBar />
-              <CurrentPage />
-            </main>
-            <WikiPanel />
-          </div>
-        </WikiProvider>
+        <AchievementsProvider accountId={activeAccount.id}>
+          <NotesProvider accountId={activeAccount.id}>
+            <WikiProvider>
+              <div className="app-shell">
+                <Sidebar />
+                <main className="app-main">
+                  <TopBar />
+                  <CurrentPage />
+                </main>
+                <WikiPanel />
+              </div>
+            </WikiProvider>
+          </NotesProvider>
+        </AchievementsProvider>
       </NavigationProvider>
     </SyncProvider>
   )

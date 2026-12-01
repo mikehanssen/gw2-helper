@@ -1,16 +1,20 @@
 import { Gem } from 'lucide-react'
+import { useAchievements } from '@renderer/components/achievements/achievements-context.tsx'
 import { AccountCard } from '@renderer/components/shell/account-card.tsx'
-import { NAV_GROUPS } from '@renderer/navigation/nav-config.ts'
+import { ACHIEVEMENTS_NAV_ID, NAV_GROUPS } from '@renderer/navigation/nav-config.ts'
 import type { NavItemConfig } from '@renderer/navigation/nav-config.ts'
 import { useNavigation } from '@renderer/navigation/navigation-context.tsx'
 import { isSameRoute } from '@renderer/navigation/routes.ts'
+import { isAchievementDone, tierProgress } from '@shared/achievements.ts'
 
 function NavItem({ item, isChild = false }: Readonly<{ item: NavItemConfig; isChild?: boolean }>) {
   const { route, navigate } = useNavigation()
   const Icon = item.icon
   const isActive = item.route !== undefined && isSameRoute(route, item.route)
   const isParentOfActive = item.children?.some((child) => child.route && isSameRoute(route, child.route)) ?? false
-  const className = ['nav-item', isChild ? 'nav-item--child' : '', isActive || isParentOfActive ? 'nav-item--active' : '']
+  // Pages with sub-routes (e.g. an achievement category) keep their top-level item highlighted.
+  const isInSection = !isChild && item.route?.name === route.name
+  const className = ['nav-item', isChild ? 'nav-item--child' : '', isActive || isParentOfActive || isInSection ? 'nav-item--active' : '']
     .filter(Boolean)
     .join(' ')
 
@@ -48,7 +52,29 @@ function NavItem({ item, isChild = false }: Readonly<{ item: NavItemConfig; isCh
   )
 }
 
+/** Tracked achievements, with compact progress, become children of the Achievements item. */
+function useTrackedNavChildren(): NavItemConfig[] {
+  const { index, progressById, tracked } = useAchievements()
+  if (!index) return []
+  return tracked.trackedIds.flatMap((id) => {
+    const achievement = index.achievementsById.get(id)
+    if (!achievement) return []
+    const { current, max } = tierProgress(achievement, progressById.get(id))
+    return {
+      id: `achievement-${id}`,
+      label: achievement.name,
+      route: { name: 'achievements', categoryId: index.categoryIdByAchievementId.get(id), achievementId: id },
+      status: 'ready',
+      badge: isAchievementDone(progressById.get(id)) ? '✓' : `${Math.min(current, max)}/${max}`
+    } satisfies NavItemConfig
+  })
+}
+
 export function Sidebar() {
+  const trackedChildren = useTrackedNavChildren()
+  const withTracked = (item: NavItemConfig): NavItemConfig =>
+    item.id === ACHIEVEMENTS_NAV_ID && trackedChildren.length > 0 ? { ...item, children: trackedChildren } : item
+
   return (
     <nav className="sidebar" aria-label="Main">
       <div className="sidebar-brand">
@@ -61,7 +87,7 @@ export function Sidebar() {
         <div key={group.id} className="nav-group">
           {group.label && <div className="nav-group-label">{group.label}</div>}
           {group.items.map((item) => (
-            <NavItem key={item.id} item={item} />
+            <NavItem key={item.id} item={withTracked(item)} />
           ))}
         </div>
       ))}

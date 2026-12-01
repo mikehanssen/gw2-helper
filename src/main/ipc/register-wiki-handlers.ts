@@ -1,12 +1,19 @@
 import { IPC_CHANNELS } from '@shared/ipc.ts'
-import { wikiBoundsSchema, wikiUrlSchema } from '@shared/wiki.ts'
+import { wikiBoundsSchema, wikiPathSchema, wikiUrlSchema } from '@shared/wiki.ts'
 import { createHandlerRegistrar } from '@main/ipc/create-handler-registrar.ts'
 import type { SenderValidator } from '@main/ipc/trusted-sender.ts'
+import type { WikiContentService } from '@main/wiki/wiki-content-service.ts'
 import type { WikiPanel } from '@main/wiki/wiki-panel.ts'
 
 /** `getPanel` returns the current window's panel; it is null while no window exists (macOS). */
-export function registerWikiHandlers(getPanel: () => WikiPanel | null, isTrustedSender: SenderValidator): void {
+export function registerWikiHandlers(
+  getPanel: () => WikiPanel | null,
+  contentService: WikiContentService,
+  isTrustedSender: SenderValidator
+): void {
   const handle = createHandlerRegistrar(isTrustedSender)
+
+  handle(IPC_CHANNELS.wikiArticle, 'wiki article', (input) => contentService.getArticle(wikiPathSchema.parse(input)))
 
   handle(IPC_CHANNELS.wikiOpen, 'wiki open', async (input) => {
     getPanel()?.open(wikiUrlSchema.parse(input))

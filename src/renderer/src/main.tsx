@@ -21,6 +21,7 @@ import '@renderer/styles/wiki.css'
 import '@renderer/styles/search.css'
 import '@renderer/styles/wallet.css'
 import '@renderer/styles/materials.css'
+import '@renderer/styles/achievements.css'
 
 const rootElement = document.getElementById('root')
 if (!rootElement) throw new Error('Root element #root not found')
