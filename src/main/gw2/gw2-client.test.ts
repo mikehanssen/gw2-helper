@@ -198,6 +198,32 @@ describe('createGw2Client', () => {
     expect(new Headers(init?.headers).has('Authorization')).toBe(false)
   })
 
+  it('test_getRaids_requestsAllWithoutKey', async () => {
+    const raids = [
+      { id: 'forsaken_thicket', wings: [{ id: 'spirit_vale', events: [{ id: 'vale_guardian', type: 'Boss' }] }] }
+    ]
+    const fetchMock = vi.fn<typeof fetch>().mockResolvedValue(jsonResponse(raids))
+
+    await expect(createGw2Client(fetchMock).getRaids()).resolves.toEqual(raids)
+
+    const [url, init] = fetchMock.mock.calls[0] ?? []
+    expect(url).toBe('https://api.guildwars2.com/v2/raids?ids=all')
+    expect(new Headers(init?.headers).has('Authorization')).toBe(false)
+  })
+
+  it('test_getAccountRaids_success_sendsKeyAndParsesIds', async () => {
+    const fetchMock = vi.fn<typeof fetch>().mockResolvedValue(jsonResponse(['vale_guardian', 'spirit_woods']))
+
+    await expect(createGw2Client(fetchMock).getAccountRaids(VALID_API_KEY)).resolves.toEqual([
+      'vale_guardian',
+      'spirit_woods'
+    ])
+
+    const [url, init] = fetchMock.mock.calls[0] ?? []
+    expect(url).toBe('https://api.guildwars2.com/v2/account/raids')
+    expect(new Headers(init?.headers).get('Authorization')).toBe(`Bearer ${VALID_API_KEY}`)
+  })
+
   it('test_getAchievements_manyIds_pagesBy200AndDefaultsOptionalFields', async () => {
     const fetchMock = vi.fn<typeof fetch>().mockImplementation(async () => jsonResponse([{ id: 1, name: 'Achievement' }]))
     const ids = Array.from({ length: 401 }, (_, index) => index + 1)

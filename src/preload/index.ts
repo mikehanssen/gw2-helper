@@ -36,6 +36,9 @@ const api: GwHelperApi = {
   fractals: {
     getDaily: (input) => ipcRenderer.invoke(IPC_CHANNELS.fractalsDaily, input)
   },
+  raids: {
+    getWeekly: (input) => ipcRenderer.invoke(IPC_CHANNELS.raidsWeekly, input)
+  },
   dashboard: {
     getPreferences: (accountId) => ipcRenderer.invoke(IPC_CHANNELS.dashboardPreferences, accountId),
     setWidgetVisible: (input) => ipcRenderer.invoke(IPC_CHANNELS.dashboardSetWidgetVisible, input)

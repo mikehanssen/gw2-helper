@@ -5,6 +5,7 @@ export const DASHBOARD_WIDGET_IDS = [
   'wv-weekly',
   'wv-special',
   'daily-fractals',
+  'weekly-raids',
   'tracked-achievements'
 ] as const
 
@@ -16,6 +17,7 @@ export const DASHBOARD_WIDGET_LABELS: Readonly<Record<DashboardWidgetId, string>
   'wv-weekly': "Wizard's Vault · Weekly",
   'wv-special': "Wizard's Vault · Special",
   'daily-fractals': 'Daily fractals',
+  'weekly-raids': 'Weekly raids',
   'tracked-achievements': 'Tracked achievements'
 }
 

@@ -178,6 +178,17 @@ export const achievementDefinitionsSchema = z
   .array(z.unknown())
   .transform((entries) => entries.flatMap((entry) => achievementDefinitionSchema.safeParse(entry).data ?? []))
 
+/** /v2/raids: wings and their events (`Boss` or `Checkpoint`) in release order. */
+export const raidsSchema = z.array(
+  z.object({
+    id: z.string(),
+    wings: z.array(z.object({ id: z.string(), events: z.array(z.object({ id: z.string(), type: z.string() })) }))
+  })
+)
+
+/** /v2/account/raids: IDs of the raid events cleared since weekly reset. */
+export const accountRaidsSchema = z.array(z.string())
+
 /** Shape shared by /v2/skins and /v2/minis for objective names. */
 export const namedIconsSchema = z.array(z.object({ id: z.number().int(), name: z.string(), icon: z.string().optional() }))
 
@@ -200,3 +211,4 @@ export type AchievementDefinition = z.infer<typeof achievementDefinitionsSchema>
 export type AchievementCategoryDetails = z.infer<typeof achievementCategoriesSchema>[number]
 export type AchievementGroup = z.infer<typeof achievementGroupsSchema>[number]
 export type NamedIcon = z.infer<typeof namedIconsSchema>[number]
+export type Raid = z.infer<typeof raidsSchema>[number]

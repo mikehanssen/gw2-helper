@@ -219,3 +219,52 @@
 .fractals-table td .status-circle {
   vertical-align: middle;
 }
+
+/* Weekly raids */
+.raids-card {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 16px 20px;
+}
+
+.raids-card-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.raids-count {
+  font-weight: 600;
+}
+
+.raids-wings,
+.raids-encounters {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.raids-wing {
+  display: grid;
+  grid-template-columns: minmax(180px, 220px) 1fr;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 0;
+  border-top: 1px solid var(--divider);
+}
+
+.raids-wing:first-child {
+  border-top: none;
+}
+
+.raids-wing-name {
+  font-weight: 500;
+}
+
+.raids-encounters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}

@@ -67,6 +67,7 @@ src/
     wizards-vault/ Wizard's Vault service (cached daily/weekly/special objectives)
     dashboard/  Per-account dashboard widget preferences repository
     fractals/   Daily fractals service (today's list + account completion)
+    raids/      Weekly raids service (wing definitions + this week's clears)
     storage/    Serialized, atomic JSON file store shared by the repositories
     ipc/        IPC handlers, all returning { success, data, error }
   preload/    Exposes a typed `window.gwHelper` API via contextBridge
@@ -91,7 +92,7 @@ src/
 
 ## Screens
 
-- **Home:** Wizard's Vault progress, daily fractals and tracked achievements. **Customize** shows or hides each section. The choice is saved per
+- **Home:** Wizard's Vault progress, daily fractals, weekly raids and tracked achievements. **Customize** shows or hides each section. The choice is saved per
   account in `<userData>/dashboard-preferences.json` (`0600`) and deleted with the account.
 - **Wizard's Vault** (on Home): Daily, Weekly and Special objectives from `/v2/account/wizardsvault/*`, with progress,
   Astral Acclaim earned vs available, the daily/weekly meta reward and reset countdowns. Cached for 5 minutes
@@ -99,6 +100,9 @@ src/
 - **Daily fractals** (on Home): today's Tier 1–4 dailies per fractal and the Recommended scales, read from the public
   "Daily Fractals" achievement category (`/v2/achievements/categories/88`). Completion comes from
   `/v2/account/achievements` for just those IDs. The day's list is cached until daily reset; progress for 5 minutes.
+- **Weekly raids** (on Home): every raid wing (W1, W2, …) with its bosses and checkpoints from the public `/v2/raids`,
+  marked cleared from `/v2/account/raids` (needs the `progression` permission). Only bosses count towards the weekly
+  total. Definitions are cached for 24 hours; clears for 5 minutes and never past weekly reset (Monday 07:30 UTC).
 - **Achievements** (sidebar › Goals › Achievements): every achievement group and category from
   `/v2/achievements/groups` and `/v2/achievements/categories`, with per-category completed / AP counts. Account totals
   split AP into Permanent and Daily & Monthly (from `/v2/account`, capped at 15,000). Each achievement shows its
