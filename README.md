@@ -67,6 +67,7 @@ src/
     wizards-vault/ Wizard's Vault service (cached daily/weekly/special objectives)
     dashboard/  Per-account dashboard widget preferences repository
     fractals/   Daily fractals service (today's list + account completion)
+    legendary-armory/ Legendary Armory service (every armory item + the account's unlocked counts)
     storage/    Serialized, atomic JSON file store shared by the repositories
     ipc/        IPC handlers, all returning { success, data, error }
   preload/    Exposes a typed `window.gwHelper` API via contextBridge
@@ -123,6 +124,12 @@ src/
   `/v2/account/wallet`. Coin, Karma, Gems, Laurels and Spirit Shards are highlighted at the top. Filter by name or
   description, show owned or all, and sort by game order, name or amount. Balances are cached for 5 minutes
   (**Refresh** forces a reload); currency definitions for 24 hours. Currency names open on the wiki panel.
+- **Legendary Armory** (sidebar › Account › Legendary Armory): every item from the public `/v2/legendaryarmory` list
+  with your unlocked count from `/v2/account/legendaryarmory` (e.g. `1 / 2` for one of two rings). Grouped into heavy,
+  medium and light armor (helm to boots), weapons, back items, trinkets, runes, sigils and relics using item types from
+  `/v2/items`. Filter by name and show all, unlocked or missing items. Teal counts are at max, violet partially
+  unlocked, grey locked. The item list is fetched once per launch; your counts on every open (**Refresh** reloads).
+  Item names open on the wiki panel.
 - **Item search** (top bar, ⌘K): type any item name (or item ID) to see how many you own and where: material
   storage, bank, shared inventory slots, each character's bags, and equipped gear. The index is cached in memory and in
   `<userData>/inventory-cache.json`; a search reloads it from the API only when it is 15 minutes old or more, and

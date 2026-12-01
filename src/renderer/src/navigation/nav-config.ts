@@ -1,4 +1,4 @@
-import { Backpack, Coins, House, LibraryBig, Shield, Sword, Trophy, Users } from 'lucide-react'
+import { Backpack, Coins, Gem, House, LibraryBig, Shield, Sword, Trophy, Users } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import type { Route } from '@renderer/navigation/routes.ts'
 import { LEGENDARY_SETS } from '@shared/legendary/sets/index.ts'
@@ -60,6 +60,13 @@ export const NAV_GROUPS: readonly NavGroupConfig[] = [
     items: [
       { id: 'wallet', label: 'Wallet', icon: Coins, route: { name: 'wallet' }, status: 'ready' },
       { id: 'materials', label: 'Materials', icon: Backpack, route: { name: 'materials' }, status: 'ready' },
+      {
+        id: 'legendary-armory',
+        label: 'Legendary Armory',
+        icon: Gem,
+        route: { name: 'legendary-armory' },
+        status: 'ready'
+      },
       { id: 'characters', label: 'Characters', icon: Users, status: 'soon' }
     ]
   }

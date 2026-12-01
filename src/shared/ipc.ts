@@ -8,6 +8,7 @@ import type {
 import type { DailyFractals } from '@shared/fractals.ts'
 import type { DashboardPreferences, DashboardWidgetId } from '@shared/dashboard.ts'
 import type { InventoryIndex } from '@shared/inventory.ts'
+import type { LegendaryArmory } from '@shared/legendary-armory.ts'
 import type { MaterialStorage } from '@shared/materials.ts'
 import type { HistoryEntry } from '@shared/legendary/eta/rates.ts'
 import type { WalletOverview } from '@shared/wallet.ts'
@@ -46,6 +47,7 @@ export const IPC_CHANNELS = {
   inventoryIndex: 'inventory:index',
   walletOverview: 'wallet:overview',
   materialStorage: 'materials:storage',
+  legendaryArmory: 'legendaryArmory:get',
   wizardsVaultOverview: 'wizardsVault:overview',
   fractalsDaily: 'fractals:daily',
   dashboardPreferences: 'dashboard:preferences',
@@ -91,6 +93,10 @@ export interface GwHelperApi {
   materials: {
     /** Current material storage grouped by category, including empty slots. */
     getStorage: (accountId: string) => Promise<IpcResult<MaterialStorage>>
+  }
+  legendaryArmory: {
+    /** Every Legendary Armory item grouped by category, with the account's unlocked counts. */
+    get: (accountId: string) => Promise<IpcResult<LegendaryArmory>>
   }
   wizardsVault: {
     /** Daily, weekly and special objectives; cached for 5 minutes unless `force`. */

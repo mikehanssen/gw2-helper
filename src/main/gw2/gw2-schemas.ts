@@ -65,6 +65,11 @@ export const accountRecipesSchema = z.array(z.number().int())
 
 export const legendaryArmorySchema = z.array(itemStackSchema)
 
+/** Every item that can be stored in the Legendary Armory and how many copies it holds. */
+export const legendaryArmoryDefinitionsSchema = z.array(
+  z.object({ id: z.number().int(), max_count: z.number().int().positive() })
+)
+
 const priceQuoteSchema = z.object({ unit_price: z.number().int().nonnegative() })
 
 export const pricesSchema = z.array(z.object({ id: z.number().int(), buys: priceQuoteSchema, sells: priceQuoteSchema }))
@@ -75,6 +80,17 @@ export const materialCategoriesSchema = z.array(
 
 export const itemDetailsSchema = z.array(
   z.object({ id: z.number().int(), name: z.string(), icon: z.string().optional(), rarity: z.string().optional() })
+)
+
+/** Item details with the fields needed to group items: armor slot and weight, upgrade kind. */
+export const itemSummariesSchema = z.array(
+  z.object({
+    id: z.number().int(),
+    name: z.string(),
+    icon: z.string().optional(),
+    type: z.string(),
+    details: z.object({ type: z.string().optional(), weight_class: z.string().optional() }).optional()
+  })
 )
 
 export const currenciesSchema = z.array(
@@ -193,6 +209,8 @@ export type AccountAchievement = z.infer<typeof accountAchievementsSchema>[numbe
 export type AccountMastery = z.infer<typeof accountMasteriesSchema>[number]
 export type ItemPrice = z.infer<typeof pricesSchema>[number]
 export type ItemDetails = z.infer<typeof itemDetailsSchema>[number]
+export type ItemSummary = z.infer<typeof itemSummariesSchema>[number]
+export type LegendaryArmoryDefinition = z.infer<typeof legendaryArmoryDefinitionsSchema>[number]
 export type CurrencyDefinition = z.infer<typeof currenciesSchema>[number]
 export type WizardsVaultProgress = z.infer<typeof wizardsVaultProgressSchema>
 export type AchievementCategory = z.infer<typeof achievementCategorySchema>
