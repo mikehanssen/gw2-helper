@@ -1,14 +1,17 @@
 import { useDeferredValue, useMemo, useState } from 'react'
-import { RefreshCw, Search } from 'lucide-react'
-import { useMaterialStorage } from '@renderer/components/materials/use-material-storage.ts'
+import { FilterField } from '@renderer/components/ui/filter-field.tsx'
 import { ItemTile } from '@renderer/components/ui/item-tile.tsx'
+import { LoadError } from '@renderer/components/ui/load-error.tsx'
+import { RefreshButton } from '@renderer/components/ui/refresh-button.tsx'
 import { SegmentedControl } from '@renderer/components/ui/segmented-control.tsx'
 import { Skeleton } from '@renderer/components/ui/skeleton.tsx'
 import { relativeTime } from '@renderer/lib/account-format.ts'
+import { useAccountResource } from '@renderer/lib/use-account-resource.ts'
+import type { AccountResourceFetcher } from '@renderer/lib/use-account-resource.ts'
 import { useNow } from '@renderer/lib/use-now.ts'
 import { useSession } from '@renderer/session/session-context.tsx'
 import { filterMaterialStorage, materialTotals } from '@shared/materials.ts'
-import type { MaterialStorageCategory } from '@shared/materials.ts'
+import type { MaterialStorage, MaterialStorageCategory } from '@shared/materials.ts'
 
 type StockFilter = 'all' | 'in-stock'
 
@@ -18,6 +21,10 @@ const STOCK_OPTIONS: readonly { value: StockFilter; label: string }[] = [
 ]
 const SKELETON_CATEGORIES = 3
 const SKELETON_HEIGHT = 180
+
+// Material storage is always fetched fresh, so `force` has nothing to bypass.
+const fetchStorage: AccountResourceFetcher<MaterialStorage> = ({ accountId }) =>
+  window.gwHelper.materials.getStorage(accountId)
 
 function CategorySection({ category }: Readonly<{ category: MaterialStorageCategory }>) {
   const { filledSlots, totalSlots } = materialTotals([category])
@@ -42,7 +49,7 @@ function CategorySection({ category }: Readonly<{ category: MaterialStorageCateg
 }
 
 function MaterialStorageView({ accountId }: Readonly<{ accountId: string }>) {
-  const { storage, status, error, refresh } = useMaterialStorage(accountId)
+  const { data: storage, isLoading, error, refresh } = useAccountResource(accountId, true, fetchStorage)
   const [query, setQuery] = useState('')
   const [stockFilter, setStockFilter] = useState<StockFilter>('all')
   const deferredQuery = useDeferredValue(query)
@@ -68,38 +75,17 @@ function MaterialStorageView({ accountId }: Readonly<{ accountId: string }>) {
               : 'Loading your material storage…'}
           </p>
         </div>
-        <button type="button" className="btn btn--secondary" onClick={refresh} disabled={status === 'loading'}>
-          <RefreshCw size={16} strokeWidth={2} aria-hidden="true" className={status === 'loading' ? 'spin' : undefined} />
-          {status === 'loading' ? 'Refreshing' : 'Refresh'}
-        </button>
+        <RefreshButton isLoading={isLoading} onClick={refresh} />
       </header>
 
       <div className="materials-toolbar">
-        <div className="search-field">
-          <Search size={16} strokeWidth={2} aria-hidden="true" />
-          <label htmlFor="material-filter" className="visually-hidden">
-            Filter materials
-          </label>
-          <input
-            id="material-filter"
-            type="search"
-            autoComplete="off"
-            placeholder="Filter materials…"
-            value={query}
-            onChange={(event) => setQuery(event.target.value)}
-          />
-        </div>
+        <FilterField id="material-filter" label="Filter materials" value={query} onChange={setQuery} />
         <SegmentedControl label="Show" options={STOCK_OPTIONS} value={stockFilter} onChange={setStockFilter} size="small" />
       </div>
 
-      {error && (
-        <p className="error-text" role="alert">
-          Could not load material storage: {error}
-          {storage ? ' Showing the last loaded results.' : ''}
-        </p>
-      )}
+      <LoadError subject="material storage" error={error} hasData={storage !== null} />
 
-      {!storage && status === 'loading' && <Skeleton count={SKELETON_CATEGORIES} height={SKELETON_HEIGHT} />}
+      {!storage && isLoading && <Skeleton count={SKELETON_CATEGORIES} height={SKELETON_HEIGHT} />}
 
       {storage && visible.length === 0 && (
         <p className="muted">

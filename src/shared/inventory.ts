@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { normalizeSearchText } from '@shared/search-text.ts'
 
 /** A cached index older than this is rebuilt on the next search. */
 export const INVENTORY_CACHE_TTL_MS = 15 * 60 * 1000
@@ -32,11 +33,6 @@ export type InventoryIndex = z.infer<typeof inventoryIndexSchema>
 
 export function isInventoryStale(fetchedAt: string, now: Date): boolean {
   return now.getTime() - Date.parse(fetchedAt) >= INVENTORY_CACHE_TTL_MS
-}
-
-/** Lower-cases and strips accents so "Énergie" matches "energie". */
-export function normalizeSearchText(text: string): string {
-  return text.toLocaleLowerCase().normalize('NFKD').replace(/[̀-ͯ]/g, '').trim()
 }
 
 /**

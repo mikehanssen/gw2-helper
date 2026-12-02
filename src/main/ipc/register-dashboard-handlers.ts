@@ -2,8 +2,8 @@ import { z } from 'zod'
 import { dashboardWidgetIdSchema, withWidgetVisibility } from '@shared/dashboard.ts'
 import { IPC_CHANNELS } from '@shared/ipc.ts'
 import type { AccountService } from '@main/accounts/account-service.ts'
-import { AccountError } from '@main/accounts/account-service.ts'
 import type { DashboardPreferencesRepository } from '@main/dashboard/dashboard-preferences-repository.ts'
+import { assertAccountExists } from '@main/ipc/assert-account-exists.ts'
 import { createHandlerRegistrar } from '@main/ipc/create-handler-registrar.ts'
 import { accountIdInputSchema } from '@main/ipc/input-schemas.ts'
 import type { SenderValidator } from '@main/ipc/trusted-sender.ts'
@@ -31,9 +31,7 @@ export function registerDashboardHandlers(
 
   handle(IPC_CHANNELS.dashboardSetWidgetVisible, 'dashboard set widget visible', async (input) => {
     const { accountId, widgetId, isVisible } = setWidgetVisibleInputSchema.parse(input)
-    // Rejects IDs of removed accounts so the preferences file never gains orphaned entries.
-    const accounts = await accountService.list()
-    if (!accounts.some((account) => account.id === accountId)) throw new AccountError('Account not found.')
+    await assertAccountExists(accountService, accountId)
     return preferencesRepository.update(accountId, (preferences) =>
       withWidgetVisibility(preferences, widgetId, isVisible)
     )

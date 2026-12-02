@@ -1,5 +1,6 @@
 import { ResourceSectionHead } from '@renderer/components/dashboard/resource-section-head.tsx'
 import { WizardsVaultCard } from '@renderer/components/dashboard/wizards-vault-card.tsx'
+import { LoadError } from '@renderer/components/ui/load-error.tsx'
 import { useNow } from '@renderer/lib/use-now.ts'
 import type { WizardsVaultState } from '@renderer/components/dashboard/use-wizards-vault.ts'
 import type { WizardsVaultPeriodId } from '@shared/wizards-vault.ts'
@@ -23,11 +24,7 @@ export function WizardsVaultSection({ periods, state }: Readonly<WizardsVaultSec
         onRefresh={refresh}
         now={now}
       />
-      {error && (
-        <p className="error-text resource-error" role="alert">
-          Could not load the Wizard&apos;s Vault: {error}
-        </p>
-      )}
+      <LoadError subject="the Wizard's Vault" error={error} className="resource-error" />
       {/* Without any data, a failed load shows only the error, not skeletons that never resolve. */}
       {(overview || !error) && (
         <div className="wv-grid">

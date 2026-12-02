@@ -1,4 +1,5 @@
 import { ResourceSectionHead } from '@renderer/components/dashboard/resource-section-head.tsx'
+import { LoadError } from '@renderer/components/ui/load-error.tsx'
 import { Skeleton } from '@renderer/components/ui/skeleton.tsx'
 import { countdown } from '@renderer/lib/format.ts'
 import { useNow } from '@renderer/lib/use-now.ts'
@@ -68,11 +69,7 @@ export function WeeklyRaidsSection({ state }: Readonly<{ state: WeeklyRaidsState
         onRefresh={refresh}
         now={now}
       />
-      {error && (
-        <p className="error-text resource-error" role="alert">
-          Could not load the weekly raid clears: {error}
-        </p>
-      )}
+      <LoadError subject="the weekly raid clears" error={error} className="resource-error" />
       {weekly ? (
         <WeeklyRaidsCard weekly={weekly} now={now} />
       ) : (

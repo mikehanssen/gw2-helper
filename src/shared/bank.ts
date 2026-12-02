@@ -1,4 +1,4 @@
-import { normalizeSearchText } from '@shared/inventory.ts'
+import { matchesQueryWords, toQueryWords } from '@shared/search-text.ts'
 
 /** Every bank tab holds this many slots; the API returns all tabs as one flat list. */
 export const BANK_TAB_SIZE = 30
@@ -42,21 +42,12 @@ export interface BankTotals {
   distinctItems: number
 }
 
-function matchesQuery(name: string, words: readonly string[]): boolean {
-  const normalized = normalizeSearchText(name)
-  return words.every((word) => normalized.includes(word))
-}
-
-function toQueryWords(query: string): string[] {
-  return normalizeSearchText(query).split(/\s+/).filter(Boolean)
-}
-
 /** A blank query keeps every tab intact (empty slots included); otherwise only matching items remain. */
 export function filterBankTabs(tabs: readonly BankTab[], query: string): BankTab[] {
   const words = toQueryWords(query)
   if (words.length === 0) return [...tabs]
   return tabs
-    .map((tab) => ({ ...tab, slots: tab.slots.filter((slot) => slot.item !== null && matchesQuery(slot.item.name, words)) }))
+    .map((tab) => ({ ...tab, slots: tab.slots.filter((slot) => slot.item !== null && matchesQueryWords(slot.item.name, words)) }))
     .filter((tab) => tab.slots.length > 0)
 }
 
@@ -66,7 +57,7 @@ export function summarizeBankItems(tabs: readonly BankTab[], query = ''): BankIt
   const byItem = new Map<number, BankItemSummary>()
   for (const tab of tabs) {
     for (const { item } of tab.slots) {
-      if (!item || !matchesQuery(item.name, words)) continue
+      if (!item || !matchesQueryWords(item.name, words)) continue
       const existing = byItem.get(item.itemId)
       byItem.set(
         item.itemId,

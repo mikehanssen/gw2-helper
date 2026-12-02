@@ -1,4 +1,5 @@
 import type { ArmoryCategory, ArmoryCategoryId, ArmoryItem, LegendaryArmory } from '@shared/legendary-armory.ts'
+import { loadOnce } from '@main/cache/load-once.ts'
 import type { Gw2Client } from '@main/gw2/gw2-client.ts'
 import type { ItemStack, ItemSummary, LegendaryArmoryDefinition } from '@main/gw2/gw2-schemas.ts'
 
@@ -111,21 +112,11 @@ export function createLegendaryArmoryService({
   now = () => new Date()
 }: Readonly<LegendaryArmoryServiceDeps>): LegendaryArmoryService {
   // The item list is public and only changes with game updates, so it is fetched once per launch.
-  let catalogRequest: Promise<ArmoryCatalog> | null = null
-
-  async function loadCatalog(): Promise<ArmoryCatalog> {
+  const getCatalog = loadOnce(async (): Promise<ArmoryCatalog> => {
     const definitions = await gw2Client.getLegendaryArmoryDefinitions()
     const summaries = await gw2Client.getItemSummaries(definitions.map((definition) => definition.id))
     return { definitions, summaries: new Map(summaries.map((summary) => [summary.id, summary])) }
-  }
-
-  function getCatalog(): Promise<ArmoryCatalog> {
-    catalogRequest ??= loadCatalog().catch((error: unknown) => {
-      catalogRequest = null
-      throw error
-    })
-    return catalogRequest
-  }
+  })
 
   return {
     getArmory: async (accountId) => {

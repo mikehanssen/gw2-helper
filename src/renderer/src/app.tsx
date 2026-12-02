@@ -1,6 +1,7 @@
 import { AppShell } from '@renderer/components/shell/app-shell.tsx'
 import { LoginPage } from '@renderer/pages/login-page.tsx'
 import { SessionProvider, useSession } from '@renderer/session/session-context.tsx'
+import { UpdateProvider } from '@renderer/updates/update-context.tsx'
 
 function AppContent() {
   const { activeAccount } = useSession()
@@ -9,8 +10,10 @@ function AppContent() {
 
 export function App() {
   return (
-    <SessionProvider>
-      <AppContent />
-    </SessionProvider>
+    <UpdateProvider>
+      <SessionProvider>
+        <AppContent />
+      </SessionProvider>
+    </UpdateProvider>
   )
 }

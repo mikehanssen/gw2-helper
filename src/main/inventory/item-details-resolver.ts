@@ -1,5 +1,16 @@
+import type { ItemRef } from '@shared/characters.ts'
 import type { Gw2Client } from '@main/gw2/gw2-client.ts'
 import type { CachedItemDetails, ItemDetailsRepository } from '@main/inventory/item-details-repository.ts'
+
+/** Display fields for an item, with a placeholder name when its details could not be resolved. */
+export function toItemRef(itemId: number, details: Readonly<Partial<CachedItemDetails>> | undefined): ItemRef {
+  return {
+    itemId,
+    name: details?.name ?? `Unknown item #${itemId}`,
+    icon: details?.icon ?? null,
+    rarity: details?.rarity ?? null
+  }
+}
 
 export type ItemDetailsResolver = (itemIds: readonly number[]) => Promise<Map<number, CachedItemDetails>>
 

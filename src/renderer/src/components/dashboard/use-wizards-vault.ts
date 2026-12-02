@@ -1,5 +1,5 @@
-import { useAccountResource } from '@renderer/components/dashboard/use-account-resource.ts'
-import type { AccountResourceFetcher, AccountResourceState } from '@renderer/components/dashboard/use-account-resource.ts'
+import { useAccountResource } from '@renderer/lib/use-account-resource.ts'
+import type { AccountResourceFetcher, AccountResourceState } from '@renderer/lib/use-account-resource.ts'
 import type { WizardsVaultOverview } from '@shared/wizards-vault.ts'
 
 export type WizardsVaultState = AccountResourceState<WizardsVaultOverview>

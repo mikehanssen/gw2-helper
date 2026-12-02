@@ -2,7 +2,7 @@ import { z } from 'zod'
 import { IPC_CHANNELS } from '@shared/ipc.ts'
 import { noteKeySchema, noteTextSchema, withNote } from '@shared/notes.ts'
 import type { AccountService } from '@main/accounts/account-service.ts'
-import { AccountError } from '@main/accounts/account-service.ts'
+import { assertAccountExists } from '@main/ipc/assert-account-exists.ts'
 import { createHandlerRegistrar } from '@main/ipc/create-handler-registrar.ts'
 import { accountIdInputSchema } from '@main/ipc/input-schemas.ts'
 import type { SenderValidator } from '@main/ipc/trusted-sender.ts'
@@ -25,9 +25,7 @@ export function registerNotesHandlers(
 
   handle(IPC_CHANNELS.notesSet, 'set note', async (input) => {
     const { accountId, key, text } = setNoteInputSchema.parse(input)
-    // Rejects IDs of removed accounts so the file never gains orphaned entries.
-    const accounts = await accountService.list()
-    if (!accounts.some((account) => account.id === accountId)) throw new AccountError('Account not found.')
+    await assertAccountExists(accountService, accountId)
     return notesRepository.update(accountId, (notes) => withNote(notes, key, text))
   })
 }

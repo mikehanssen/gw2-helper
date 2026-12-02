@@ -18,6 +18,7 @@ import type { WalletOverview } from '@shared/wallet.ts'
 import type { WizardsVaultOverview } from '@shared/wizards-vault.ts'
 import type { EtaSettings, ProgressSnapshot, SetId, TrackerState, Weight } from '@shared/legendary/tracker-types.ts'
 import type { Notes, NoteKey } from '@shared/notes.ts'
+import type { UpdateState } from '@shared/updates.ts'
 import type { WikiArticle, WikiBounds, WikiSearchResult, WikiState } from '@shared/wiki.ts'
 
 /** Envelope returned by every IPC call so the renderer handles errors uniformly. */
@@ -69,7 +70,14 @@ export const IPC_CHANNELS = {
   charactersDetail: 'characters:detail',
   charactersStoryJournal: 'characters:storyJournal',
   charactersMapCompletion: 'characters:mapCompletion',
-  charactersSetMapCompleted: 'characters:setMapCompleted'
+  charactersSetMapCompleted: 'characters:setMapCompleted',
+  updatesState: 'updates:state',
+  updatesCheck: 'updates:check',
+  updatesDownload: 'updates:download',
+  updatesInstall: 'updates:install',
+  updatesSetIncludePrereleases: 'updates:setIncludePrereleases',
+  /** Main → renderer push of the update state. */
+  updatesChanged: 'updates:changed'
 } as const
 
 /** Completed map IDs per character name. */
@@ -194,5 +202,17 @@ export interface GwHelperApi {
     search: (query: string) => Promise<IpcResult<WikiSearchResult[]>>
     /** Returns an unsubscribe function. */
     onState: (listener: (state: WikiState) => void) => () => void
+  }
+  /** App updates from the GitHub releases: installed in the app on Windows, opened in the browser on macOS. */
+  updates: {
+    getState: () => Promise<IpcResult<UpdateState>>
+    check: () => Promise<IpcResult<UpdateState>>
+    /** Opens the installer in the browser where the app cannot install it itself. */
+    download: () => Promise<IpcResult<UpdateState>>
+    /** Quits and installs a downloaded update. */
+    install: () => Promise<IpcResult<null>>
+    setIncludePrereleases: (includePrereleases: boolean) => Promise<IpcResult<UpdateState>>
+    /** Returns an unsubscribe function. */
+    onState: (listener: (state: UpdateState) => void) => () => void
   }
 }

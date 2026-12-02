@@ -1,6 +1,7 @@
 import { nextWeeklyReset } from '@shared/legendary/eta/reset.ts'
 import { buildRaidWings } from '@shared/raids.ts'
 import type { WeeklyRaids } from '@shared/raids.ts'
+import { createTtlCache } from '@main/cache/ttl-cache.ts'
 import type { Gw2Client } from '@main/gw2/gw2-client.ts'
 import type { Raid } from '@main/gw2/gw2-schemas.ts'
 
@@ -22,11 +23,6 @@ interface WeeklyRaidsServiceDeps {
   now?: () => Date
 }
 
-interface Cached<T> {
-  value: T
-  expiresAt: number
-}
-
 export function createWeeklyRaidsService({
   gw2Client,
   getApiKey,
@@ -34,14 +30,12 @@ export function createWeeklyRaidsService({
   now = () => new Date()
 }: Readonly<WeeklyRaidsServiceDeps>): WeeklyRaidsService {
   // Definitions are the same for every account.
-  let definitions: Cached<Raid[]> | null = null
-  const weeklies = new Map<string, Cached<WeeklyRaids>>()
+  const definitions = createTtlCache<'all', Raid[]>({ ttlMs: DEFINITIONS_TTL_MS, now })
+  // Never serve last week's clears after reset, even inside the TTL.
+  const weeklies = createTtlCache<string, WeeklyRaids>({ ttlMs: progressTtlMs, now, notAfter: nextWeeklyReset })
 
-  async function getDefinitions(): Promise<Raid[]> {
-    if (definitions && definitions.expiresAt > now().getTime()) return definitions.value
-    const raids = await gw2Client.getRaids()
-    definitions = { value: raids, expiresAt: now().getTime() + DEFINITIONS_TTL_MS }
-    return raids
+  function getDefinitions(): Promise<Raid[]> {
+    return definitions.getOrLoad('all', () => gw2Client.getRaids())
   }
 
   async function build(accountId: string): Promise<WeeklyRaids> {
@@ -51,15 +45,7 @@ export function createWeeklyRaidsService({
   }
 
   return {
-    getWeekly: async (accountId, options = {}) => {
-      const cached = weeklies.get(accountId)
-      if (!options.force && cached && cached.expiresAt > now().getTime()) return cached.value
-      const value = await build(accountId)
-      // Never serve last week's clears after reset, even inside the TTL.
-      const expiresAt = Math.min(now().getTime() + progressTtlMs, nextWeeklyReset(now()).getTime())
-      weeklies.set(accountId, { value, expiresAt })
-      return value
-    },
+    getWeekly: (accountId, options) => weeklies.getOrLoad(accountId, () => build(accountId), options),
     clear: (accountId) => {
       weeklies.delete(accountId)
     }

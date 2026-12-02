@@ -1,6 +1,7 @@
 import { X } from 'lucide-react'
 import { useAchievements } from '@renderer/components/achievements/achievements-context.tsx'
 import { ResourceSectionHead } from '@renderer/components/dashboard/resource-section-head.tsx'
+import { LoadError } from '@renderer/components/ui/load-error.tsx'
 import { ProgressBar } from '@renderer/components/ui/progress-bar.tsx'
 import { Skeleton } from '@renderer/components/ui/skeleton.tsx'
 import { useNow } from '@renderer/lib/use-now.ts'
@@ -65,11 +66,11 @@ export function TrackedAchievementsSection() {
         onRefresh={progress.refresh}
         now={now}
       />
-      {(catalog.error ?? progress.error ?? tracked.error) && (
-        <p className="error-text resource-error" role="alert">
-          Could not load tracked achievements: {catalog.error ?? progress.error ?? tracked.error}
-        </p>
-      )}
+      <LoadError
+        subject="tracked achievements"
+        error={catalog.error ?? progress.error ?? tracked.error}
+        className="resource-error"
+      />
       {!tracked.isLoaded ? null : tracked.trackedIds.length === 0 ? (
         <p className="card card--padded muted">
           Nothing tracked yet.{' '}

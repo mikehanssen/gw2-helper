@@ -1,4 +1,4 @@
-import { Backpack, Coins, Gem, House, LibraryBig, Shield, Sword, Timer, Trophy, Users, Vault } from 'lucide-react'
+import { Backpack, Coins, Gem, House, Shield, Timer, Trophy, Users, Vault } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import type { Route } from '@renderer/navigation/routes.ts'
 import { LEGENDARY_SETS } from '@shared/legendary/sets/index.ts'
@@ -52,8 +52,6 @@ export const NAV_GROUPS: readonly NavGroupConfig[] = [
         badge: String(legendaryArmorChildren.length),
         children: legendaryArmorChildren
       },
-      { id: 'legendary-weapons', label: 'Legendary weapons', icon: Sword, status: 'soon' },
-      { id: 'collections', label: 'Collections', icon: LibraryBig, status: 'soon' },
       { id: ACHIEVEMENTS_NAV_ID, label: 'Achievements', icon: Trophy, route: { name: 'achievements' }, status: 'ready' }
     ]
   },

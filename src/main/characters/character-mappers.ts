@@ -1,20 +1,12 @@
-import type { BiographyChoice, CharacterBag, CharacterSummary, ItemRef } from '@shared/characters.ts'
+import type { BiographyChoice, CharacterBag, CharacterSummary } from '@shared/characters.ts'
 import type { BackstoryAnswer, BackstoryQuestion, Gw2Character, Guild, Profession, Specialization } from '@main/gw2/gw2-schemas.ts'
 import type { CachedItemDetails } from '@main/inventory/item-details-repository.ts'
+import { toItemRef } from '@main/inventory/item-details-resolver.ts'
 
 export interface SummaryLookups {
   professions: ReadonlyMap<string, Profession>
   specializations: ReadonlyMap<number, Specialization>
   guilds: ReadonlyMap<string, Guild>
-}
-
-export function toItemRef(itemId: number, details: Readonly<Partial<CachedItemDetails>> | undefined): ItemRef {
-  return {
-    itemId,
-    name: details?.name ?? `Unknown item #${itemId}`,
-    icon: details?.icon ?? null,
-    rarity: details?.rarity ?? null
-  }
 }
 
 function activeBuildTab(character: Readonly<Gw2Character>): Gw2Character['build_tabs'][number] | undefined {

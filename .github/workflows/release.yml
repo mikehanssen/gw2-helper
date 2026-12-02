@@ -63,13 +63,19 @@ jobs:
         include:
           - os: macos-latest
             platform: mac
+            # *-mac.yml is unused until the app is code-signed; uploaded so signed builds can auto-update right away.
             artifacts: |
               release/*.dmg
               release/*.zip
+              release/*-mac.yml
           - os: windows-latest
             platform: win
+            # latest.yml / beta.yml + blockmap: what electron-updater on Windows downloads from the release.
             artifacts: |
               release/*.exe
+              release/*.exe.blockmap
+              release/*.yml
+              !release/builder-debug.yml
     steps:
       - uses: actions/checkout@v4
 

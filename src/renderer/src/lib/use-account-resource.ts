@@ -16,7 +16,7 @@ export interface AccountResourceState<T> {
 /** Must be a stable (module-level) function so the hook doesn't refetch on every render. */
 export type AccountResourceFetcher<T> = (input: { accountId: string; force: boolean }) => Promise<IpcResult<T>>
 
-/** Loads per-account data only while `isEnabled`, so hidden widgets cost no API calls. */
+/** Loads per-account data only while `isEnabled` (so hidden widgets cost no API calls) and polls while mounted. */
 export function useAccountResource<T>(
   accountId: string,
   isEnabled: boolean,
@@ -50,7 +50,7 @@ export function useAccountResource<T>(
   useEffect(() => {
     if (!isEnabled || !accountId) return
     void load(false)
-    // The dashboard stays open while playing, so keep progress current without a manual refresh.
+    // Pages stay open while playing, so keep data current without a manual refresh.
     const timer = window.setInterval(() => void load(false), POLL_INTERVAL_MS)
     return () => window.clearInterval(timer)
   }, [isEnabled, accountId, load])

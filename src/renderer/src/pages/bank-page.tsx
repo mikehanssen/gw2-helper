@@ -1,11 +1,13 @@
 import { useDeferredValue, useMemo, useState } from 'react'
-import { RefreshCw, Search } from 'lucide-react'
-import { useAccountResource } from '@renderer/components/dashboard/use-account-resource.ts'
-import type { AccountResourceFetcher } from '@renderer/components/dashboard/use-account-resource.ts'
+import { FilterField } from '@renderer/components/ui/filter-field.tsx'
 import { ItemTile } from '@renderer/components/ui/item-tile.tsx'
+import { LoadError } from '@renderer/components/ui/load-error.tsx'
+import { RefreshButton } from '@renderer/components/ui/refresh-button.tsx'
 import { SegmentedControl } from '@renderer/components/ui/segmented-control.tsx'
 import { Skeleton } from '@renderer/components/ui/skeleton.tsx'
 import { relativeTime } from '@renderer/lib/account-format.ts'
+import { useAccountResource } from '@renderer/lib/use-account-resource.ts'
+import type { AccountResourceFetcher } from '@renderer/lib/use-account-resource.ts'
 import { useNow } from '@renderer/lib/use-now.ts'
 import { useSession } from '@renderer/session/session-context.tsx'
 import { bankTotals, filterBankTabs, summarizeBankItems } from '@shared/bank.ts'
@@ -89,36 +91,15 @@ function BankView({ accountId }: Readonly<{ accountId: string }>) {
               : 'Loading your bank…'}
           </p>
         </div>
-        <button type="button" className="btn btn--secondary" onClick={refresh} disabled={isLoading}>
-          <RefreshCw size={16} strokeWidth={2} aria-hidden="true" className={isLoading ? 'spin' : undefined} />
-          {isLoading ? 'Refreshing' : 'Refresh'}
-        </button>
+        <RefreshButton isLoading={isLoading} onClick={refresh} />
       </header>
 
       <div className="materials-toolbar">
-        <div className="search-field">
-          <Search size={16} strokeWidth={2} aria-hidden="true" />
-          <label htmlFor="bank-filter" className="visually-hidden">
-            Filter bank items
-          </label>
-          <input
-            id="bank-filter"
-            type="search"
-            autoComplete="off"
-            placeholder="Filter bank items…"
-            value={query}
-            onChange={(event) => setQuery(event.target.value)}
-          />
-        </div>
+        <FilterField id="bank-filter" label="Filter bank items" value={query} onChange={setQuery} />
         <SegmentedControl label="View" options={VIEW_OPTIONS} value={view} onChange={setView} size="small" />
       </div>
 
-      {error && (
-        <p className="error-text" role="alert">
-          Could not load your bank: {error}
-          {bank ? ' Showing the last loaded results.' : ''}
-        </p>
-      )}
+      <LoadError subject="your bank" error={error} hasData={bank !== null} />
 
       {!bank && isLoading && <Skeleton count={SKELETON_TABS} height={SKELETON_HEIGHT} />}
 

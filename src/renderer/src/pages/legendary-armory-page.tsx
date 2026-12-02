@@ -1,15 +1,18 @@
 import { useDeferredValue, useMemo, useState } from 'react'
-import { RefreshCw, Search } from 'lucide-react'
-import { useLegendaryArmory } from '@renderer/components/legendary-armory/use-legendary-armory.ts'
+import { FilterField } from '@renderer/components/ui/filter-field.tsx'
+import { LoadError } from '@renderer/components/ui/load-error.tsx'
+import { RefreshButton } from '@renderer/components/ui/refresh-button.tsx'
 import { SegmentedControl } from '@renderer/components/ui/segmented-control.tsx'
 import { Skeleton } from '@renderer/components/ui/skeleton.tsx'
 import { relativeTime } from '@renderer/lib/account-format.ts'
+import { useAccountResource } from '@renderer/lib/use-account-resource.ts'
+import type { AccountResourceFetcher } from '@renderer/lib/use-account-resource.ts'
 import { useNow } from '@renderer/lib/use-now.ts'
 import { useSession } from '@renderer/session/session-context.tsx'
 import { useWiki } from '@renderer/wiki/wiki-context.tsx'
 import { armoryTotals, filterLegendaryArmory } from '@shared/legendary-armory.ts'
-import type { ArmoryCategory, ArmoryItem, ArmoryStatusFilter } from '@shared/legendary-armory.ts'
-import { toWikiUrl } from '@shared/wiki.ts'
+import type { ArmoryCategory, ArmoryItem, ArmoryStatusFilter, LegendaryArmory } from '@shared/legendary-armory.ts'
+import { toWikiPagePath, toWikiUrl } from '@shared/wiki.ts'
 
 const STATUS_OPTIONS: readonly { value: ArmoryStatusFilter; label: string }[] = [
   { value: 'all', label: 'All' },
@@ -18,6 +21,10 @@ const STATUS_OPTIONS: readonly { value: ArmoryStatusFilter; label: string }[] = 
 ]
 const SKELETON_CATEGORIES = 3
 const SKELETON_HEIGHT = 180
+
+// The armory is always fetched fresh, so `force` has nothing to bypass.
+const fetchArmory: AccountResourceFetcher<LegendaryArmory> = ({ accountId }) =>
+  window.gwHelper.legendaryArmory.get(accountId)
 
 function tileClassName(item: Readonly<ArmoryItem>): string {
   if (item.count === 0) return 'armory-tile armory-tile--locked'
@@ -35,7 +42,7 @@ function ArmoryTile({ item }: Readonly<{ item: ArmoryItem }>) {
         className={tileClassName(item)}
         title={`${item.name}: ${countLabel}`}
         aria-label={`${item.name}, ${item.count} of ${item.maxCount} unlocked. Open on the wiki`}
-        onClick={() => open(toWikiUrl(item.name.replace(/ /g, '_')))}
+        onClick={() => open(toWikiUrl(toWikiPagePath(item.name)))}
       >
         {item.icon ? (
           <img src={item.icon} alt="" width={40} height={40} loading="lazy" className="armory-tile-icon" />
@@ -72,7 +79,7 @@ function CategorySection({ category }: Readonly<{ category: ArmoryCategory }>) {
 }
 
 function LegendaryArmoryView({ accountId }: Readonly<{ accountId: string }>) {
-  const { armory, status, error, refresh } = useLegendaryArmory(accountId)
+  const { data: armory, isLoading, error, refresh } = useAccountResource(accountId, true, fetchArmory)
   const [query, setQuery] = useState('')
   const [statusFilter, setStatusFilter] = useState<ArmoryStatusFilter>('all')
   const deferredQuery = useDeferredValue(query)
@@ -95,38 +102,17 @@ function LegendaryArmoryView({ accountId }: Readonly<{ accountId: string }>) {
               : 'Loading your Legendary Armory…'}
           </p>
         </div>
-        <button type="button" className="btn btn--secondary" onClick={refresh} disabled={status === 'loading'}>
-          <RefreshCw size={16} strokeWidth={2} aria-hidden="true" className={status === 'loading' ? 'spin' : undefined} />
-          {status === 'loading' ? 'Refreshing' : 'Refresh'}
-        </button>
+        <RefreshButton isLoading={isLoading} onClick={refresh} />
       </header>
 
       <div className="armory-toolbar">
-        <div className="search-field">
-          <Search size={16} strokeWidth={2} aria-hidden="true" />
-          <label htmlFor="armory-filter" className="visually-hidden">
-            Filter legendary items
-          </label>
-          <input
-            id="armory-filter"
-            type="search"
-            autoComplete="off"
-            placeholder="Filter legendary items…"
-            value={query}
-            onChange={(event) => setQuery(event.target.value)}
-          />
-        </div>
+        <FilterField id="armory-filter" label="Filter legendary items" value={query} onChange={setQuery} />
         <SegmentedControl label="Show" options={STATUS_OPTIONS} value={statusFilter} onChange={setStatusFilter} size="small" />
       </div>
 
-      {error && (
-        <p className="error-text" role="alert">
-          Could not load the Legendary Armory: {error}
-          {armory ? ' Showing the last loaded results.' : ''}
-        </p>
-      )}
+      <LoadError subject="the Legendary Armory" error={error} hasData={armory !== null} />
 
-      {!armory && status === 'loading' && <Skeleton count={SKELETON_CATEGORIES} height={SKELETON_HEIGHT} />}
+      {!armory && isLoading && <Skeleton count={SKELETON_CATEGORIES} height={SKELETON_HEIGHT} />}
 
       {armory && visible.length === 0 && (
         <p className="muted">

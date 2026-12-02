@@ -1,8 +1,9 @@
 import type { MaterialSlot, MaterialStorage, MaterialStorageCategory } from '@shared/materials.ts'
+import { loadOnce } from '@main/cache/load-once.ts'
 import type { Gw2Client } from '@main/gw2/gw2-client.ts'
 import type { MaterialCategory, MaterialStack } from '@main/gw2/gw2-schemas.ts'
 import type { CachedItemDetails, ItemDetailsRepository } from '@main/inventory/item-details-repository.ts'
-import { createItemDetailsResolver } from '@main/inventory/item-details-resolver.ts'
+import { createItemDetailsResolver, toItemRef } from '@main/inventory/item-details-resolver.ts'
 
 export interface MaterialStorageService {
   /** Always fetches the account's current storage; category names and item details come from caches. */
@@ -17,13 +18,7 @@ interface MaterialStorageServiceDeps {
 }
 
 function toSlot(stack: MaterialStack, details: CachedItemDetails | undefined): MaterialSlot {
-  return {
-    itemId: stack.id,
-    name: details?.name ?? `Unknown item #${stack.id}`,
-    icon: details?.icon ?? null,
-    rarity: details?.rarity ?? null,
-    count: stack.count
-  }
+  return { ...toItemRef(stack.id, details), count: stack.count }
 }
 
 /** Groups stacks by category in the in-game order; categories the API did not describe go last. */
@@ -66,15 +61,7 @@ export function createMaterialStorageService({
 }: Readonly<MaterialStorageServiceDeps>): MaterialStorageService {
   const resolveDetails = createItemDetailsResolver(gw2Client, itemDetails)
   // Categories are public and only change with game updates, so they are fetched once per launch.
-  let categoriesRequest: Promise<MaterialCategory[]> | null = null
-
-  function getCategories(): Promise<MaterialCategory[]> {
-    categoriesRequest ??= gw2Client.getMaterialCategories().catch((error: unknown) => {
-      categoriesRequest = null
-      throw error
-    })
-    return categoriesRequest
-  }
+  const getCategories = loadOnce(() => gw2Client.getMaterialCategories())
 
   return {
     getStorage: async (accountId) => {

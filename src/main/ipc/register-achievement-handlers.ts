@@ -5,13 +5,13 @@ import type { AccountService } from '@main/accounts/account-service.ts'
 import { AccountError } from '@main/accounts/account-service.ts'
 import type { AchievementService } from '@main/achievements/achievement-service.ts'
 import type { TrackedAchievementsRepository } from '@main/achievements/tracked-achievements-repository.ts'
+import { assertAccountExists } from '@main/ipc/assert-account-exists.ts'
 import { createHandlerRegistrar } from '@main/ipc/create-handler-registrar.ts'
-import { accountIdInputSchema } from '@main/ipc/input-schemas.ts'
+import { accountIdInputSchema, accountReadInputSchema } from '@main/ipc/input-schemas.ts'
 import type { SenderValidator } from '@main/ipc/trusted-sender.ts'
 
 const achievementIdSchema = z.number().int().positive()
 const catalogInputSchema = z.object({ force: z.boolean() })
-const progressInputSchema = z.object({ accountId: accountIdInputSchema, force: z.boolean() })
 const setTrackedInputSchema = z.object({
   accountId: accountIdInputSchema,
   achievementId: achievementIdSchema,
@@ -35,7 +35,7 @@ export function registerAchievementHandlers(
   )
 
   handle(IPC_CHANNELS.achievementsProgress, 'achievement progress', (input) => {
-    const { accountId, force } = progressInputSchema.parse(input)
+    const { accountId, force } = accountReadInputSchema.parse(input)
     return achievementService.getProgress(accountId, { force })
   })
 
@@ -49,9 +49,7 @@ export function registerAchievementHandlers(
 
   handle(IPC_CHANNELS.achievementsSetTracked, 'set achievement tracked', async (input) => {
     const { accountId, achievementId, isTracked } = setTrackedInputSchema.parse(input)
-    // Rejects IDs of removed accounts so the file never gains orphaned entries.
-    const accounts = await accountService.list()
-    if (!accounts.some((account) => account.id === accountId)) throw new AccountError('Account not found.')
+    await assertAccountExists(accountService, accountId)
     return trackedRepository.update(accountId, (tracked) => {
       const next = withTracking(tracked, achievementId, isTracked)
       if (next.trackedIds.length > MAX_TRACKED_ACHIEVEMENTS) {

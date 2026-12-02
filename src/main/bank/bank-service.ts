@@ -3,7 +3,7 @@ import type { BankContents, BankTab } from '@shared/bank.ts'
 import type { Gw2Client } from '@main/gw2/gw2-client.ts'
 import type { ItemSlots } from '@main/gw2/gw2-schemas.ts'
 import type { CachedItemDetails, ItemDetailsRepository } from '@main/inventory/item-details-repository.ts'
-import { createItemDetailsResolver } from '@main/inventory/item-details-resolver.ts'
+import { createItemDetailsResolver, toItemRef } from '@main/inventory/item-details-resolver.ts'
 
 export interface BankService {
   /** Always fetches the account's current bank; item details come from the shared cache. */
@@ -22,18 +22,9 @@ function splitIntoTabs(slots: ItemSlots, details: ReadonlyMap<number, CachedItem
   return Array.from({ length: tabCount }, (_, tabIndex) => ({
     number: tabIndex + 1,
     slots: slots.slice(tabIndex * BANK_TAB_SIZE, (tabIndex + 1) * BANK_TAB_SIZE).map((stack, offset) => {
-      const info = stack ? details.get(stack.id) : undefined
       return {
         index: tabIndex * BANK_TAB_SIZE + offset,
-        item: stack
-          ? {
-              itemId: stack.id,
-              name: info?.name ?? `Unknown item #${stack.id}`,
-              icon: info?.icon ?? null,
-              rarity: info?.rarity ?? null,
-              count: stack.count
-            }
-          : null
+        item: stack ? { ...toItemRef(stack.id, details.get(stack.id)), count: stack.count } : null
       }
     })
   }))

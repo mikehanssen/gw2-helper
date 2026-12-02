@@ -1,5 +1,6 @@
 import { join } from 'node:path'
 import { IPC_CHANNELS } from '@shared/ipc.ts'
+import { RELEASES_URL_PREFIX } from '@shared/updates.ts'
 import { app, BrowserWindow, shell } from 'electron'
 import { createFileAccountRepository } from '@main/accounts/account-repository.ts'
 import { createAccountService } from '@main/accounts/account-service.ts'
@@ -47,6 +48,10 @@ import { createWikiContentService } from '@main/wiki/wiki-content-service.ts'
 import { createWikiPanel } from '@main/wiki/wiki-panel.ts'
 import { createWizardsVaultService } from '@main/wizards-vault/wizards-vault-service.ts'
 import type { WikiPanel } from '@main/wiki/wiki-panel.ts'
+import { registerUpdateHandlers } from '@main/ipc/register-update-handlers.ts'
+import { createFileAppSettingsRepository } from '@main/updates/app-settings-repository.ts'
+import { selectStrategyFactory } from '@main/updates/platform-strategy.ts'
+import { createUpdateService } from '@main/updates/update-service.ts'
 
 const ACCOUNTS_FILE_NAME = 'accounts.json'
 const TRACKER_FILE_NAME = 'legendary-tracker.json'
@@ -58,9 +63,14 @@ const ACHIEVEMENT_CATALOG_FILE_NAME = 'achievement-catalog.json'
 const TRACKED_ACHIEVEMENTS_FILE_NAME = 'tracked-achievements.json'
 const NOTES_FILE_NAME = 'notes.json'
 const MAP_COMPLETION_FILE_NAME = 'map-completion.json'
+const APP_SETTINGS_FILE_NAME = 'app-settings.json'
 const WINDOW_SIZE = { width: 1100, height: 720, minWidth: 820, minHeight: 560 }
-/** Only these origins may be opened in the user's browser from links inside the app. */
-const EXTERNAL_LINK_ALLOWLIST = ['https://account.arena.net', 'https://wiki.guildwars2.com']
+/** Only these origins (or the release pages, for update notes) may be opened in the user's browser from the app. */
+const EXTERNAL_LINK_ALLOWLIST = [
+  'https://account.arena.net',
+  'https://wiki.guildwars2.com',
+  RELEASES_URL_PREFIX.replace(/\/$/, '')
+]
 
 /** Wiki handlers are registered once; each window (macOS can recreate it) gets its own panel. */
 let wikiPanel: WikiPanel | null = null
@@ -191,9 +201,8 @@ app.whenReady().then(() => {
 
   const isTrustedSender = createSenderValidator(RENDERER_INDEX_PATH, DEV_SERVER_URL)
   registerAccountHandlers(accountService, isTrustedSender)
-  const wikiContentService = createWikiContentService({
-    userAgent: `GW-Helper/${app.getVersion()} (Guild Wars 2 desktop companion app)`
-  })
+  const userAgent = `GW-Helper/${app.getVersion()} (Guild Wars 2 desktop companion app)`
+  const wikiContentService = createWikiContentService({ userAgent })
   registerWikiHandlers(() => wikiPanel, wikiContentService, isTrustedSender)
   registerInventoryHandlers(inventoryService, isTrustedSender)
   registerWalletHandlers(walletService, isTrustedSender)
@@ -214,7 +223,27 @@ app.whenReady().then(() => {
     { accountService, progressService, trackerStateRepository, historyRepository, priceService },
     isTrustedSender
   )
+  const updateService = createUpdateService({
+    createStrategy: selectStrategyFactory({
+      isPackaged: app.isPackaged,
+      platform: process.platform,
+      arch: process.arch,
+      currentVersion: app.getVersion(),
+      userAgent,
+      openExternal: (url) => shell.openExternal(url)
+    }),
+    settingsRepository: createFileAppSettingsRepository(join(userDataPath, APP_SETTINGS_FILE_NAME)),
+    currentVersion: app.getVersion(),
+    onState: (state) => {
+      for (const window of BrowserWindow.getAllWindows()) {
+        if (!window.isDestroyed()) window.webContents.send(IPC_CHANNELS.updatesChanged, state)
+      }
+    }
+  })
+  registerUpdateHandlers(updateService, isTrustedSender)
+  app.on('before-quit', () => updateService.stop())
   createMainWindow()
+  void updateService.start()
 
   app.on('activate', () => {
     if (BrowserWindow.getAllWindows().length === 0) createMainWindow()

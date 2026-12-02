@@ -1,5 +1,5 @@
-import { useAccountResource } from '@renderer/components/dashboard/use-account-resource.ts'
-import type { AccountResourceFetcher, AccountResourceState } from '@renderer/components/dashboard/use-account-resource.ts'
+import { useAccountResource } from '@renderer/lib/use-account-resource.ts'
+import type { AccountResourceFetcher, AccountResourceState } from '@renderer/lib/use-account-resource.ts'
 import type { DailyFractals } from '@shared/fractals.ts'
 
 export type DailyFractalsState = AccountResourceState<DailyFractals>

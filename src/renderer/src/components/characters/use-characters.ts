@@ -1,6 +1,6 @@
 import { useCallback, useState } from 'react'
-import { useAccountResource } from '@renderer/components/dashboard/use-account-resource.ts'
-import type { AccountResourceFetcher, AccountResourceState } from '@renderer/components/dashboard/use-account-resource.ts'
+import { useAccountResource } from '@renderer/lib/use-account-resource.ts'
+import type { AccountResourceFetcher, AccountResourceState } from '@renderer/lib/use-account-resource.ts'
 import { toErrorMessage } from '@renderer/session/to-error-message.ts'
 import { unwrap } from '@renderer/session/unwrap.ts'
 import type { CharacterDetail, CharacterOverview, StoryJournal } from '@shared/characters.ts'

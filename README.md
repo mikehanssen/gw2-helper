@@ -34,6 +34,11 @@ git push origin v0.2.0
 3. **Publish:** creates the release for the tag with generated notes and attaches the installers. Tags with a suffix
    (`-beta.1`) become pre-releases.
 
+Besides the installers, each release carries the update metadata (`latest.yml` / `beta.yml` with the `.blockmap` for
+Windows, `latest-mac.yml` for macOS). electron-builder generates it from `publish` in `electron-builder.yml` but never
+uploads anything itself (`--publish never`); the workflow attaches it. Releases without `latest.yml` (before 0.2.0) are
+invisible to the Windows updater, so those users update once by hand.
+
 Package locally with `npm run dist:mac` or `npm run dist:win` (output in `release/`; packaging config in
 `electron-builder.yml`).
 
@@ -45,6 +50,22 @@ release builds use them as-is.
 Settings › Privacy & Security); Windows SmartScreen shows "More info › Run anyway". To sign later, add an Apple Developer
 ID (`CSC_LINK`, `CSC_KEY_PASSWORD`, plus notarization credentials) and a Windows certificate as repository secrets,
 remove `identity: null` from `electron-builder.yml`, and drop `CSC_IDENTITY_AUTO_DISCOVERY` from the workflow.
+
+## Updates
+
+The app checks the public GitHub releases at launch, every 6 hours, and from **Settings › Updates › Check for
+updates**. Development builds never check.
+
+- **Windows:** `electron-updater` downloads the new version in the background. A **Restart to update** button appears
+  in the top bar; otherwise the update installs when you quit.
+- **macOS:** unsigned apps cannot update themselves (Squirrel.Mac rejects them), so the app asks the GitHub API for the
+  newest release and **Download** opens the `.dmg` for your Mac (Apple Silicon or Intel) in the browser. Once the app
+  is code-signed, macOS can switch to `electron-updater` (`latest-mac.yml` is already published).
+- **Include beta versions** (Settings › Updates, off by default) also offers pre-releases such as `v1.2.0-beta.1`.
+  Saved in `<userData>/app-settings.json` (`0600`). Turning it off never downgrades a beta to an older stable version.
+- Only URLs under `https://github.com/mikehanssen/gw2-helper/releases/` are opened. The repository is set in
+  `src/shared/updates.ts` and `electron-builder.yml`. Change both if it is renamed; released versions keep checking
+  the old name.
 
 ## Signing in
 
@@ -69,6 +90,7 @@ src/
     fractals/   Daily fractals service (today's list + account completion)
     legendary-armory/ Legendary Armory service (every armory item + the account's unlocked counts)
     raids/      Weekly raids service (wing definitions + this week's clears)
+    updates/    Update service: electron-updater on Windows, GitHub release check on macOS; app settings repository
     storage/    Serialized, atomic JSON file store shared by the repositories
     ipc/        IPC handlers, all returning { success, data, error }
   preload/    Exposes a typed `window.gwHelper` API via contextBridge

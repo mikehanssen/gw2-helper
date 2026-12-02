@@ -1,4 +1,4 @@
-import { normalizeSearchText } from '@shared/inventory.ts'
+import { matchesQueryWords, toQueryWords } from '@shared/search-text.ts'
 
 export interface MaterialSlot {
   itemId: number
@@ -38,14 +38,13 @@ export function filterMaterialStorage(
   categories: readonly MaterialStorageCategory[],
   filter: Readonly<MaterialFilter>
 ): MaterialStorageCategory[] {
-  const words = normalizeSearchText(filter.query).split(/\s+/).filter(Boolean)
+  const words = toQueryWords(filter.query)
   return categories
     .map((category) => ({
       ...category,
       slots: category.slots.filter((slot) => {
         if (filter.isInStockOnly && slot.count === 0) return false
-        const name = normalizeSearchText(slot.name)
-        return words.every((word) => name.includes(word))
+        return matchesQueryWords(slot.name, words)
       })
     }))
     .filter((category) => category.slots.length > 0)

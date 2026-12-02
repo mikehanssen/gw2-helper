@@ -1,5 +1,5 @@
 import { useWiki } from '@renderer/wiki/wiki-context.tsx'
-import { toWikiUrl } from '@shared/wiki.ts'
+import { toWikiPagePath, toWikiUrl } from '@shared/wiki.ts'
 
 const CARD_ICON_SIZE = 40
 const ICON_TILE_SIZE = 44
@@ -36,7 +36,7 @@ export function ItemTile({ item, count, detail, isEmpty = false, variant = 'card
   const summary = countLabel === undefined ? item.name : `${item.name}: ${countLabel}`
   const hoverText = title ?? (detail ? `${summary} (${detail})` : summary)
   const ariaLabel = `${item.name}${countLabel === undefined ? '' : `, ${countLabel}`}${detail ? ` in ${detail}` : ''}. Open on the wiki`
-  const onClick = () => open(toWikiUrl(item.name.replace(/ /g, '_')))
+  const onClick = () => open(toWikiUrl(toWikiPagePath(item.name)))
 
   if (variant === 'icon') {
     return (

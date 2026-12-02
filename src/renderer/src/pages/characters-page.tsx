@@ -1,7 +1,9 @@
 import { useMemo, useState } from 'react'
-import { ArrowDownUp, RefreshCw } from 'lucide-react'
+import { ArrowDownUp } from 'lucide-react'
 import { CharacterCard } from '@renderer/components/characters/character-card.tsx'
 import { useCharacterOverview, useMapCompletion } from '@renderer/components/characters/use-characters.ts'
+import { LoadError } from '@renderer/components/ui/load-error.tsx'
+import { RefreshButton } from '@renderer/components/ui/refresh-button.tsx'
 import { Skeleton } from '@renderer/components/ui/skeleton.tsx'
 import { relativeTime } from '@renderer/lib/account-format.ts'
 import { useNow } from '@renderer/lib/use-now.ts'
@@ -56,10 +58,7 @@ function CharactersView({ accountId }: Readonly<{ accountId: string }>) {
               : 'Loading your characters…'}
           </p>
         </div>
-        <button type="button" className="btn btn--secondary" onClick={refresh} disabled={isLoading}>
-          <RefreshCw size={16} strokeWidth={2} aria-hidden="true" className={isLoading ? 'spin' : undefined} />
-          {isLoading ? 'Refreshing' : 'Refresh'}
-        </button>
+        <RefreshButton isLoading={isLoading} onClick={refresh} />
       </header>
 
       <div className="materials-toolbar">
@@ -101,12 +100,7 @@ function CharactersView({ accountId }: Readonly<{ accountId: string }>) {
         </label>
       </div>
 
-      {error && (
-        <p className="error-text" role="alert">
-          Could not load your characters: {error}
-          {overview ? ' Showing the last loaded results.' : ''}
-        </p>
-      )}
+      <LoadError subject="your characters" error={error} hasData={overview !== null} />
 
       {!overview && isLoading && <Skeleton count={SKELETON_CARDS} height={SKELETON_HEIGHT} />}
 

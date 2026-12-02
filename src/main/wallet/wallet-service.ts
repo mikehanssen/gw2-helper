@@ -1,4 +1,5 @@
 import type { WalletOverview } from '@shared/wallet.ts'
+import { createTtlCache } from '@main/cache/ttl-cache.ts'
 import type { Gw2Client } from '@main/gw2/gw2-client.ts'
 import type { CurrencyDefinition } from '@main/gw2/gw2-schemas.ts'
 
@@ -21,11 +22,6 @@ interface WalletServiceDeps {
   now?: () => Date
 }
 
-interface Cached<T> {
-  value: T
-  expiresAt: number
-}
-
 export function createWalletService({
   gw2Client,
   getApiKey,
@@ -33,14 +29,11 @@ export function createWalletService({
   definitionsTtlMs = DEFAULT_DEFINITIONS_TTL_MS,
   now = () => new Date()
 }: Readonly<WalletServiceDeps>): WalletService {
-  let definitions: Cached<CurrencyDefinition[]> | null = null
-  const overviews = new Map<string, Cached<WalletOverview>>()
+  const definitions = createTtlCache<'all', CurrencyDefinition[]>({ ttlMs: definitionsTtlMs, now })
+  const overviews = createTtlCache<string, WalletOverview>({ ttlMs: walletTtlMs, now })
 
-  async function getDefinitions(): Promise<CurrencyDefinition[]> {
-    if (definitions && definitions.expiresAt > now().getTime()) return definitions.value
-    const value = await gw2Client.getCurrencies()
-    definitions = { value, expiresAt: now().getTime() + definitionsTtlMs }
-    return value
+  function getDefinitions(): Promise<CurrencyDefinition[]> {
+    return definitions.getOrLoad('all', () => gw2Client.getCurrencies())
   }
 
   async function build(accountId: string): Promise<WalletOverview> {
@@ -66,13 +59,7 @@ export function createWalletService({
   }
 
   return {
-    getOverview: async (accountId, options = {}) => {
-      const cached = overviews.get(accountId)
-      if (!options.force && cached && cached.expiresAt > now().getTime()) return cached.value
-      const value = await build(accountId)
-      overviews.set(accountId, { value, expiresAt: now().getTime() + walletTtlMs })
-      return value
-    },
+    getOverview: (accountId, options) => overviews.getOrLoad(accountId, () => build(accountId), options),
     clear: (accountId) => {
       overviews.delete(accountId)
     }

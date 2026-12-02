@@ -1,4 +1,4 @@
-import { normalizeSearchText } from '@shared/inventory.ts'
+import { matchesQueryWords, toQueryWords } from '@shared/search-text.ts'
 
 export type ArmoryCategoryId =
   | 'heavy-armor'
@@ -59,14 +59,13 @@ export function filterLegendaryArmory(
   categories: readonly ArmoryCategory[],
   filter: Readonly<ArmoryFilter>
 ): ArmoryCategory[] {
-  const words = normalizeSearchText(filter.query).split(/\s+/).filter(Boolean)
+  const words = toQueryWords(filter.query)
   return categories
     .map((category) => ({
       ...category,
       items: category.items.filter((item) => {
         if (!matchesStatus(item, filter.status)) return false
-        const name = normalizeSearchText(item.name)
-        return words.every((word) => name.includes(word))
+        return matchesQueryWords(item.name, words)
       })
     }))
     .filter((category) => category.items.length > 0)

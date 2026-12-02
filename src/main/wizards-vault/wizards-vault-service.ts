@@ -1,5 +1,6 @@
 import { nextDailyReset, nextWeeklyReset } from '@shared/legendary/eta/reset.ts'
 import type { WizardsVaultMeta, WizardsVaultOverview, WizardsVaultPeriod } from '@shared/wizards-vault.ts'
+import { createTtlCache } from '@main/cache/ttl-cache.ts'
 import type { Gw2Client } from '@main/gw2/gw2-client.ts'
 import type { WizardsVaultProgress } from '@main/gw2/gw2-schemas.ts'
 
@@ -17,11 +18,6 @@ interface WizardsVaultServiceDeps {
   getApiKey: (accountId: string) => Promise<string>
   ttlMs?: number
   now?: () => Date
-}
-
-interface Cached<T> {
-  value: T
-  expiresAt: number
 }
 
 function toMeta(progress: Readonly<WizardsVaultProgress>): WizardsVaultMeta | null {
@@ -55,7 +51,12 @@ export function createWizardsVaultService({
   ttlMs = DEFAULT_TTL_MS,
   now = () => new Date()
 }: Readonly<WizardsVaultServiceDeps>): WizardsVaultService {
-  const overviews = new Map<string, Cached<WizardsVaultOverview>>()
+  // Never serve the previous period's objectives after a reset, even inside the TTL.
+  const overviews = createTtlCache<string, WizardsVaultOverview>({
+    ttlMs,
+    now,
+    notAfter: (current) => new Date(Math.min(nextDailyReset(current).getTime(), nextWeeklyReset(current).getTime()))
+  })
 
   async function build(accountId: string): Promise<WizardsVaultOverview> {
     const apiKey = await getApiKey(accountId)
@@ -73,15 +74,7 @@ export function createWizardsVaultService({
   }
 
   return {
-    getOverview: async (accountId, options = {}) => {
-      const cached = overviews.get(accountId)
-      if (!options.force && cached && cached.expiresAt > now().getTime()) return cached.value
-      const value = await build(accountId)
-      // Never serve the previous period's objectives after a reset, even inside the TTL.
-      const nextReset = Math.min(nextDailyReset(now()).getTime(), nextWeeklyReset(now()).getTime())
-      overviews.set(accountId, { value, expiresAt: Math.min(now().getTime() + ttlMs, nextReset) })
-      return value
-    },
+    getOverview: (accountId, options) => overviews.getOrLoad(accountId, () => build(accountId), options),
     clear: (accountId) => {
       overviews.delete(accountId)
     }

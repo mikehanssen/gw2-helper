@@ -1,6 +1,7 @@
 import { DAILY_FRACTALS_CATEGORY_ID, groupDailyFractals } from '@shared/fractals.ts'
 import type { DailyAchievement, DailyFractals } from '@shared/fractals.ts'
 import { nextDailyReset } from '@shared/legendary/eta/reset.ts'
+import { createTtlCache } from '@main/cache/ttl-cache.ts'
 import type { Gw2Client } from '@main/gw2/gw2-client.ts'
 
 /** The API itself caches account endpoints for about this long. */
@@ -19,11 +20,6 @@ interface DailyFractalsServiceDeps {
   now?: () => Date
 }
 
-interface Cached<T> {
-  value: T
-  expiresAt: number
-}
-
 export function createDailyFractalsService({
   gw2Client,
   getApiKey,
@@ -31,15 +27,15 @@ export function createDailyFractalsService({
   now = () => new Date()
 }: Readonly<DailyFractalsServiceDeps>): DailyFractalsService {
   // The day's list is the same for every account and only changes at daily reset.
-  let todays: Cached<DailyAchievement[]> | null = null
-  const dailies = new Map<string, Cached<DailyFractals>>()
+  const todays = createTtlCache<'all', DailyAchievement[]>({ ttlMs: Infinity, now, notAfter: nextDailyReset })
+  // Never serve yesterday's fractals after reset, even inside the TTL.
+  const dailies = createTtlCache<string, DailyFractals>({ ttlMs: progressTtlMs, now, notAfter: nextDailyReset })
 
-  async function getTodaysAchievements(): Promise<DailyAchievement[]> {
-    if (todays && todays.expiresAt > now().getTime()) return todays.value
-    const category = await gw2Client.getAchievementCategory(DAILY_FRACTALS_CATEGORY_ID)
-    const definitions = await gw2Client.getAchievements(category.achievements)
-    todays = { value: definitions, expiresAt: nextDailyReset(now()).getTime() }
-    return definitions
+  function getTodaysAchievements(): Promise<DailyAchievement[]> {
+    return todays.getOrLoad('all', async () => {
+      const category = await gw2Client.getAchievementCategory(DAILY_FRACTALS_CATEGORY_ID)
+      return gw2Client.getAchievements(category.achievements)
+    })
   }
 
   async function build(accountId: string): Promise<DailyFractals> {
@@ -53,15 +49,7 @@ export function createDailyFractalsService({
   }
 
   return {
-    getDaily: async (accountId, options = {}) => {
-      const cached = dailies.get(accountId)
-      if (!options.force && cached && cached.expiresAt > now().getTime()) return cached.value
-      const value = await build(accountId)
-      // Never serve yesterday's fractals after reset, even inside the TTL.
-      const expiresAt = Math.min(now().getTime() + progressTtlMs, nextDailyReset(now()).getTime())
-      dailies.set(accountId, { value, expiresAt })
-      return value
-    },
+    getDaily: (accountId, options) => dailies.getOrLoad(accountId, () => build(accountId), options),
     clear: (accountId) => {
       dailies.delete(accountId)
     }

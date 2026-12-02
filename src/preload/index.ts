@@ -1,6 +1,7 @@
 import { contextBridge, ipcRenderer } from 'electron'
 import { IPC_CHANNELS } from '@shared/ipc.ts'
 import type { GwHelperApi } from '@shared/ipc.ts'
+import type { UpdateState } from '@shared/updates.ts'
 import type { WikiState } from '@shared/wiki.ts'
 
 const api: GwHelperApi = {
@@ -81,6 +82,19 @@ const api: GwHelperApi = {
       const handler = (_event: Electron.IpcRendererEvent, state: WikiState) => listener(state)
       ipcRenderer.on(IPC_CHANNELS.wikiState, handler)
       return () => ipcRenderer.removeListener(IPC_CHANNELS.wikiState, handler)
+    }
+  },
+  updates: {
+    getState: () => ipcRenderer.invoke(IPC_CHANNELS.updatesState),
+    check: () => ipcRenderer.invoke(IPC_CHANNELS.updatesCheck),
+    download: () => ipcRenderer.invoke(IPC_CHANNELS.updatesDownload),
+    install: () => ipcRenderer.invoke(IPC_CHANNELS.updatesInstall),
+    setIncludePrereleases: (includePrereleases) =>
+      ipcRenderer.invoke(IPC_CHANNELS.updatesSetIncludePrereleases, includePrereleases),
+    onState: (listener) => {
+      const handler = (_event: Electron.IpcRendererEvent, state: UpdateState) => listener(state)
+      ipcRenderer.on(IPC_CHANNELS.updatesChanged, handler)
+      return () => ipcRenderer.removeListener(IPC_CHANNELS.updatesChanged, handler)
     }
   }
 }

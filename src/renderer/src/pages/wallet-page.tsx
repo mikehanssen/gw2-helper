@@ -1,16 +1,19 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
-import { RefreshCw, Search } from 'lucide-react'
+import { useMemo, useState } from 'react'
+import { FilterField } from '@renderer/components/ui/filter-field.tsx'
+import { LoadError } from '@renderer/components/ui/load-error.tsx'
+import { RefreshButton } from '@renderer/components/ui/refresh-button.tsx'
 import { SegmentedControl } from '@renderer/components/ui/segmented-control.tsx'
 import { Skeleton } from '@renderer/components/ui/skeleton.tsx'
 import { WikiLink } from '@renderer/components/wiki/wiki-link.tsx'
 import { relativeTime } from '@renderer/lib/account-format.ts'
 import { formatGold } from '@renderer/lib/format.ts'
+import { useAccountResource } from '@renderer/lib/use-account-resource.ts'
+import type { AccountResourceFetcher } from '@renderer/lib/use-account-resource.ts'
 import { useNow } from '@renderer/lib/use-now.ts'
 import { useSession } from '@renderer/session/session-context.tsx'
-import { toErrorMessage } from '@renderer/session/to-error-message.ts'
-import { unwrap } from '@renderer/session/unwrap.ts'
 import { COIN_CURRENCY_ID, filterCurrencies } from '@shared/wallet.ts'
 import type { WalletCurrency, WalletOverview, WalletSort } from '@shared/wallet.ts'
+import { toWikiPagePath } from '@shared/wiki.ts'
 
 /** Coin, Karma, Gem, Laurel and Spirit Shard: the balances most players check first. */
 const HIGHLIGHT_IDS: readonly number[] = [1, 2, 4, 3, 23]
@@ -30,32 +33,7 @@ function formatAmount(currency: WalletCurrency): string {
   return currency.id === COIN_CURRENCY_ID ? formatGold(currency.amount) : currency.amount.toLocaleString()
 }
 
-function useWalletOverview(accountId: string) {
-  const [overview, setOverview] = useState<WalletOverview | null>(null)
-  const [isLoading, setIsLoading] = useState(true)
-  const [error, setError] = useState<string | null>(null)
-
-  const load = useCallback(
-    async (force: boolean) => {
-      setIsLoading(true)
-      setError(null)
-      try {
-        setOverview(unwrap(await window.gwHelper.wallet.getOverview({ accountId, force })))
-      } catch (caught) {
-        setError(toErrorMessage(caught))
-      } finally {
-        setIsLoading(false)
-      }
-    },
-    [accountId]
-  )
-
-  useEffect(() => {
-    void load(false)
-  }, [load])
-
-  return { overview, isLoading, error, refresh: () => void load(true) }
-}
+const fetchOverview: AccountResourceFetcher<WalletOverview> = (input) => window.gwHelper.wallet.getOverview(input)
 
 function CurrencyCard({ currency }: Readonly<{ currency: WalletCurrency }>) {
   return (
@@ -63,7 +41,7 @@ function CurrencyCard({ currency }: Readonly<{ currency: WalletCurrency }>) {
       <img src={currency.icon} alt="" width={36} height={36} loading="lazy" className="currency-icon" />
       <div className="currency-body">
         <div className="currency-head">
-          <WikiLink path={currency.name.replace(/ /g, '_')} className="currency-name" ariaLabel={`${currency.name} on the wiki`}>
+          <WikiLink path={toWikiPagePath(currency.name)} className="currency-name" ariaLabel={`${currency.name} on the wiki`}>
             {currency.name}
           </WikiLink>
           <span className="currency-amount">{formatAmount(currency)}</span>
@@ -74,9 +52,8 @@ function CurrencyCard({ currency }: Readonly<{ currency: WalletCurrency }>) {
   )
 }
 
-export function WalletPage() {
-  const { activeAccount } = useSession()
-  const { overview, isLoading, error, refresh } = useWalletOverview(activeAccount?.id ?? '')
+function WalletView({ accountId }: Readonly<{ accountId: string }>) {
+  const { data: overview, isLoading, error, refresh } = useAccountResource(accountId, true, fetchOverview)
   const [query, setQuery] = useState('')
   const [show, setShow] = useState<'owned' | 'all'>('owned')
   const [sort, setSort] = useState<WalletSort>('game')
@@ -101,17 +78,10 @@ export function WalletPage() {
               : 'Every currency in your account wallet.'}
           </p>
         </div>
-        <button type="button" className="btn btn--secondary" onClick={refresh} disabled={isLoading}>
-          <RefreshCw size={16} strokeWidth={2} aria-hidden="true" className={isLoading ? 'spin' : undefined} />
-          {isLoading ? 'Refreshing' : 'Refresh'}
-        </button>
+        <RefreshButton isLoading={isLoading} onClick={refresh} />
       </header>
 
-      {error && (
-        <p className="error-text" role="alert">
-          Could not load the wallet: {error}
-        </p>
-      )}
+      <LoadError subject="the wallet" error={error} hasData={overview !== null} />
 
       {highlights.length > 0 && (
         <section className="wallet-highlights" aria-label="Main balances">
@@ -128,19 +98,7 @@ export function WalletPage() {
       )}
 
       <div className="wallet-toolbar">
-        <div className="search-field wallet-search">
-          <Search size={16} strokeWidth={2} aria-hidden="true" />
-          <label htmlFor="wallet-search" className="visually-hidden">
-            Filter currencies
-          </label>
-          <input
-            id="wallet-search"
-            type="search"
-            placeholder="Filter currencies…"
-            value={query}
-            onChange={(event) => setQuery(event.target.value)}
-          />
-        </div>
+        <FilterField id="wallet-search" label="Filter currencies" value={query} onChange={setQuery} className="wallet-search" />
         <SegmentedControl label="Show" options={SHOW_OPTIONS} value={show} onChange={setShow} size="small" />
         <SegmentedControl label="Sort by" options={SORT_OPTIONS} value={sort} onChange={setSort} size="small" />
       </div>
@@ -160,4 +118,10 @@ export function WalletPage() {
       )}
     </div>
   )
+}
+
+export function WalletPage() {
+  const { activeAccount } = useSession()
+  if (!activeAccount) return null
+  return <WalletView accountId={activeAccount.id} />
 }

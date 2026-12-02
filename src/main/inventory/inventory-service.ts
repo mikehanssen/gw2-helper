@@ -3,7 +3,7 @@ import type { InventoryEntry, InventoryIndex, ItemLocation } from '@shared/inven
 import type { Gw2Client } from '@main/gw2/gw2-client.ts'
 import type { Gw2Character, ItemSlots } from '@main/gw2/gw2-schemas.ts'
 import type { InventoryCacheRepository } from '@main/inventory/inventory-cache-repository.ts'
-import { createItemDetailsResolver } from '@main/inventory/item-details-resolver.ts'
+import { createItemDetailsResolver, toItemRef } from '@main/inventory/item-details-resolver.ts'
 import type { ItemDetailsRepository } from '@main/inventory/item-details-repository.ts'
 
 export interface InventoryService {
@@ -86,12 +86,8 @@ export function createInventoryService({
     const details = await resolveDetails(itemIds)
     const entries: InventoryEntry[] = itemIds.map((itemId) => {
       const locations = tally.locations(itemId)
-      const known = details.get(itemId)
       return {
-        itemId,
-        name: known?.name ?? `Unknown item #${itemId}`,
-        icon: known?.icon ?? null,
-        rarity: known?.rarity ?? null,
+        ...toItemRef(itemId, details.get(itemId)),
         total: locations.reduce((sum, location) => sum + location.count, 0),
         locations
       }

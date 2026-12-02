@@ -6,6 +6,7 @@ import type {
   ObjectiveNames
 } from '@shared/achievements.ts'
 import type { AchievementCatalogRepository } from '@main/achievements/achievement-catalog-repository.ts'
+import { createTtlCache } from '@main/cache/ttl-cache.ts'
 import type { Gw2Client } from '@main/gw2/gw2-client.ts'
 import type { AchievementDefinition, NamedIcon } from '@main/gw2/gw2-schemas.ts'
 import { createItemDetailsResolver } from '@main/inventory/item-details-resolver.ts'
@@ -35,11 +36,6 @@ interface AchievementServiceDeps {
   catalogTtlMs?: number
   progressTtlMs?: number
   now?: () => Date
-}
-
-interface Cached<T> {
-  value: T
-  expiresAt: number
 }
 
 function toAchievement(definition: Readonly<AchievementDefinition>): Achievement {
@@ -85,7 +81,7 @@ export function createAchievementService({
   let catalog: AchievementCatalog | null = null
   /** Shared by concurrent callers so the ~40-page download never runs twice at once. */
   let catalogDownload: Promise<AchievementCatalog> | null = null
-  const progressByAccount = new Map<string, Cached<AchievementProgress>>()
+  const progressByAccount = createTtlCache<string, AchievementProgress>({ ttlMs: progressTtlMs, now })
   const objectiveNames = new Map<number, ObjectiveNames>()
 
   const isFresh = (value: Readonly<AchievementCatalog>) =>
@@ -177,13 +173,7 @@ export function createAchievementService({
   return {
     getCatalog: (options = {}) => loadCatalog(options.force ?? false),
 
-    getProgress: async (accountId, options = {}) => {
-      const cached = progressByAccount.get(accountId)
-      if (!options.force && cached && cached.expiresAt > now().getTime()) return cached.value
-      const value = await buildProgress(accountId)
-      progressByAccount.set(accountId, { value, expiresAt: now().getTime() + progressTtlMs })
-      return value
-    },
+    getProgress: (accountId, options) => progressByAccount.getOrLoad(accountId, () => buildProgress(accountId), options),
 
     getObjectiveNames: async (achievementId) => {
       const cached = objectiveNames.get(achievementId)

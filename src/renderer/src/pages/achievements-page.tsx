@@ -1,9 +1,11 @@
 import { useEffect, useMemo, useState } from 'react'
-import { RefreshCw, Search } from 'lucide-react'
 import { useAchievements } from '@renderer/components/achievements/achievements-context.tsx'
 import { AchievementGroupNav } from '@renderer/components/achievements/achievement-group-nav.tsx'
 import { AchievementRow, achievementRowId } from '@renderer/components/achievements/achievement-row.tsx'
 import { AchievementAccountSummary, AchievementCategoryHeader } from '@renderer/components/achievements/achievement-summary.tsx'
+import { FilterField } from '@renderer/components/ui/filter-field.tsx'
+import { LoadError } from '@renderer/components/ui/load-error.tsx'
+import { RefreshButton } from '@renderer/components/ui/refresh-button.tsx'
 import { SegmentedControl } from '@renderer/components/ui/segmented-control.tsx'
 import { Skeleton } from '@renderer/components/ui/skeleton.tsx'
 import { relativeTime } from '@renderer/lib/account-format.ts'
@@ -111,22 +113,11 @@ export function AchievementsPage({ categoryId, achievementId }: Readonly<Achieve
               : 'Every achievement with your account progress.'}
           </p>
         </div>
-        <button type="button" className="btn btn--secondary" onClick={refresh} disabled={isLoading}>
-          <RefreshCw size={16} strokeWidth={2} aria-hidden="true" className={isLoading ? 'spin' : undefined} />
-          {isLoading ? 'Refreshing' : 'Refresh'}
-        </button>
+        <RefreshButton isLoading={isLoading} onClick={refresh} />
       </header>
 
-      {catalog.error && (
-        <p className="error-text" role="alert">
-          Could not load achievements: {catalog.error}
-        </p>
-      )}
-      {progress.error && (
-        <p className="error-text" role="alert">
-          Could not load your achievement progress: {progress.error}
-        </p>
-      )}
+      <LoadError subject="achievements" error={catalog.error} />
+      <LoadError subject="your achievement progress" error={progress.error} />
       {tracked.error && (
         <p className="error-text" role="alert">
           Could not save tracking: {tracked.error}
@@ -161,19 +152,7 @@ export function AchievementsPage({ categoryId, achievementId }: Readonly<Achieve
           />
           <section className="achievements-main" aria-label="Achievements">
             <div className="wallet-toolbar">
-              <div className="search-field wallet-search">
-                <Search size={16} strokeWidth={2} aria-hidden="true" />
-                <label htmlFor="achievement-search" className="visually-hidden">
-                  Search all achievements
-                </label>
-                <input
-                  id="achievement-search"
-                  type="search"
-                  placeholder="Search all achievements…"
-                  value={query}
-                  onChange={(event) => setQuery(event.target.value)}
-                />
-              </div>
+              <FilterField id="achievement-search" label="Search all achievements" value={query} onChange={setQuery} className="wallet-search" />
               <SegmentedControl label="Show" options={SHOW_OPTIONS} value={show} onChange={setShow} size="small" />
             </div>
 

@@ -1,7 +1,7 @@
 import { calculateGearAttributes, sumAttributes } from '@shared/character-attributes.ts'
 import type { GearPieceAttributes } from '@shared/character-attributes.ts'
 import type { EquipmentTab, EquippedItem } from '@shared/characters.ts'
-import { toItemRef } from '@main/characters/character-mappers.ts'
+import { toItemRef } from '@main/inventory/item-details-resolver.ts'
 import type { Gw2Character, Gw2EquipmentItem, ItemAttributeDetails, ItemStatDefinition, NamedIcon } from '@main/gw2/gw2-schemas.ts'
 
 /** Without the `builds` scope there are no tabs, so the plain equipment list stands in as one tab. */

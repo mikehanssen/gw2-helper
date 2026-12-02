@@ -1,7 +1,7 @@
 import type { CharacterSection } from '@shared/characters.ts'
 import type { SetId } from '@shared/legendary/tracker-types.ts'
 
-export type SettingsTab = 'accounts' | 'sync' | 'appearance'
+export type SettingsTab = 'accounts' | 'sync' | 'appearance' | 'updates'
 
 export type Route =
   | { name: 'home' }

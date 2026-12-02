@@ -1,4 +1,5 @@
 import { ETA_PRICED_ITEM_IDS } from '@shared/legendary/eta/catalog.ts'
+import { createTtlCache } from '@main/cache/ttl-cache.ts'
 import type { Gw2Client } from '@main/gw2/gw2-client.ts'
 
 /** Trading Post prices move slowly enough for a ~15 minute cache. */
@@ -22,15 +23,13 @@ export function createPriceService({
   cacheTtlMs = DEFAULT_CACHE_TTL_MS,
   now = () => new Date()
 }: Readonly<PriceServiceDeps>): PriceService {
-  let cached: { prices: Record<string, number>; expiresAt: number } | null = null
+  const cache = createTtlCache<'all', Record<string, number>>({ ttlMs: cacheTtlMs, now })
 
   return {
-    getPrices: async () => {
-      if (cached && cached.expiresAt > now().getTime()) return cached.prices
-      const quotes = await gw2Client.getPrices(itemIds)
-      const prices = Object.fromEntries(quotes.map((quote) => [String(quote.id), quote.sells.unit_price]))
-      cached = { prices, expiresAt: now().getTime() + cacheTtlMs }
-      return prices
-    }
+    getPrices: () =>
+      cache.getOrLoad('all', async () => {
+        const quotes = await gw2Client.getPrices(itemIds)
+        return Object.fromEntries(quotes.map((quote) => [String(quote.id), quote.sells.unit_price]))
+      })
   }
 }

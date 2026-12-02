@@ -1,4 +1,5 @@
 import { ResourceSectionHead } from '@renderer/components/dashboard/resource-section-head.tsx'
+import { LoadError } from '@renderer/components/ui/load-error.tsx'
 import { Skeleton } from '@renderer/components/ui/skeleton.tsx'
 import { StatusCircle } from '@renderer/components/ui/status-circle.tsx'
 import { countdown } from '@renderer/lib/format.ts'
@@ -97,11 +98,7 @@ export function DailyFractalsSection({ state }: Readonly<{ state: DailyFractalsS
         onRefresh={refresh}
         now={now}
       />
-      {error && (
-        <p className="error-text resource-error" role="alert">
-          Could not load the daily fractals: {error}
-        </p>
-      )}
+      <LoadError subject="the daily fractals" error={error} className="resource-error" />
       {daily ? (
         <DailyFractalsCard daily={daily} now={now} />
       ) : (

@@ -1,4 +1,4 @@
-import { ArrowLeft, Backpack, BookOpen, Hammer, Map as MapIcon, RefreshCw, Shield } from 'lucide-react'
+import { ArrowLeft, Backpack, BookOpen, Hammer, Map as MapIcon, Shield } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import { BuildSection } from '@renderer/components/characters/build-section.tsx'
 import { CharacterIdentity } from '@renderer/components/characters/character-identity.tsx'
@@ -8,6 +8,8 @@ import { MapCompletionSection } from '@renderer/components/characters/map-comple
 import { StorySection } from '@renderer/components/characters/story-section.tsx'
 import { useCharacterDetail, useMapCompletion } from '@renderer/components/characters/use-characters.ts'
 import type { MapCompletionResource } from '@renderer/components/characters/use-characters.ts'
+import { LoadError } from '@renderer/components/ui/load-error.tsx'
+import { RefreshButton } from '@renderer/components/ui/refresh-button.tsx'
 import { Skeleton } from '@renderer/components/ui/skeleton.tsx'
 import { relativeTime } from '@renderer/lib/account-format.ts'
 import { useNow } from '@renderer/lib/use-now.ts'
@@ -85,18 +87,10 @@ function CharacterDetailView({ accountId, characterName, section }: Readonly<Det
             </p>
           )}
         </div>
-        <button type="button" className="btn btn--secondary" onClick={refresh} disabled={isLoading}>
-          <RefreshCw size={16} strokeWidth={2} aria-hidden="true" className={isLoading ? 'spin' : undefined} />
-          {isLoading ? 'Refreshing' : 'Refresh'}
-        </button>
+        <RefreshButton isLoading={isLoading} onClick={refresh} />
       </header>
 
-      {error && (
-        <p className="error-text" role="alert">
-          Could not load {characterName}: {error}
-          {detail ? ' Showing the last loaded results.' : ''}
-        </p>
-      )}
+      <LoadError subject={characterName} error={error} hasData={detail !== null} />
 
       <div className="character-detail-layout">
         <nav aria-label="Character sections" className="character-section-nav">
