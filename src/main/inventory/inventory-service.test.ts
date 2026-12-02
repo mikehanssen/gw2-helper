@@ -6,7 +6,7 @@ import { createFileInventoryCacheRepository } from '@main/inventory/inventory-ca
 import { createInventoryService } from '@main/inventory/inventory-service.ts'
 import { createFileItemDetailsRepository } from '@main/inventory/item-details-repository.ts'
 import type { Gw2Client } from '@main/gw2/gw2-client.ts'
-import { VALID_API_KEY, buildGw2Client } from '@main/test-fixtures.ts'
+import { VALID_API_KEY, buildBagSlot, buildEquipmentItem, buildGw2Character, buildGw2Client } from '@main/test-fixtures.ts'
 
 const START = new Date('2026-11-30T12:00:00.000Z')
 const ECTO = 19721
@@ -31,8 +31,11 @@ describe('createInventoryService', () => {
       getBank: async () => [{ id: ECTO, count: 10 }, null, { id: CLOVER, count: 2 }],
       getSharedInventory: async () => [null, { id: CLOVER, count: 1 }],
       getCharacters: async () => [
-        { name: 'Test Ranger', crafting: [], bags: [{ inventory: [{ id: ECTO, count: 3 }, { id: ECTO, count: 2 }] }], equipment: [] },
-        { name: 'Test Guardian', crafting: [], bags: null, equipment: [{ id: 80387 }] }
+        buildGw2Character({
+          name: 'Test Ranger',
+          bags: [{ id: 1, size: 2, inventory: [buildBagSlot(ECTO, 3), buildBagSlot(ECTO, 2)] }]
+        }),
+        buildGw2Character({ name: 'Test Guardian', bags: null, equipment: [buildEquipmentItem(80387)] })
       ],
       getItems: vi.fn(async (ids: readonly number[]) =>
         ids.flatMap((id) =>

@@ -1,5 +1,11 @@
 import { describe, expect, it, vi } from 'vitest'
-import { buildParseUrl, createWikiContentService } from '@main/wiki/wiki-content-service.ts'
+import {
+  buildParseUrl,
+  buildSearchUrls,
+  createWikiContentService,
+  mergeSearchResults,
+  snippetToText
+} from '@main/wiki/wiki-content-service.ts'
 
 const START = new Date('2026-12-01T12:00:00.000Z')
 const HOUR_MS = 60 * 60 * 1000
@@ -79,5 +85,84 @@ describe('createWikiContentService', () => {
     const fetchMock = vi.fn<typeof fetch>().mockResolvedValue(jsonResponse({ nonsense: true }))
 
     await expect(createWikiContentService({ fetchImpl: fetchMock }).getArticle('X')).rejects.toThrow('Unexpected response')
+  })
+})
+
+const PREFIX = { query: { prefixsearch: [{ ns: 0, title: 'Mystic Coin' }, { ns: 0, title: 'Mystic Coin/Feast of food' }] } }
+const FULL_TEXT = {
+  query: {
+    search: [
+      { ns: 0, title: 'Coin', snippet: 'For the item used in <span class="searchmatch">Mystic</span> Forge recipes' },
+      { ns: 0, title: 'Mystic Coin', snippet: 'Zommoros&#039;s favorite' }
+    ]
+  }
+}
+
+function searchFetch(): ReturnType<typeof vi.fn<typeof fetch>> {
+  return vi.fn<typeof fetch>().mockImplementation(async (input) =>
+    jsonResponse(String(input).includes('prefixsearch') ? PREFIX : FULL_TEXT)
+  )
+}
+
+describe('buildSearchUrls', () => {
+  it('test_buildSearchUrls_queryOnlyBecomesSearchParameter', () => {
+    const { prefix, fullText } = buildSearchUrls('coin&action=edit')
+
+    expect(new URL(prefix).origin).toBe('https://wiki.guildwars2.com')
+    expect(new URL(prefix).searchParams.get('pssearch')).toBe('coin&action=edit')
+    expect(new URL(fullText).searchParams.get('srsearch')).toBe('coin&action=edit')
+    expect(new URL(fullText).searchParams.get('action')).toBe('query')
+  })
+})
+
+describe('snippetToText', () => {
+  it('test_snippetToText_stripsTagsEntitiesAndWikitext', () => {
+    expect(snippetToText('<span class="searchmatch">Mystic</span> &amp; [[Forge]]  {{x}} &#039;s')).toBe("Mystic & Forge x 's")
+  })
+})
+
+describe('mergeSearchResults', () => {
+  it('test_mergeSearchResults_titleMatchesFirstWithoutDuplicatesOrSubpages', () => {
+    const results = mergeSearchResults(['Mystic Coin', 'Mystic Coin/Feast of food'], [
+      { title: 'Coin', snippet: 'about coins' },
+      { title: 'Mystic Coin', snippet: 'dupe' }
+    ])
+
+    expect(results).toEqual([
+      { title: 'Mystic Coin', path: 'Mystic_Coin', snippet: '' },
+      { title: 'Coin', path: 'Coin', snippet: 'about coins' }
+    ])
+  })
+})
+
+describe('search', () => {
+  it('test_search_mergesBothListsAndCachesByNormalizedQuery', async () => {
+    const fetchMock = searchFetch()
+    const service = createWikiContentService({ fetchImpl: fetchMock })
+
+    await expect(service.search('Mystic')).resolves.toEqual([
+      { title: 'Mystic Coin', path: 'Mystic_Coin', snippet: '' },
+      { title: 'Coin', path: 'Coin', snippet: 'For the item used in Mystic Forge recipes' }
+    ])
+    await service.search(' mystic ')
+    expect(fetchMock).toHaveBeenCalledTimes(2)
+  })
+
+  it('test_search_oneRequestFails_returnsTheOtherHalf', async () => {
+    const fetchMock = vi.fn<typeof fetch>().mockImplementation(async (input) =>
+      String(input).includes('prefixsearch') ? jsonResponse({}, 503) : jsonResponse(FULL_TEXT)
+    )
+
+    const results = await createWikiContentService({ fetchImpl: fetchMock }).search('mystic')
+    expect(results.map((result) => result.title)).toEqual(['Coin', 'Mystic Coin'])
+  })
+
+  it('test_search_bothFail_throwsAndIsNotCached', async () => {
+    const fetchMock = vi.fn<typeof fetch>().mockRejectedValue(new TypeError('fetch failed'))
+    const service = createWikiContentService({ fetchImpl: fetchMock })
+
+    await expect(service.search('mystic')).rejects.toThrow('Could not reach')
+    await expect(service.search('mystic')).rejects.toThrow('Could not reach')
+    expect(fetchMock).toHaveBeenCalledTimes(4)
   })
 })

@@ -1,4 +1,5 @@
 import type { z } from 'zod'
+import { logger } from '@main/logger.ts'
 import {
   accountAchievementsSchema,
   accountRaidsSchema,
@@ -9,10 +10,16 @@ import {
   accountMasteriesSchema,
   accountRecipesSchema,
   accountSchema,
+  backstoryAnswersSchema,
+  backstoryQuestionsSchema,
   bankSchema,
+  characterQuestsSchema,
   charactersSchema,
   currenciesSchema,
   errorBodySchema,
+  guildSchema,
+  itemAttributeDetailsSchema,
+  itemStatDefinitionsSchema,
   legendaryArmoryDefinitionsSchema,
   legendaryArmorySchema,
   itemSummariesSchema,
@@ -21,8 +28,15 @@ import {
   materialsSchema,
   namedIconsSchema,
   pricesSchema,
+  professionsSchema,
+  questsSchema,
   raidsSchema,
   sharedInventorySchema,
+  skillsSchema,
+  specializationsSchema,
+  storiesSchema,
+  storySeasonsSchema,
+  traitsSchema,
   tokenInfoSchema,
   walletSchema,
   wizardsVaultProgressSchema
@@ -34,20 +48,32 @@ import type {
   AchievementDefinition,
   AchievementGroup,
   AccountMastery,
+  BackstoryAnswer,
+  BackstoryQuestion,
   CurrencyDefinition,
   Gw2Account,
   Gw2Character,
+  Guild,
   ItemDetails,
   ItemPrice,
+  ItemAttributeDetails,
   ItemSlots,
   ItemStack,
+  ItemStatDefinition,
   ItemSummary,
   LegendaryArmoryDefinition,
   MaterialCategory,
   MaterialStack,
   NamedIcon,
+  Profession,
+  Quest,
   Raid,
+  Skill,
+  Specialization,
+  Story,
+  StorySeason,
   TokenInfo,
+  Trait,
   WalletEntry,
   WizardsVaultProgress
 } from '@main/gw2/gw2-schemas.ts'
@@ -119,6 +145,41 @@ export interface Gw2Client {
   getRaids: () => Promise<Raid[]>
   /** IDs of the raid events the account cleared since weekly reset. */
   getAccountRaids: (apiKey: string) => Promise<string[]>
+  /** Story Journal quest IDs the character completed; needs the `progression` scope. */
+  getCharacterQuests: (apiKey: string, characterName: string) => Promise<number[]>
+  /** Every public Story Journal season, story and quest. */
+  getStorySeasons: () => Promise<StorySeason[]>
+  getStories: () => Promise<Story[]>
+  getQuests: () => Promise<Quest[]>
+  /** Public backstory definitions; answer IDs look like `7-54`. */
+  getBackstoryAnswers: (ids: readonly string[]) => Promise<BackstoryAnswer[]>
+  getBackstoryQuestions: (ids: readonly number[]) => Promise<BackstoryQuestion[]>
+  getSpecializations: (ids: readonly number[]) => Promise<Specialization[]>
+  getTraits: (ids: readonly number[]) => Promise<Trait[]>
+  getSkills: (ids: readonly number[]) => Promise<Skill[]>
+  /** Every profession with its icons, chat link code and skill palette. */
+  getProfessions: () => Promise<Profession[]>
+  /** Public item details with prefix attributes and armor defense, fetched in pages of 200. */
+  getItemAttributeDetails: (itemIds: readonly number[]) => Promise<ItemAttributeDetails[]>
+  /** Names of item stat combinations such as Berserker's. */
+  getItemStats: (ids: readonly number[]) => Promise<ItemStatDefinition[]>
+  /** Public guild name and tag. */
+  getGuild: (guildId: string) => Promise<Guild>
+}
+
+/** Most issues share a cause, so a few are enough to diagnose a schema change. */
+const MAX_LOGGED_ISSUES = 5
+
+function pathWithoutQuery(path: string): string {
+  return path.split('?')[0] ?? path
+}
+
+/** Issue paths and zod's type messages only: response values (names, item data) never reach the log. */
+function describeIssues(error: z.ZodError): string {
+  return error.issues
+    .slice(0, MAX_LOGGED_ISSUES)
+    .map((issue) => `${issue.path.join('.') || '(root)'} ${issue.code}${'expected' in issue ? ` (expected ${String(issue.expected)})` : ''}`)
+    .join('; ')
 }
 
 async function readErrorText(response: Response): Promise<string> {
@@ -154,6 +215,7 @@ async function get<T>(
   const body: unknown = await response.json().catch(() => null)
   const parsed = schema.safeParse(body)
   if (!parsed.success) {
+    logger.warn(`GW2 API response for ${pathWithoutQuery(path)} did not match the schema: ${describeIssues(parsed.error)}`)
     throw new Gw2ApiError(`Unexpected response from the Guild Wars 2 API (${path}).`, null)
   }
   return parsed.data
@@ -211,6 +273,17 @@ async function getAccountAchievementsByIds(
   }
 }
 
+/** Answer IDs are strings (`7-54`), so they can't go through the numeric `getPaged`; a character has at most ~6. */
+async function getBackstoryAnswers(fetchImpl: typeof fetch, ids: readonly string[]): Promise<BackstoryAnswer[]> {
+  if (ids.length === 0) return []
+  try {
+    return await get(fetchImpl, `/backstory/answers?ids=${ids.map(encodeURIComponent).join(',')}`, null, backstoryAnswersSchema)
+  } catch (error) {
+    if (error instanceof Gw2ApiError && error.status === 404) return []
+    throw error
+  }
+}
+
 /** /v2/commerce/prices answers 206 and omits IDs that cannot be traded. */
 async function getPrices(fetchImpl: typeof fetch, itemIds: readonly number[]): Promise<ItemPrice[]> {
   if (itemIds.length === 0) return []
@@ -255,6 +328,20 @@ export function createGw2Client(fetchImpl: typeof fetch = fetch): Gw2Client {
     getWizardsVaultSpecial: (apiKey) =>
       authorizedGet(fetchImpl, '/account/wizardsvault/special', apiKey, wizardsVaultProgressSchema),
     getRaids: () => get(fetchImpl, '/raids?ids=all', null, raidsSchema),
-    getAccountRaids: (apiKey) => authorizedGet(fetchImpl, '/account/raids', apiKey, accountRaidsSchema)
+    getAccountRaids: (apiKey) => authorizedGet(fetchImpl, '/account/raids', apiKey, accountRaidsSchema),
+    getCharacterQuests: (apiKey, characterName) =>
+      authorizedGet(fetchImpl, `/characters/${encodeURIComponent(characterName)}/quests`, apiKey, characterQuestsSchema),
+    getStorySeasons: () => get(fetchImpl, '/stories/seasons?ids=all', null, storySeasonsSchema),
+    getStories: () => get(fetchImpl, '/stories?ids=all', null, storiesSchema),
+    getQuests: () => get(fetchImpl, '/quests?ids=all', null, questsSchema),
+    getBackstoryAnswers: (ids) => getBackstoryAnswers(fetchImpl, ids),
+    getBackstoryQuestions: (ids) => getPaged(fetchImpl, '/backstory/questions', ids, backstoryQuestionsSchema),
+    getSpecializations: (ids) => getPaged(fetchImpl, '/specializations', ids, specializationsSchema),
+    getTraits: (ids) => getPaged(fetchImpl, '/traits', ids, traitsSchema),
+    getSkills: (ids) => getPaged(fetchImpl, '/skills', ids, skillsSchema),
+    getProfessions: () => get(fetchImpl, '/professions?ids=all', null, professionsSchema),
+    getItemAttributeDetails: (itemIds) => getPaged(fetchImpl, '/items', itemIds, itemAttributeDetailsSchema),
+    getItemStats: (ids) => getPaged(fetchImpl, '/itemstats', ids, itemStatDefinitionsSchema),
+    getGuild: (guildId) => get(fetchImpl, `/guild/${encodeURIComponent(guildId)}`, null, guildSchema)
   }
 }

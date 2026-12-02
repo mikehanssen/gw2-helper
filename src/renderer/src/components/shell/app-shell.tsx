@@ -6,6 +6,9 @@ import { WikiPanel } from '@renderer/components/wiki/wiki-panel.tsx'
 import { NavigationProvider, useNavigation } from '@renderer/navigation/navigation-context.tsx'
 import { AchievementsPage } from '@renderer/pages/achievements-page.tsx'
 import { BankPage } from '@renderer/pages/bank-page.tsx'
+import { CharacterDetailPage } from '@renderer/pages/character-detail-page.tsx'
+import { CharactersPage } from '@renderer/pages/characters-page.tsx'
+import { EventTimersPage } from '@renderer/pages/event-timers-page.tsx'
 import { GoalPage } from '@renderer/pages/goal-page.tsx'
 import { HomePage } from '@renderer/pages/home-page.tsx'
 import { LegendaryArmoryPage } from '@renderer/pages/legendary-armory-page.tsx'
@@ -21,6 +24,8 @@ function CurrentPage() {
   switch (route.name) {
     case 'home':
       return <HomePage />
+    case 'event-timers':
+      return <EventTimersPage />
     case 'goal':
       // Keyed so per-goal UI state (open phases, selected chip) resets when switching sets.
       return <GoalPage key={route.setId} setId={route.setId} />
@@ -32,6 +37,17 @@ function CurrentPage() {
       return <LegendaryArmoryPage />
     case 'bank':
       return <BankPage />
+    case 'characters':
+      // Keyed so per-character UI state (selected tabs) resets when switching characters.
+      return route.characterName ? (
+        <CharacterDetailPage
+          key={route.characterName}
+          characterName={route.characterName}
+          section={route.section ?? 'equipment'}
+        />
+      ) : (
+        <CharactersPage />
+      )
     case 'achievements':
       return <AchievementsPage categoryId={route.categoryId} achievementId={route.achievementId} />
     case 'settings':

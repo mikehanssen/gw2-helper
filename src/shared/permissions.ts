@@ -20,9 +20,10 @@ export type Permission = (typeof REQUIRED_PERMISSIONS)[number]
 
 /** What stops working without a permission, for the settings warning. */
 export const PERMISSION_FEATURES: Readonly<Partial<Record<Permission, string>>> = {
-  characters: 'crafting levels and character bags',
+  builds: 'character builds and equipment templates',
+  characters: 'the Characters tab, crafting levels and character bags',
   inventories: 'material, bank and inventory counts',
-  progression: 'achievements, collections and masteries',
+  progression: 'achievements, collections, masteries and the Story Journal',
   unlocks: 'recipes and the Legendary Armory',
   wallet: 'wallet currencies'
 }

@@ -2,15 +2,14 @@ import { useDeferredValue, useMemo, useState } from 'react'
 import { RefreshCw, Search } from 'lucide-react'
 import { useAccountResource } from '@renderer/components/dashboard/use-account-resource.ts'
 import type { AccountResourceFetcher } from '@renderer/components/dashboard/use-account-resource.ts'
+import { ItemTile } from '@renderer/components/ui/item-tile.tsx'
 import { SegmentedControl } from '@renderer/components/ui/segmented-control.tsx'
 import { Skeleton } from '@renderer/components/ui/skeleton.tsx'
 import { relativeTime } from '@renderer/lib/account-format.ts'
 import { useNow } from '@renderer/lib/use-now.ts'
 import { useSession } from '@renderer/session/session-context.tsx'
-import { useWiki } from '@renderer/wiki/wiki-context.tsx'
 import { bankTotals, filterBankTabs, summarizeBankItems } from '@shared/bank.ts'
-import type { BankContents, BankItem, BankItemSummary, BankTab } from '@shared/bank.ts'
-import { toWikiUrl } from '@shared/wiki.ts'
+import type { BankContents, BankItemSummary, BankTab } from '@shared/bank.ts'
 
 type BankView = 'tabs' | 'items'
 
@@ -23,31 +22,6 @@ const SKELETON_HEIGHT = 220
 
 // The bank is always fetched fresh, so `force` has nothing to bypass.
 const fetchBank: AccountResourceFetcher<BankContents> = ({ accountId }) => window.gwHelper.bank.getContents(accountId)
-
-function ItemTile({ item, detail }: Readonly<{ item: BankItem; detail?: string }>) {
-  const { open } = useWiki()
-  const count = item.count.toLocaleString()
-  return (
-    <li>
-      <button
-        type="button"
-        className="material-tile"
-        title={detail ? `${item.name}: ${count} (${detail})` : `${item.name}: ${count}`}
-        aria-label={`${item.name}, ${count} stored${detail ? ` in ${detail}` : ''}. Open on the wiki`}
-        onClick={() => open(toWikiUrl(item.name.replace(/ /g, '_')))}
-      >
-        {item.icon ? (
-          <img src={item.icon} alt="" width={40} height={40} loading="lazy" className="material-tile-icon" />
-        ) : (
-          <span className="material-tile-icon" aria-hidden="true" />
-        )}
-        <span className="material-tile-count">{count}</span>
-        <span className="material-tile-name">{item.name}</span>
-        {detail && <span className="bank-tile-detail">{detail}</span>}
-      </button>
-    </li>
-  )
-}
 
 function TabSection({ tab }: Readonly<{ tab: BankTab }>) {
   const { usedSlots, totalSlots } = bankTotals([tab])
@@ -65,7 +39,7 @@ function TabSection({ tab }: Readonly<{ tab: BankTab }>) {
       <ul className="material-grid">
         {tab.slots.map((slot) =>
           slot.item ? (
-            <ItemTile key={slot.index} item={slot.item} />
+            <ItemTile key={slot.index} item={slot.item} count={slot.item.count} />
           ) : (
             <li key={slot.index} className="bank-slot--empty" aria-hidden="true" />
           )
@@ -83,6 +57,7 @@ function ItemSummaryGrid({ items }: Readonly<{ items: readonly BankItemSummary[]
           <ItemTile
             key={item.itemId}
             item={item}
+            count={item.count}
             detail={`${item.tabNumbers.length === 1 ? 'Tab' : 'Tabs'} ${item.tabNumbers.join(', ')}`}
           />
         ))}

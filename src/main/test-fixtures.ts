@@ -2,7 +2,7 @@ import type { StoredAccount } from '@main/accounts/account-repository.ts'
 import type { SecretCipher } from '@main/accounts/secret-cipher.ts'
 import { REQUIRED_PERMISSIONS } from '@main/gw2/api-key.ts'
 import type { Gw2Account, Gw2Client, TokenInfo } from '@main/gw2/gw2-client.ts'
-import type { AchievementDefinition } from '@main/gw2/gw2-schemas.ts'
+import type { AchievementDefinition, Gw2BagSlot, Gw2Character, Gw2EquipmentItem } from '@main/gw2/gw2-schemas.ts'
 
 /** Fake key in the GW2 format — not a real credential. */
 export const VALID_API_KEY = '00000000-1111-2222-3333-44444444444444444444-AAAA-BBBB-CCCC-DDDDDDDDDDDD'
@@ -55,6 +55,41 @@ export function buildAchievementDefinition(overrides: Partial<AchievementDefinit
   }
 }
 
+export function buildBagSlot(id: number, count = 1, overrides: Partial<Gw2BagSlot> = {}): Gw2BagSlot {
+  return { id, count, upgrades: [], infusions: [], dyes: [], ...overrides }
+}
+
+export function buildEquipmentItem(id: number, overrides: Partial<Gw2EquipmentItem> = {}): Gw2EquipmentItem {
+  return { id, upgrades: [], infusions: [], dyes: [], tabs: [], ...overrides }
+}
+
+export function buildGw2Character(overrides: Partial<Gw2Character> = {}): Gw2Character {
+  return {
+    name: 'Test Character',
+    race: 'Human',
+    gender: 'Female',
+    profession: 'Guardian',
+    level: 80,
+    guild: null,
+    age: 3600,
+    created: '2020-01-01T00:00:00Z',
+    last_modified: '2026-01-01T00:00:00Z',
+    deaths: 0,
+    title: null,
+    backstory: [],
+    crafting: [],
+    bags: [],
+    equipment: [],
+    equipment_tabs: [],
+    equipment_tabs_unlocked: 0,
+    active_equipment_tab: null,
+    build_tabs: [],
+    build_tabs_unlocked: 0,
+    active_build_tab: null,
+    ...overrides
+  }
+}
+
 export function buildGw2Client(overrides: Partial<Gw2Client> = {}): Gw2Client {
   return {
     getTokenInfo: async () => buildTokenInfo(),
@@ -86,6 +121,19 @@ export function buildGw2Client(overrides: Partial<Gw2Client> = {}): Gw2Client {
     getWizardsVaultSpecial: async () => ({ objectives: [] }),
     getRaids: async () => [],
     getAccountRaids: async () => [],
+    getCharacterQuests: async () => [],
+    getStorySeasons: async () => [],
+    getStories: async () => [],
+    getQuests: async () => [],
+    getBackstoryAnswers: async () => [],
+    getBackstoryQuestions: async () => [],
+    getSpecializations: async () => [],
+    getTraits: async () => [],
+    getSkills: async () => [],
+    getProfessions: async () => [],
+    getItemAttributeDetails: async () => [],
+    getItemStats: async () => [],
+    getGuild: async (guildId) => ({ id: guildId, name: 'Test Guild', tag: 'TEST' }),
     ...overrides
   }
 }

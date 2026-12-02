@@ -29,18 +29,277 @@ export const materialsSchema = z.array(itemStackSchema.extend({ category: z.numb
 export const bankSchema = slotsSchema
 export const sharedInventorySchema = slotsSchema
 
+/**
+ * Absent and `null` both become `fallback`: character sub-objects use either for empty slots and
+ * sections depending on profession, schema version and key scopes.
+ */
+function orDefault<T extends z.ZodType>(schema: T, fallback: z.output<T>) {
+  return schema.nullish().transform((value): z.output<T> => value ?? fallback)
+}
+
+/** Keeps the entries that match and drops the rest, so one odd entry can't fail a whole response. */
+function lenientArray<T extends z.ZodType>(schema: T) {
+  return z
+    .array(z.unknown())
+    .nullish()
+    .transform((entries): z.output<T>[] =>
+      (entries ?? []).flatMap((entry) => {
+        const parsed = schema.safeParse(entry)
+        return parsed.success ? [parsed.data] : []
+      })
+    )
+}
+
+/** An optional key whose `null` value is treated as absent. */
+function optionalField<T extends z.ZodType>(schema: T) {
+  return schema
+    .nullish()
+    .transform((value): z.output<T> | undefined => value ?? undefined)
+    .optional()
+}
+
+const optionalInt = optionalField(z.number().int())
+const optionalString = optionalField(z.string())
+const intOrNull = orDefault(z.number().int().nullable(), null)
+const intList = orDefault(z.array(z.number().int()), [])
+
+/** Chosen prefix of a selectable-stats item, with the attribute values it grants. */
+const itemStatsSchema = z.object({
+  id: z.number().int(),
+  attributes: orDefault(z.record(z.string(), z.number()), {})
+})
+
+/** Fields shared by equipped items and bag slots that carry upgrades or a transmuted skin. */
+const itemInstanceFields = {
+  id: z.number().int(),
+  skin: optionalInt,
+  upgrades: intList,
+  infusions: intList,
+  stats: optionalField(itemStatsSchema),
+  /** Four dye IDs per piece; `null` where a dye channel is unavailable. */
+  dyes: orDefault(z.array(z.number().int().nullable()), []),
+  binding: optionalString
+}
+
+const bagSlotSchema = z.object({ ...itemInstanceFields, count: z.number().int(), charges: optionalInt })
+
+/** A slot whose details don't parse still counts as its item, so inventory counts stay right. */
+const bagSlotOrStackSchema = z.union([bagSlotSchema, itemStackSchema.transform((stack) => bagSlotSchema.parse(stack))])
+
+const equipmentItemSchema = z.object({
+  ...itemInstanceFields,
+  slot: optionalString,
+  /** `Equipped` or `Armory` (Legendary Armory items worn in a tab). */
+  location: optionalString,
+  /** Equipment tabs this item is used in; absent on older schema versions. */
+  tabs: intList
+})
+
+const equipmentTabSchema = z.object({
+  tab: z.number().int(),
+  name: orDefault(z.string(), ''),
+  is_active: orDefault(z.boolean(), false),
+  equipment: lenientArray(equipmentItemSchema)
+})
+
+const EMPTY_SKILLS = { heal: null, utilities: [], elite: null }
+
+const buildSkillsSchema = z.object({
+  heal: intOrNull,
+  utilities: orDefault(z.array(z.number().int().nullable()), []),
+  elite: intOrNull
+})
+
+const buildTabSchema = z.object({
+  tab: z.number().int(),
+  is_active: orDefault(z.boolean(), false),
+  build: z.object({
+    name: orDefault(z.string(), ''),
+    profession: orDefault(z.string(), ''),
+    /** Lines without a specialization are `{ id: null }` or `null` itself. */
+    specializations: orDefault(
+      z.array(
+        z
+          .object({ id: intOrNull, traits: orDefault(z.array(z.number().int().nullable()), []) })
+          .nullable()
+          .transform((line) => line ?? { id: null, traits: [] })
+      ),
+      []
+    ),
+    skills: orDefault(buildSkillsSchema, EMPTY_SKILLS),
+    aquatic_skills: orDefault(buildSkillsSchema, EMPTY_SKILLS),
+    /** Revenant only: legend IDs such as `Legend2`. */
+    legends: orDefault(z.array(z.string().nullable()), []),
+    aquatic_legends: orDefault(z.array(z.string().nullable()), []),
+    /** Ranger only; an empty pet slot is `null`. */
+    pets: optionalField(
+      z.object({
+        terrestrial: orDefault(z.array(z.number().int().nullable()), []),
+        aquatic: orDefault(z.array(z.number().int().nullable()), [])
+      })
+    )
+  })
+})
+
+const bagSchema = z.object({
+  id: orDefault(z.number().int(), 0),
+  size: orDefault(z.number().int(), 0),
+  inventory: orDefault(z.array(bagSlotOrStackSchema.nullable().catch(null)), [])
+})
+
+/**
+ * `?ids=all` returns every sub-endpoint in one response. Tabs need the `builds` scope and bags the
+ * `inventories` scope; without them those fields are simply absent, so everything defaults. Tabs and
+ * equipment are parsed leniently: the inventory index and legendary tracker read this response too,
+ * so an unexpected build field must not take them down.
+ */
 export const charactersSchema = z.array(
   z.object({
     name: z.string(),
-    crafting: z.array(z.object({ discipline: z.string(), rating: z.number().int() })).default([]),
+    race: orDefault(z.string(), ''),
+    gender: orDefault(z.string(), ''),
+    profession: orDefault(z.string(), ''),
+    level: orDefault(z.number().int(), 0),
+    /** Guild ID the character represents; absent or null when representing none. */
+    guild: orDefault(z.string().nullable(), null),
+    /** Seconds played. */
+    age: orDefault(z.number().int(), 0),
+    created: orDefault(z.string(), ''),
+    /** Last time the character was saved by the game, effectively the last login. */
+    last_modified: orDefault(z.string(), ''),
+    deaths: orDefault(z.number().int(), 0),
+    title: intOrNull,
+    /** Backstory answer IDs such as `7-54`. */
+    backstory: orDefault(z.array(z.string()), []),
+    crafting: lenientArray(
+      z.object({ discipline: z.string(), rating: z.number().int(), active: orDefault(z.boolean(), true) })
+    ),
     bags: z
-      .array(z.object({ inventory: slotsSchema }).nullable())
+      .array(bagSchema.nullable().catch(null))
       .nullable()
       .default([]),
     /** Equipped items; precursors such as Refined Envoy armor are often worn. */
-    equipment: z.array(z.object({ id: z.number().int() })).default([])
+    equipment: lenientArray(equipmentItemSchema),
+    equipment_tabs: lenientArray(equipmentTabSchema),
+    equipment_tabs_unlocked: orDefault(z.number().int(), 0),
+    active_equipment_tab: intOrNull,
+    build_tabs: lenientArray(buildTabSchema),
+    build_tabs_unlocked: orDefault(z.number().int(), 0),
+    active_build_tab: intOrNull
   })
 )
+
+/** /v2/characters/:id/quests: completed quest IDs; may contain duplicates (known API bug). */
+export const characterQuestsSchema = z.array(z.number().int())
+
+export const storySeasonsSchema = z.array(
+  z.object({ id: z.string(), name: z.string(), order: z.number().int(), stories: z.array(z.number().int()).default([]) })
+)
+
+export const storiesSchema = z.array(
+  z.object({
+    id: z.number().int(),
+    season: z.string(),
+    name: z.string(),
+    timeline: z.string().default(''),
+    level: z.number().int().default(0),
+    order: z.number().int().default(0),
+    /** When present, only characters of these races see the story. */
+    races: z.array(z.string()).optional(),
+    flags: z.array(z.string()).default([])
+  })
+)
+
+export const questsSchema = z.array(
+  z.object({ id: z.number().int(), name: z.string(), level: z.number().int().default(0), story: z.number().int() })
+)
+
+export const backstoryAnswersSchema = z.array(
+  z.object({
+    id: z.string(),
+    title: z.string(),
+    description: z.string().default(''),
+    /** First-person text shown in the in-game biography. */
+    journal: z.string().default(''),
+    question: z.number().int()
+  })
+)
+
+export const backstoryQuestionsSchema = z.array(
+  z.object({ id: z.number().int(), title: z.string(), order: z.number().int().default(0) })
+)
+
+export const specializationsSchema = z.array(
+  z.object({
+    id: z.number().int(),
+    name: z.string(),
+    profession: z.string(),
+    elite: z.boolean().default(false),
+    icon: z.string().optional(),
+    background: z.string().optional(),
+    /** Present on elite specializations. */
+    profession_icon: z.string().optional(),
+    minor_traits: z.array(z.number().int()).default([]),
+    /** Nine IDs: three per tier (adept, master, grandmaster) in in-game order. */
+    major_traits: z.array(z.number().int()).default([])
+  })
+)
+
+export const traitsSchema = z.array(
+  z.object({
+    id: z.number().int(),
+    name: z.string(),
+    icon: z.string().optional(),
+    description: z.string().default(''),
+    tier: z.number().int().default(0),
+    slot: z.string().default('')
+  })
+)
+
+export const skillsSchema = z.array(
+  z.object({ id: z.number().int(), name: z.string(), icon: z.string().optional(), description: z.string().default('') })
+)
+
+export const professionsSchema = z.array(
+  z.object({
+    id: z.string(),
+    name: z.string(),
+    /** Numeric ID used in build template chat links. */
+    code: z.number().int().default(0),
+    icon: z.string().optional(),
+    icon_big: z.string().optional(),
+    /** `[palette ID, skill ID]` pairs, the mapping build template chat links need. */
+    skills_by_palette: z.array(z.tuple([z.number().int(), z.number().int()])).default([])
+  })
+)
+
+/** Item details needed to total gear attributes: fixed prefix, armor defense and upgrade bonuses. */
+export const itemAttributeDetailsSchema = z.array(
+  z.object({
+    id: z.number().int(),
+    name: z.string(),
+    icon: z.string().optional(),
+    rarity: z.string().optional(),
+    type: z.string().default(''),
+    details: z
+      .object({
+        type: z.string().optional(),
+        defense: z.number().int().optional(),
+        infix_upgrade: z
+          .object({
+            id: z.number().int().optional(),
+            attributes: z.array(z.object({ attribute: z.string(), modifier: z.number() })).default([])
+          })
+          .optional()
+      })
+      .optional()
+  })
+)
+
+export const itemStatDefinitionsSchema = z.array(z.object({ id: z.number().int(), name: z.string() }))
+
+/** Public part of /v2/guild/:id (no key needed for name and tag). */
+export const guildSchema = z.object({ id: z.string(), name: z.string(), tag: z.string() })
 
 export const walletSchema = z.array(z.object({ id: z.number().int(), value: z.number().int() }))
 
@@ -215,6 +474,21 @@ export type MaterialStack = z.infer<typeof materialsSchema>[number]
 export type MaterialCategory = z.infer<typeof materialCategoriesSchema>[number]
 export type ItemSlots = z.infer<typeof slotsSchema>
 export type Gw2Character = z.infer<typeof charactersSchema>[number]
+export type Gw2EquipmentItem = z.infer<typeof equipmentItemSchema>
+export type Gw2BagSlot = z.infer<typeof bagSlotSchema>
+export type Gw2BuildTab = Gw2Character['build_tabs'][number]
+export type StorySeason = z.infer<typeof storySeasonsSchema>[number]
+export type Story = z.infer<typeof storiesSchema>[number]
+export type Quest = z.infer<typeof questsSchema>[number]
+export type BackstoryAnswer = z.infer<typeof backstoryAnswersSchema>[number]
+export type BackstoryQuestion = z.infer<typeof backstoryQuestionsSchema>[number]
+export type Specialization = z.infer<typeof specializationsSchema>[number]
+export type Trait = z.infer<typeof traitsSchema>[number]
+export type Skill = z.infer<typeof skillsSchema>[number]
+export type Profession = z.infer<typeof professionsSchema>[number]
+export type ItemAttributeDetails = z.infer<typeof itemAttributeDetailsSchema>[number]
+export type ItemStatDefinition = z.infer<typeof itemStatDefinitionsSchema>[number]
+export type Guild = z.infer<typeof guildSchema>
 export type WalletEntry = z.infer<typeof walletSchema>[number]
 export type AccountAchievement = z.infer<typeof accountAchievementsSchema>[number]
 export type AccountMastery = z.infer<typeof accountMasteriesSchema>[number]

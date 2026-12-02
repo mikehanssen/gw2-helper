@@ -2,14 +2,21 @@ import { useLayoutEffect } from 'react'
 import type { RefObject } from 'react'
 import type { WikiBounds } from '@shared/wiki.ts'
 
+const HIDDEN_BOUNDS: WikiBounds = { x: 0, y: 0, width: 0, height: 0 }
+
 /**
  * Keeps the native wiki view glued to `ref`'s box. The view is drawn by Electron above the page,
- * so every resize, scroll or layout shift has to be reported back to the main process.
+ * so every resize, scroll or layout shift has to be reported back to the main process. While `isHidden`
+ * the view shrinks to nothing, so HTML overlays (the search palette) are not drawn underneath it.
  */
-export function useReportBounds(ref: RefObject<HTMLElement | null>, isActive: boolean): void {
+export function useReportBounds(ref: RefObject<HTMLElement | null>, isActive: boolean, isHidden = false): void {
   useLayoutEffect(() => {
     const element = ref.current
     if (!element || !isActive) return
+    if (isHidden) {
+      void window.gwHelper.wiki.setBounds(HIDDEN_BOUNDS)
+      return
+    }
     let frame = 0
     let last = ''
 
@@ -42,5 +49,5 @@ export function useReportBounds(ref: RefObject<HTMLElement | null>, isActive: bo
       window.removeEventListener('resize', report)
       window.removeEventListener('scroll', report, true)
     }
-  }, [ref, isActive])
+  }, [ref, isActive, isHidden])
 }

@@ -24,6 +24,13 @@ export function toWikiSearchPath(title: string): string {
   return `Special:Search/${encodeURIComponent(title.trim().replace(/ /g, '_'))}`
 }
 
+/** Path of an existing page from its title: "Mystic Coin" → "Mystic_Coin". Keeps `:` and `/` readable, encodes `?`, `#` etc. */
+export function toWikiPagePath(title: string): string {
+  return encodeURIComponent(title.trim().replace(/ /g, '_'))
+    .replace(/%3A/gi, ':')
+    .replace(/%2F/gi, '/')
+}
+
 export type LinkTarget = 'wiki-panel' | 'system-browser' | 'blocked'
 
 /** Where a link clicked inside the wiki panel goes: wiki pages stay, other https pages open in the browser. */
@@ -40,6 +47,19 @@ export const wikiPathSchema = z.string().regex(/^[^\s?#<>"]{1,300}$/).refine((pa
 export interface WikiArticle {
   title: string
   html: string
+}
+
+export const WIKI_SEARCH_MIN_LENGTH = 2
+
+/** Free text typed into the search bar; it only ever becomes a query-string value. */
+export const wikiSearchQuerySchema = z.string().trim().min(WIKI_SEARCH_MIN_LENGTH).max(100)
+
+export interface WikiSearchResult {
+  title: string
+  /** Page path for `toWikiUrl`, e.g. "Mystic_Coin". */
+  path: string
+  /** Plain-text excerpt around the match; empty for title matches. */
+  snippet: string
 }
 
 export const wikiUrlSchema = z.string().max(2_000).refine(isWikiUrl, 'Only wiki.guildwars2.com pages can open here.')

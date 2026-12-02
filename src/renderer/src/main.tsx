@@ -24,6 +24,8 @@ import '@renderer/styles/materials.css'
 import '@renderer/styles/legendary-armory.css'
 import '@renderer/styles/bank.css'
 import '@renderer/styles/achievements.css'
+import '@renderer/styles/characters.css'
+import '@renderer/styles/event-timers.css'
 
 const rootElement = document.getElementById('root')
 if (!rootElement) throw new Error('Root element #root not found')

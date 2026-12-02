@@ -1,6 +1,7 @@
 import type { IpcResult } from '@shared/ipc.ts'
 import { AccountNotFoundError } from '@main/accounts/account-repository.ts'
 import { AccountError } from '@main/accounts/account-service.ts'
+import { CharacterNotFoundError } from '@main/characters/characters-service.ts'
 import { Gw2ApiError } from '@main/gw2/gw2-client.ts'
 import { logger } from '@main/logger.ts'
 import { WikiContentError } from '@main/wiki/wiki-content-service.ts'
@@ -12,6 +13,7 @@ const GENERIC_ERROR_MESSAGE = 'Something went wrong. Please try again.'
 function toUserMessage(error: unknown): string {
   if (error instanceof AccountError) return error.message
   if (error instanceof AccountNotFoundError) return 'Account not found.'
+  if (error instanceof CharacterNotFoundError) return error.message
   // Our own messages, written for the user; upstream wiki text is never passed through.
   if (error instanceof WikiContentError) return error.message
   if (error instanceof Gw2ApiError) {

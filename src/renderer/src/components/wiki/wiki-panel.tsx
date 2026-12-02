@@ -33,10 +33,10 @@ function storeWidth(width: number): void {
 }
 
 export function WikiPanel() {
-  const { state, isOpen, close } = useWiki()
+  const { state, isOpen, close, isObscured } = useWiki()
   const [width, setWidth] = useState(() => clampWidth(readStoredWidth()))
   const hostRef = useRef<HTMLDivElement>(null)
-  useReportBounds(hostRef, isOpen)
+  useReportBounds(hostRef, isOpen, isObscured)
 
   if (!isOpen) return null
   const wiki = window.gwHelper.wiki

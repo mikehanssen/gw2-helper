@@ -1,15 +1,14 @@
 import { useDeferredValue, useMemo, useState } from 'react'
 import { RefreshCw, Search } from 'lucide-react'
 import { useMaterialStorage } from '@renderer/components/materials/use-material-storage.ts'
+import { ItemTile } from '@renderer/components/ui/item-tile.tsx'
 import { SegmentedControl } from '@renderer/components/ui/segmented-control.tsx'
 import { Skeleton } from '@renderer/components/ui/skeleton.tsx'
 import { relativeTime } from '@renderer/lib/account-format.ts'
 import { useNow } from '@renderer/lib/use-now.ts'
 import { useSession } from '@renderer/session/session-context.tsx'
-import { useWiki } from '@renderer/wiki/wiki-context.tsx'
 import { filterMaterialStorage, materialTotals } from '@shared/materials.ts'
-import type { MaterialSlot, MaterialStorageCategory } from '@shared/materials.ts'
-import { toWikiUrl } from '@shared/wiki.ts'
+import type { MaterialStorageCategory } from '@shared/materials.ts'
 
 type StockFilter = 'all' | 'in-stock'
 
@@ -19,30 +18,6 @@ const STOCK_OPTIONS: readonly { value: StockFilter; label: string }[] = [
 ]
 const SKELETON_CATEGORIES = 3
 const SKELETON_HEIGHT = 180
-
-function MaterialTile({ slot }: Readonly<{ slot: MaterialSlot }>) {
-  const { open } = useWiki()
-  const isEmpty = slot.count === 0
-  return (
-    <li>
-      <button
-        type="button"
-        className={isEmpty ? 'material-tile material-tile--empty' : 'material-tile'}
-        title={`${slot.name}: ${slot.count.toLocaleString()}`}
-        aria-label={`${slot.name}, ${slot.count.toLocaleString()} stored. Open on the wiki`}
-        onClick={() => open(toWikiUrl(slot.name.replace(/ /g, '_')))}
-      >
-        {slot.icon ? (
-          <img src={slot.icon} alt="" width={40} height={40} loading="lazy" className="material-tile-icon" />
-        ) : (
-          <span className="material-tile-icon" aria-hidden="true" />
-        )}
-        <span className="material-tile-count">{slot.count.toLocaleString()}</span>
-        <span className="material-tile-name">{slot.name}</span>
-      </button>
-    </li>
-  )
-}
 
 function CategorySection({ category }: Readonly<{ category: MaterialStorageCategory }>) {
   const { filledSlots, totalSlots } = materialTotals([category])
@@ -59,7 +34,7 @@ function CategorySection({ category }: Readonly<{ category: MaterialStorageCateg
       </div>
       <ul className="material-grid">
         {category.slots.map((slot) => (
-          <MaterialTile key={slot.itemId} slot={slot} />
+          <ItemTile key={slot.itemId} item={slot} count={slot.count} isEmpty={slot.count === 0} />
         ))}
       </ul>
     </section>

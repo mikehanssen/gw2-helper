@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { fractalAtScale } from '@shared/fractal-scales.ts'
 
 /** /v2/achievements/categories/88 lists today's daily fractal achievements (and `tomorrow`'s). */
 export const DAILY_FRACTALS_CATEGORY_ID = 88
@@ -11,7 +12,8 @@ const dailyFractalSchema = z.object({ achievementId: z.number().int(), isDone: z
 
 export const dailyFractalsSchema = z.object({
   fetchedAt: z.string(),
-  recommended: z.array(dailyFractalSchema.extend({ scale: z.number().int() })),
+  /** `name` is null for a scale the scale table doesn't know. */
+  recommended: z.array(dailyFractalSchema.extend({ scale: z.number().int(), name: z.string().nullable() })),
   /** One row per fractal of the day, with its Tier 1–4 dailies. */
   fractals: z.array(z.object({ name: z.string(), tiers: z.array(dailyFractalSchema.extend({ tier: z.number().int() })) })),
   /** Daily fractal achievements whose name doesn't match the usual patterns. */
@@ -40,7 +42,8 @@ export function groupDailyFractals(
     const recommendedMatch = RECOMMENDED_PATTERN.exec(name.trim())
     const tierMatch = TIER_PATTERN.exec(name.trim())
     if (recommendedMatch) {
-      recommended.push({ achievementId: id, isDone, scale: Number(recommendedMatch[1]) })
+      const scale = Number(recommendedMatch[1])
+      recommended.push({ achievementId: id, isDone, scale, name: fractalAtScale(scale) })
     } else if (tierMatch) {
       const fractal = tierMatch[2] ?? ''
       byFractal.set(fractal, [...(byFractal.get(fractal) ?? []), { achievementId: id, isDone, tier: Number(tierMatch[1]) }])

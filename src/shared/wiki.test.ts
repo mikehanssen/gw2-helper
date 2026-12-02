@@ -1,5 +1,14 @@
 import { describe, expect, it } from 'vitest'
-import { classifyWikiPanelLink, isWikiUrl, toWikiSearchPath, toWikiUrl, wikiBoundsSchema, wikiUrlSchema } from '@shared/wiki.ts'
+import {
+  classifyWikiPanelLink,
+  isWikiUrl,
+  toWikiPagePath,
+  toWikiSearchPath,
+  toWikiUrl,
+  wikiBoundsSchema,
+  wikiSearchQuerySchema,
+  wikiUrlSchema
+} from '@shared/wiki.ts'
 
 describe('isWikiUrl', () => {
   it('test_isWikiUrl_wikiPage_isAllowed', () => {
@@ -48,5 +57,23 @@ describe('toWikiSearchPath', () => {
 
     expect(path).toBe('Special:Search/What%3F_%231%2F2')
     expect(isWikiUrl(toWikiUrl(path))).toBe(true)
+  })
+})
+
+describe('toWikiPagePath', () => {
+  it('test_toWikiPagePath_keepsNamespaceAndSubpageReadable', () => {
+    expect(toWikiPagePath('Recipe: Legendary Obsidian Armor/Archived')).toBe('Recipe:_Legendary_Obsidian_Armor/Archived')
+  })
+
+  it('test_toWikiPagePath_queryCharacters_areEncoded', () => {
+    expect(toWikiPagePath("Who's #1? A&B")).toBe("Who's_%231%3F_A%26B")
+  })
+})
+
+describe('wikiSearchQuerySchema', () => {
+  it('test_wikiSearchQuerySchema_trimsAndBoundsLength', () => {
+    expect(wikiSearchQuerySchema.parse('  mystic coin ')).toBe('mystic coin')
+    expect(wikiSearchQuerySchema.safeParse(' a ').success).toBe(false)
+    expect(wikiSearchQuerySchema.safeParse('x'.repeat(101)).success).toBe(false)
   })
 })

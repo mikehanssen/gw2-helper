@@ -19,6 +19,7 @@ import { registerDashboardHandlers } from '@main/ipc/register-dashboard-handlers
 import { registerFractalsHandlers } from '@main/ipc/register-fractals-handlers.ts'
 import { registerRaidsHandlers } from '@main/ipc/register-raids-handlers.ts'
 import { registerNotesHandlers } from '@main/ipc/register-notes-handlers.ts'
+import { registerCharacterHandlers } from '@main/ipc/register-character-handlers.ts'
 import { registerInventoryHandlers } from '@main/ipc/register-inventory-handlers.ts'
 import { registerWalletHandlers } from '@main/ipc/register-wallet-handlers.ts'
 import { registerMaterialsHandlers } from '@main/ipc/register-materials-handlers.ts'
@@ -36,6 +37,9 @@ import { createFileTrackerStateRepository } from '@main/legendary/tracker-state-
 import { logger } from '@main/logger.ts'
 import { createWalletService } from '@main/wallet/wallet-service.ts'
 import { createFileNotesRepository } from '@main/notes/notes-repository.ts'
+import { createCharactersService } from '@main/characters/characters-service.ts'
+import { createCharacterGameData } from '@main/characters/game-data.ts'
+import { createFileMapCompletionRepository } from '@main/characters/map-completion-repository.ts'
 import { createWeeklyRaidsService } from '@main/raids/weekly-raids-service.ts'
 import { createMaterialStorageService } from '@main/materials/material-storage-service.ts'
 import { createBankService } from '@main/bank/bank-service.ts'
@@ -53,6 +57,7 @@ const DASHBOARD_FILE_NAME = 'dashboard-preferences.json'
 const ACHIEVEMENT_CATALOG_FILE_NAME = 'achievement-catalog.json'
 const TRACKED_ACHIEVEMENTS_FILE_NAME = 'tracked-achievements.json'
 const NOTES_FILE_NAME = 'notes.json'
+const MAP_COMPLETION_FILE_NAME = 'map-completion.json'
 const WINDOW_SIZE = { width: 1100, height: 720, minWidth: 820, minHeight: 560 }
 /** Only these origins may be opened in the user's browser from links inside the app. */
 const EXTERNAL_LINK_ALLOWLIST = ['https://account.arena.net', 'https://wiki.guildwars2.com']
@@ -124,6 +129,7 @@ app.whenReady().then(() => {
   const dashboardPreferences = createFileDashboardPreferencesRepository(join(userDataPath, DASHBOARD_FILE_NAME))
   const trackedAchievements = createFileTrackedAchievementsRepository(join(userDataPath, TRACKED_ACHIEVEMENTS_FILE_NAME))
   const notesRepository = createFileNotesRepository(join(userDataPath, NOTES_FILE_NAME))
+  const mapCompletionRepository = createFileMapCompletionRepository(join(userDataPath, MAP_COMPLETION_FILE_NAME))
   const accountService = createAccountService({
     repository: createFileAccountRepository(join(userDataPath, ACCOUNTS_FILE_NAME)),
     gw2Client,
@@ -135,12 +141,14 @@ app.whenReady().then(() => {
       dailyFractalsService.clear(accountId)
       weeklyRaidsService.clear(accountId)
       achievementService.clear(accountId)
+      charactersService.clear(accountId)
       await trackerStateRepository.delete(accountId)
       await historyRepository.delete(accountId)
       await inventoryCache.delete(accountId)
       await dashboardPreferences.delete(accountId)
       await trackedAchievements.delete(accountId)
       await notesRepository.delete(accountId)
+      await mapCompletionRepository.delete(accountId)
     }
   })
   const progressService = createProgressService({
@@ -174,6 +182,13 @@ app.whenReady().then(() => {
     itemDetails
   })
 
+  const charactersService = createCharactersService({
+    gw2Client,
+    getApiKey: accountService.getApiKey,
+    gameData: createCharacterGameData({ gw2Client }),
+    itemDetails
+  })
+
   const isTrustedSender = createSenderValidator(RENDERER_INDEX_PATH, DEV_SERVER_URL)
   registerAccountHandlers(accountService, isTrustedSender)
   const wikiContentService = createWikiContentService({
@@ -190,6 +205,7 @@ app.whenReady().then(() => {
   registerRaidsHandlers(weeklyRaidsService, isTrustedSender)
   registerDashboardHandlers({ accountService, preferencesRepository: dashboardPreferences }, isTrustedSender)
   registerNotesHandlers({ accountService, notesRepository }, isTrustedSender)
+  registerCharacterHandlers({ accountService, charactersService, mapCompletionRepository }, isTrustedSender)
   registerAchievementHandlers(
     { accountService, achievementService, trackedRepository: trackedAchievements },
     isTrustedSender

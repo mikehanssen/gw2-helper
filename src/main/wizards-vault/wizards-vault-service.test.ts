@@ -79,6 +79,17 @@ describe('createWizardsVaultService', () => {
     expect(getWizardsVaultDaily).toHaveBeenCalledTimes(2)
   })
 
+  it('test_getOverview_afterDailyReset_refetchesEvenWithinTtl', async () => {
+    let now = new Date('2026-11-30T23:58:00.000Z')
+    const { service, getWizardsVaultDaily } = buildService(() => now)
+
+    await service.getOverview('a')
+    now = new Date('2026-12-01T00:00:30.000Z')
+    await service.getOverview('a')
+
+    expect(getWizardsVaultDaily).toHaveBeenCalledTimes(2)
+  })
+
   it('test_clear_dropsAccountCache', async () => {
     const { service, getWizardsVaultDaily } = buildService()
 

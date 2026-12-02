@@ -38,3 +38,14 @@ export function countdown(target: Date, now: Date): string {
   if (hours >= HOURS_PER_DAY) return `${Math.floor(hours / HOURS_PER_DAY)}d ${hours % HOURS_PER_DAY}h`
   return `${hours}h ${minutes % MINUTES_PER_HOUR}m`
 }
+
+/** Compact time until `target` for short waits: "8m", "1h 5m". */
+export function shortCountdown(target: Date, now: Date): string {
+  const minutes = Math.max(0, Math.ceil((target.getTime() - now.getTime()) / 60_000))
+  const hours = Math.floor(minutes / MINUTES_PER_HOUR)
+  return hours > 0 ? `${hours}h ${minutes % MINUTES_PER_HOUR}m` : `${minutes}m`
+}
+
+export function formatClockTime(date: Date): string {
+  return date.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' })
+}

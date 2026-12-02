@@ -6,6 +6,7 @@ import type {
   TrackedAchievements
 } from '@shared/achievements.ts'
 import type { BankContents } from '@shared/bank.ts'
+import type { CharacterDetail, CharacterOverview, StoryJournal } from '@shared/characters.ts'
 import type { DailyFractals } from '@shared/fractals.ts'
 import type { WeeklyRaids } from '@shared/raids.ts'
 import type { DashboardPreferences, DashboardWidgetId } from '@shared/dashboard.ts'
@@ -17,7 +18,7 @@ import type { WalletOverview } from '@shared/wallet.ts'
 import type { WizardsVaultOverview } from '@shared/wizards-vault.ts'
 import type { EtaSettings, ProgressSnapshot, SetId, TrackerState, Weight } from '@shared/legendary/tracker-types.ts'
 import type { Notes, NoteKey } from '@shared/notes.ts'
-import type { WikiArticle, WikiBounds, WikiState } from '@shared/wiki.ts'
+import type { WikiArticle, WikiBounds, WikiSearchResult, WikiState } from '@shared/wiki.ts'
 
 /** Envelope returned by every IPC call so the renderer handles errors uniformly. */
 export type IpcResult<T> =
@@ -44,6 +45,7 @@ export const IPC_CHANNELS = {
   wikiForward: 'wiki:forward',
   wikiOpenInBrowser: 'wiki:openInBrowser',
   wikiArticle: 'wiki:article',
+  wikiSearch: 'wiki:search',
   /** Main → renderer push of the panel's navigation state. */
   wikiState: 'wiki:state',
   inventoryIndex: 'inventory:index',
@@ -62,8 +64,16 @@ export const IPC_CHANNELS = {
   achievementsTracked: 'achievements:tracked',
   achievementsSetTracked: 'achievements:setTracked',
   notesGet: 'notes:get',
-  notesSet: 'notes:set'
+  notesSet: 'notes:set',
+  charactersOverview: 'characters:overview',
+  charactersDetail: 'characters:detail',
+  charactersStoryJournal: 'characters:storyJournal',
+  charactersMapCompletion: 'characters:mapCompletion',
+  charactersSetMapCompleted: 'characters:setMapCompleted'
 } as const
+
+/** Completed map IDs per character name. */
+export type MapCompletionState = Record<string, number[]>
 
 /** API exposed on `window.gwHelper` by the preload script. */
 export interface GwHelperApi {
@@ -142,6 +152,28 @@ export interface GwHelperApi {
       isTracked: boolean
     }) => Promise<IpcResult<TrackedAchievements>>
   }
+  characters: {
+    /** Every character with overview statistics; cached for 5 minutes unless `force`. */
+    getOverview: (input: { accountId: string; force: boolean }) => Promise<IpcResult<CharacterOverview>>
+    getDetail: (input: {
+      accountId: string
+      characterName: string
+      force: boolean
+    }) => Promise<IpcResult<CharacterDetail>>
+    getStoryJournal: (input: {
+      accountId: string
+      characterName: string
+      force: boolean
+    }) => Promise<IpcResult<StoryJournal>>
+    /** Hand-ticked map completion, saved per account; the API has no completion data. */
+    getMapCompletion: (accountId: string) => Promise<IpcResult<MapCompletionState>>
+    setMapCompleted: (input: {
+      accountId: string
+      characterName: string
+      mapId: number
+      isCompleted: boolean
+    }) => Promise<IpcResult<MapCompletionState>>
+  }
   /** Free-text notes per step, collection item and achievement, saved per account. */
   notes: {
     get: (accountId: string) => Promise<IpcResult<Notes>>
@@ -158,6 +190,8 @@ export interface GwHelperApi {
     openInBrowser: () => Promise<IpcResult<null>>
     /** A page's parser output (untrusted HTML), fetched by the main process and cached for an hour. */
     getArticle: (wikiPath: string) => Promise<IpcResult<WikiArticle>>
+    /** Page titles and full-text matches for free text, fetched by the main process and cached for ten minutes. */
+    search: (query: string) => Promise<IpcResult<WikiSearchResult[]>>
     /** Returns an unsubscribe function. */
     onState: (listener: (state: WikiState) => void) => () => void
   }

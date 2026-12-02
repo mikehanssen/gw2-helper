@@ -1,9 +1,11 @@
+import type { CharacterSection } from '@shared/characters.ts'
 import type { SetId } from '@shared/legendary/tracker-types.ts'
 
 export type SettingsTab = 'accounts' | 'sync' | 'appearance'
 
 export type Route =
   | { name: 'home' }
+  | { name: 'event-timers' }
   | { name: 'goal'; setId: SetId }
   | { name: 'wallet' }
   | { name: 'materials' }
@@ -11,6 +13,8 @@ export type Route =
   | { name: 'bank' }
   /** Without `categoryId` the page opens the first category; `achievementId` highlights a row. */
   | { name: 'achievements'; categoryId?: number; achievementId?: number }
+  /** Without `characterName` the page lists every character; with it, that character's `section` (default equipment). */
+  | { name: 'characters'; characterName?: string; section?: CharacterSection }
   | { name: 'settings'; tab: SettingsTab }
 
 export const HOME_ROUTE: Route = { name: 'home' }
@@ -19,6 +23,9 @@ export function isSameRoute(a: Route, b: Route): boolean {
   if (a.name !== b.name) return false
   if (a.name === 'goal' && b.name === 'goal') return a.setId === b.setId
   if (a.name === 'settings' && b.name === 'settings') return a.tab === b.tab
+  if (a.name === 'characters' && b.name === 'characters') {
+    return a.characterName === b.characterName && a.section === b.section
+  }
   if (a.name === 'achievements' && b.name === 'achievements') {
     return a.categoryId === b.categoryId && a.achievementId === b.achievementId
   }

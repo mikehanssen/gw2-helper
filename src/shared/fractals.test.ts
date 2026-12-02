@@ -15,8 +15,8 @@ describe('groupDailyFractals', () => {
     const grouped = groupDailyFractals(TODAY, new Set([8037]))
 
     expect(grouped.recommended).toEqual([
-      { achievementId: 2362, isDone: false, scale: 1 },
-      { achievementId: 8037, isDone: true, scale: 50 }
+      { achievementId: 2362, isDone: false, scale: 1, name: 'Volcanic' },
+      { achievementId: 8037, isDone: true, scale: 50, name: 'Lonely Tower' }
     ])
   })
 
@@ -44,7 +44,13 @@ describe('groupDailyFractals', () => {
   it('test_groupDailyFractals_hyphenInsteadOfEmDash_isRecommended', () => {
     const grouped = groupDailyFractals([{ id: 1, name: 'Daily Recommended Fractal - Scale 70' }], new Set())
 
-    expect(grouped.recommended).toEqual([{ achievementId: 1, isDone: false, scale: 70 }])
+    expect(grouped.recommended).toEqual([{ achievementId: 1, isDone: false, scale: 70, name: 'Kinfall' }])
+  })
+
+  it('test_groupDailyFractals_unknownScale_hasNullName', () => {
+    const grouped = groupDailyFractals([{ id: 1, name: 'Daily Recommended Fractal—Scale 150' }], new Set())
+
+    expect(grouped.recommended).toEqual([{ achievementId: 1, isDone: false, scale: 150, name: null }])
   })
 })
 

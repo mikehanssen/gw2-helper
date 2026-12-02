@@ -90,9 +90,130 @@ describe('createGw2Client', () => {
   it('test_getCharacters_missingCraftingAndBags_defaultsToEmpty', async () => {
     const fetchMock = vi.fn<typeof fetch>().mockResolvedValue(jsonResponse([{ name: 'Test Character', level: 80 }]))
 
-    await expect(createGw2Client(fetchMock).getCharacters(VALID_API_KEY)).resolves.toEqual([
-      { name: 'Test Character', crafting: [], bags: [], equipment: [] }
+    await expect(createGw2Client(fetchMock).getCharacters(VALID_API_KEY)).resolves.toMatchObject([
+      { name: 'Test Character', level: 80, crafting: [], bags: [], equipment: [], build_tabs: [], equipment_tabs: [] }
     ])
+  })
+
+  it('test_getCharacters_fullResponse_parsesTabsBagsAndCore', async () => {
+    const fetchMock = vi.fn<typeof fetch>().mockResolvedValue(
+      jsonResponse([
+        {
+          name: 'Test Character',
+          race: 'Sylvari',
+          profession: 'Necromancer',
+          level: 80,
+          guild: 'guild-guid',
+          age: 3600,
+          deaths: 2,
+          backstory: ['7-54'],
+          bags: [{ id: 8932, size: 20, inventory: [null, { id: 1, count: 2, binding: 'Account' }] }],
+          build_tabs: [{ tab: 1, is_active: true, build: { name: 'Raid', profession: 'Necromancer' } }],
+          equipment_tabs: [{ tab: 1, name: '', is_active: true, equipment: [{ id: 5, slot: 'Coat' }] }]
+        }
+      ])
+    )
+
+    const [character] = await createGw2Client(fetchMock).getCharacters(VALID_API_KEY)
+
+    expect(character).toMatchObject({ race: 'Sylvari', guild: 'guild-guid', deaths: 2, backstory: ['7-54'] })
+    expect(character?.bags?.[0]?.inventory[1]).toMatchObject({ id: 1, count: 2, binding: 'Account', upgrades: [] })
+    expect(character?.build_tabs[0]?.build.skills).toEqual({ heal: null, utilities: [], elite: null })
+    expect(character?.equipment_tabs[0]?.equipment[0]).toMatchObject({ id: 5, slot: 'Coat', infusions: [] })
+  })
+
+  it('test_getCharacters_nullsInsteadOfAbsentFields_parse', async () => {
+    const fetchMock = vi.fn<typeof fetch>().mockResolvedValue(
+      jsonResponse([
+        {
+          name: 'Test Ranger',
+          guild: null,
+          title: null,
+          crafting: null,
+          equipment: [{ id: 1, slot: 'Coat', skin: null, stats: null, upgrades: null, dyes: [null, null, null, null] }],
+          build_tabs: [
+            {
+              tab: 1,
+              is_active: true,
+              build: {
+                name: null,
+                profession: 'Ranger',
+                specializations: [{ id: 5, traits: [1, null, 3] }, null, { id: null, traits: null }],
+                skills: { heal: null, utilities: null, elite: null },
+                aquatic_skills: null,
+                legends: null,
+                aquatic_legends: null,
+                pets: { terrestrial: [59, null], aquatic: null }
+              }
+            }
+          ]
+        }
+      ])
+    )
+
+    const [character] = await createGw2Client(fetchMock).getCharacters(VALID_API_KEY)
+
+    expect(character).toMatchObject({ guild: null, title: null, crafting: [] })
+    expect(character?.equipment[0]).toMatchObject({ id: 1, skin: undefined, stats: undefined, upgrades: [] })
+    expect(character?.build_tabs[0]?.build).toMatchObject({
+      name: '',
+      specializations: [{ id: 5 }, { id: null, traits: [] }, { id: null, traits: [] }],
+      skills: { heal: null, utilities: [], elite: null },
+      legends: [],
+      pets: { terrestrial: [59, null], aquatic: [] }
+    })
+  })
+
+  it('test_getCharacters_malformedTabOrSlot_keepsTheRest', async () => {
+    const fetchMock = vi.fn<typeof fetch>().mockResolvedValue(
+      jsonResponse([
+        {
+          name: 'Test Character',
+          bags: [{ id: 8932, size: 2, inventory: [{ id: 7, count: 3, upgrades: 'broken' }, { id: 'broken' }] }],
+          build_tabs: [{ tab: 'broken' }, { tab: 2, build: { profession: 'Guardian' } }]
+        }
+      ])
+    )
+
+    const [character] = await createGw2Client(fetchMock).getCharacters(VALID_API_KEY)
+
+    expect(character?.bags?.[0]?.inventory).toEqual([{ id: 7, count: 3, upgrades: [], infusions: [], dyes: [] }, null])
+    expect(character?.build_tabs.map((tab) => tab.tab)).toEqual([2])
+  })
+
+  it('test_characterEndpoints_encodeNamesAndIds', async () => {
+    const fetchMock = vi.fn<typeof fetch>().mockImplementation(async (url) =>
+      String(url).includes('/guild/') ? jsonResponse({ id: 'g/1', name: 'Guild', tag: 'TAG' }) : jsonResponse([])
+    )
+    const client = createGw2Client(fetchMock)
+
+    await client.getCharacterQuests(VALID_API_KEY, 'Spirit Test')
+    await client.getGuild('g/1')
+    await client.getBackstoryAnswers(['7-54', '12-75'])
+    await client.getBackstoryAnswers([])
+
+    expect(fetchMock.mock.calls.map(([url]) => String(url).replace('https://api.guildwars2.com/v2', ''))).toEqual([
+      '/characters/Spirit%20Test/quests',
+      '/guild/g%2F1',
+      '/backstory/answers?ids=7-54,12-75'
+    ])
+  })
+
+  it('test_getBackstoryAnswers_allInvalid_returnsEmpty', async () => {
+    const fetchMock = vi.fn<typeof fetch>().mockResolvedValue(jsonResponse({ text: 'all ids provided are invalid' }, 404))
+
+    await expect(createGw2Client(fetchMock).getBackstoryAnswers(['0-0'])).resolves.toEqual([])
+  })
+
+  it('test_getProfessions_skillsByPalette_parsesPairs', async () => {
+    const fetchMock = vi
+      .fn<typeof fetch>()
+      .mockResolvedValue(jsonResponse([{ id: 'Ranger', name: 'Ranger', code: 4, skills_by_palette: [[1, 12343]] }]))
+
+    await expect(createGw2Client(fetchMock).getProfessions()).resolves.toMatchObject([
+      { id: 'Ranger', code: 4, skills_by_palette: [[1, 12343]] }
+    ])
+    expect(String(fetchMock.mock.calls[0]?.[0])).toBe('https://api.guildwars2.com/v2/professions?ids=all')
   })
 
   it('test_getMaterials_bindingAndExtraFields_keepCategory', async () => {

@@ -36,7 +36,10 @@ describe('registerWikiHandlers', () => {
     handlers.clear()
     panel = buildPanel()
     isTrusted = true
-    content = { getArticle: vi.fn(async (path: string) => ({ title: path, html: '<p>Hi</p>' })) }
+    content = {
+      getArticle: vi.fn(async (path: string) => ({ title: path, html: '<p>Hi</p>' })),
+      search: vi.fn(async (query: string) => [{ title: query, path: query, snippet: '' }])
+    }
     registerWikiHandlers(() => panel, content, () => isTrusted)
   })
 
@@ -103,5 +106,17 @@ describe('registerWikiHandlers', () => {
       success: false,
       error: 'This page does not exist on the wiki.'
     })
+  })
+
+  it('test_search_validQuery_isTrimmedAndSearched', async () => {
+    await expect(invoke(IPC_CHANNELS.wikiSearch, '  mystic coin ')).resolves.toMatchObject({ success: true })
+    expect(content.search).toHaveBeenCalledWith('mystic coin')
+  })
+
+  it('test_search_tooShortOrNotText_isRejectedWithoutFetching', async () => {
+    for (const input of ['a', '   ', 'x'.repeat(101), 42, null]) {
+      await expect(invoke(IPC_CHANNELS.wikiSearch, input)).resolves.toMatchObject({ success: false })
+    }
+    expect(content.search).not.toHaveBeenCalled()
   })
 })

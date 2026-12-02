@@ -27,6 +27,7 @@ function DailyFractalsCard({ daily, now }: Readonly<{ daily: DailyFractals; now:
             {daily.recommended.map((entry) => (
               <li key={entry.achievementId} className={entry.isDone ? 'chip chip--done' : 'chip'}>
                 Scale {entry.scale}
+                {entry.name && ` · ${entry.name}`}
                 <span className="visually-hidden">{entry.isDone ? ', done' : ', not done'}</span>
               </li>
             ))}

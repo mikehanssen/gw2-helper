@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest'
 import type { TrackedIds } from '@shared/legendary/sets/index.ts'
 import { createProgressService } from '@main/legendary/progress-service.ts'
-import { VALID_API_KEY, buildGw2Client } from '@main/test-fixtures.ts'
+import { VALID_API_KEY, buildBagSlot, buildEquipmentItem, buildGw2Character, buildGw2Client } from '@main/test-fixtures.ts'
 
 const TRACKED: TrackedIds = {
   items: new Set([1, 2]),
@@ -30,8 +30,8 @@ describe('createProgressService', () => {
       getBank: async () => [{ id: 1, count: 2 }, null],
       getSharedInventory: async () => [null, { id: 2, count: 1 }],
       getCharacters: async () => [
-        { name: 'A', crafting: [], bags: [{ inventory: [{ id: 1, count: 3 }, null] }, null], equipment: [] },
-        { name: 'B', crafting: [], bags: null, equipment: [{ id: 2 }, { id: 999 }] }
+        buildGw2Character({ name: 'A', bags: [{ id: 1, size: 2, inventory: [buildBagSlot(1, 3), null] }, null] }),
+        buildGw2Character({ name: 'B', bags: null, equipment: [buildEquipmentItem(2), buildEquipmentItem(999)] })
       ]
     })
 
@@ -55,8 +55,8 @@ describe('createProgressService', () => {
         { id: 5, count: 1 }
       ],
       getCharacters: async () => [
-        { name: 'A', crafting: [{ discipline: 'Armorsmith', rating: 400 }], bags: [], equipment: [] },
-        { name: 'B', crafting: [{ discipline: 'Armorsmith', rating: 500 }], bags: [], equipment: [] }
+        buildGw2Character({ name: 'A', crafting: [{ discipline: 'Armorsmith', rating: 400, active: true }] }),
+        buildGw2Character({ name: 'B', crafting: [{ discipline: 'Armorsmith', rating: 500, active: true }] })
       ]
     })
 

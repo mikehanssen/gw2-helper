@@ -9,6 +9,9 @@ interface WikiContextValue {
   isOpen: boolean
   open: (url: string) => void
   close: () => void
+  /** True while a modal overlay covers the app; the native wiki view would otherwise draw on top of it. */
+  isObscured: boolean
+  setIsObscured: (isObscured: boolean) => void
 }
 
 const WikiContext = createContext<WikiContextValue | null>(null)
@@ -16,6 +19,7 @@ const WikiContext = createContext<WikiContextValue | null>(null)
 export function WikiProvider({ children }: Readonly<{ children: ReactNode }>) {
   const [state, setState] = useState<WikiState>(CLOSED_WIKI_STATE)
   const [isRequested, setIsRequested] = useState(false)
+  const [isObscured, setIsObscured] = useState(false)
 
   useEffect(() => window.gwHelper.wiki.onState(setState), [])
 
@@ -29,7 +33,10 @@ export function WikiProvider({ children }: Readonly<{ children: ReactNode }>) {
     void window.gwHelper.wiki.close()
   }, [])
 
-  const value = useMemo(() => ({ state, isOpen: isRequested || state.isOpen, open, close }), [state, isRequested, open, close])
+  const value = useMemo(
+    () => ({ state, isOpen: isRequested || state.isOpen, open, close, isObscured, setIsObscured }),
+    [state, isRequested, open, close, isObscured]
+  )
   return <WikiContext value={value}>{children}</WikiContext>
 }
 

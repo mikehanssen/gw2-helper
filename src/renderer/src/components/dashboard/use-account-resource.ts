@@ -3,6 +3,9 @@ import { toErrorMessage } from '@renderer/session/to-error-message.ts'
 import { unwrap } from '@renderer/session/unwrap.ts'
 import type { IpcResult } from '@shared/ipc.ts'
 
+/** Matches the main-process cache TTL, so most polls are served from cache without an API call. */
+const POLL_INTERVAL_MS = 5 * 60 * 1000
+
 export interface AccountResourceState<T> {
   data: T | null
   isLoading: boolean
@@ -45,7 +48,11 @@ export function useAccountResource<T>(
   )
 
   useEffect(() => {
-    if (isEnabled && accountId) void load(false)
+    if (!isEnabled || !accountId) return
+    void load(false)
+    // The dashboard stays open while playing, so keep progress current without a manual refresh.
+    const timer = window.setInterval(() => void load(false), POLL_INTERVAL_MS)
+    return () => window.clearInterval(timer)
   }, [isEnabled, accountId, load])
 
   const refresh = useCallback(() => void load(true), [load])

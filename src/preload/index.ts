@@ -56,6 +56,13 @@ const api: GwHelperApi = {
     getTracked: (accountId) => ipcRenderer.invoke(IPC_CHANNELS.achievementsTracked, accountId),
     setTracked: (input) => ipcRenderer.invoke(IPC_CHANNELS.achievementsSetTracked, input)
   },
+  characters: {
+    getOverview: (input) => ipcRenderer.invoke(IPC_CHANNELS.charactersOverview, input),
+    getDetail: (input) => ipcRenderer.invoke(IPC_CHANNELS.charactersDetail, input),
+    getStoryJournal: (input) => ipcRenderer.invoke(IPC_CHANNELS.charactersStoryJournal, input),
+    getMapCompletion: (accountId) => ipcRenderer.invoke(IPC_CHANNELS.charactersMapCompletion, accountId),
+    setMapCompleted: (input) => ipcRenderer.invoke(IPC_CHANNELS.charactersSetMapCompleted, input)
+  },
   notes: {
     get: (accountId) => ipcRenderer.invoke(IPC_CHANNELS.notesGet, accountId),
     set: (input) => ipcRenderer.invoke(IPC_CHANNELS.notesSet, input)
@@ -68,6 +75,7 @@ const api: GwHelperApi = {
     forward: () => ipcRenderer.invoke(IPC_CHANNELS.wikiForward),
     openInBrowser: () => ipcRenderer.invoke(IPC_CHANNELS.wikiOpenInBrowser),
     getArticle: (wikiPath) => ipcRenderer.invoke(IPC_CHANNELS.wikiArticle, wikiPath),
+    search: (query) => ipcRenderer.invoke(IPC_CHANNELS.wikiSearch, query),
     onState: (listener) => {
       // Only the state object crosses the bridge, never the IPC event (it exposes `sender`).
       const handler = (_event: Electron.IpcRendererEvent, state: WikiState) => listener(state)

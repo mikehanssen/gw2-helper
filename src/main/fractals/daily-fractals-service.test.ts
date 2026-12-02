@@ -34,7 +34,7 @@ describe('createDailyFractalsService', () => {
     expect(getAccountAchievementsByIds).toHaveBeenCalledWith(VALID_API_KEY, [1, 2])
     expect(daily.fetchedAt).toBe(START.toISOString())
     expect(daily.fractals).toEqual([{ name: 'Nightmare', tiers: [{ achievementId: 1, isDone: true, tier: 4 }] }])
-    expect(daily.recommended).toEqual([{ achievementId: 2, isDone: false, scale: 70 }])
+    expect(daily.recommended).toEqual([{ achievementId: 2, isDone: false, scale: 70, name: 'Kinfall' }])
   })
 
   it('test_getDaily_withinTtl_isCached', async () => {

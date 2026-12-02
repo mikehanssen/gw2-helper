@@ -1,3 +1,4 @@
+import { nextDailyReset, nextWeeklyReset } from '@shared/legendary/eta/reset.ts'
 import type { WizardsVaultMeta, WizardsVaultOverview, WizardsVaultPeriod } from '@shared/wizards-vault.ts'
 import type { Gw2Client } from '@main/gw2/gw2-client.ts'
 import type { WizardsVaultProgress } from '@main/gw2/gw2-schemas.ts'
@@ -76,7 +77,9 @@ export function createWizardsVaultService({
       const cached = overviews.get(accountId)
       if (!options.force && cached && cached.expiresAt > now().getTime()) return cached.value
       const value = await build(accountId)
-      overviews.set(accountId, { value, expiresAt: now().getTime() + ttlMs })
+      // Never serve the previous period's objectives after a reset, even inside the TTL.
+      const nextReset = Math.min(nextDailyReset(now()).getTime(), nextWeeklyReset(now()).getTime())
+      overviews.set(accountId, { value, expiresAt: Math.min(now().getTime() + ttlMs, nextReset) })
       return value
     },
     clear: (accountId) => {

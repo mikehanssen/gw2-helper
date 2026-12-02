@@ -237,12 +237,17 @@
 }
 
 .top-bar {
+  /* Stays put while the page scrolls; below the wiki overlay (z-index 10) on narrow windows. */
+  position: sticky;
+  top: 0;
+  z-index: 5;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 12px;
   padding: 14px var(--page-padding);
   border-bottom: 1px solid var(--divider);
+  background: var(--bg);
 }
 
 .top-bar-spacer {

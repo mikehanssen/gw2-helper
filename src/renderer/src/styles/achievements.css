@@ -39,7 +39,7 @@
 /* Category nav */
 .achievement-nav {
   position: sticky;
-  top: 16px;
+  top: calc(var(--top-bar-height, 0px) + 16px);
   max-height: calc(100vh - 140px);
   overflow-y: auto;
   padding: 6px 0;

@@ -41,6 +41,16 @@
   /* materials / currency */
   --gold: #e7b65c;
 
+  /* item rarity (in-game colours, Legendary lifted for contrast on dark surfaces) */
+  --rarity-junk: #aaaaaa;
+  --rarity-basic: #e8eaf0;
+  --rarity-fine: #62a4da;
+  --rarity-masterwork: #1a9306;
+  --rarity-rare: #fcd00b;
+  --rarity-exotic: #ffa405;
+  --rarity-ascended: #fb3e8d;
+  --rarity-legendary: #a35cf2;
+
   /* done */
   --done: #6fd3c1;
   --done-bg: #18232a;
@@ -49,6 +59,7 @@
 
   /* destructive — only for Remove account */
   --danger: #f2a397;
+  --now: #e5484d; /* current-time marker on timelines */
 
   /* track for empty bars */
   --track: #262b36;

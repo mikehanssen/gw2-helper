@@ -1,0 +1,228 @@
+/* Timeline: one bar per map, like the wiki's event timer */
+.timeline {
+  --label-width: 180px;
+  --row-height: 54px;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.timeline-period-nav {
+  display: flex;
+  gap: 6px;
+}
+
+.timeline-axis {
+  position: sticky;
+  top: var(--top-bar-height, 0px);
+  z-index: 3;
+  display: grid;
+  grid-template-columns: var(--label-width) minmax(0, 1fr);
+  height: 44px;
+  margin-bottom: -8px;
+  background: var(--bg);
+  border-bottom: 1px solid var(--divider);
+}
+
+.timeline-ticks {
+  position: relative;
+}
+
+.timeline-tick,
+.timeline-next-label,
+.timeline-now-label {
+  position: absolute;
+  bottom: 0;
+  padding: 0 0 8px 6px;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.timeline-tick {
+  height: 22px;
+  border-left: 1px solid var(--border-strong);
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
+.timeline-next-label {
+  bottom: auto;
+  top: 2px;
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: var(--surface-2);
+  color: var(--text-faint);
+  font-size: 11px;
+}
+
+.timeline-now-label {
+  bottom: auto;
+  top: 2px;
+  z-index: 1;
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: var(--now);
+  color: var(--on-accent);
+  font-size: 11px;
+  font-weight: 700;
+  transform: translateX(-50%);
+}
+
+.timeline-category {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.timeline-category-title {
+  margin-bottom: 4px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--divider);
+  font-family: var(--font-display);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: hsl(var(--hue) 55% 72%);
+}
+
+.timeline-row {
+  display: grid;
+  grid-template-columns: var(--label-width) minmax(0, 1fr);
+  align-items: center;
+}
+
+.timeline-row-label {
+  padding-right: 14px;
+  font-size: 13px;
+  font-weight: 600;
+  text-align: right;
+  color: var(--text-2);
+}
+
+.timeline-track {
+  position: relative;
+  height: var(--row-height);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-radius: var(--radius-sm);
+  background: hsl(var(--hue) 22% 13%);
+  overflow: hidden;
+}
+
+.timeline-segment {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 2px;
+  min-width: 0;
+  padding: 0 8px;
+  border-right: 1px solid var(--bg);
+  background: hsl(var(--hue) 42% 27%);
+  overflow: hidden;
+}
+
+.timeline-segment--alt {
+  background: hsl(var(--hue) 42% 22%);
+}
+
+.timeline-segment--active {
+  background: hsl(var(--hue) 55% 33%);
+  box-shadow: inset 0 0 0 1px hsl(var(--hue) 70% 62%);
+}
+
+.timeline-segment--past {
+  opacity: 0.55;
+}
+
+.timeline-segment-name,
+.timeline-chat-code {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.timeline-segment-name {
+  font-size: 13px;
+  font-weight: 500;
+  color: hsl(var(--hue) 80% 88%);
+}
+
+.timeline-chat-code {
+  align-self: flex-start;
+  max-width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: hsl(var(--hue) 30% 70%);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 11px;
+  cursor: copy;
+}
+
+.timeline-chat-code:hover {
+  color: var(--text);
+  text-decoration: underline;
+}
+
+/* Overlays span every row; positions are fractions of the track column. */
+.timeline-now,
+.timeline-next-period {
+  position: absolute;
+  top: 44px;
+  bottom: 0;
+  pointer-events: none;
+}
+
+.timeline-now {
+  left: calc(var(--label-width) + (100% - var(--label-width)) * var(--now-position));
+  z-index: 2;
+  width: 2px;
+  margin-left: -1px;
+  background: var(--now);
+}
+
+.timeline-next-period {
+  left: calc(var(--label-width) + (100% - var(--label-width)) * var(--next-position));
+  right: 0;
+  z-index: 1;
+  border-left: 1px solid var(--border-strong);
+  background: rgb(14 16 20 / 0.55);
+}
+
+@media (max-width: 800px) {
+  .timeline {
+    --label-width: 110px;
+  }
+}
+
+/* Top bar */
+.next-boss {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  padding: 0 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  color: var(--text-muted);
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.next-boss:hover {
+  border-color: var(--border-strong);
+  color: var(--text);
+}
+
+.next-boss strong {
+  color: var(--text-2);
+  font-weight: 600;
+}
