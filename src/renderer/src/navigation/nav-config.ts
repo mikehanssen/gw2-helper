@@ -1,4 +1,4 @@
-import { Backpack, Coins, Gem, House, Shield, Timer, Trophy, Users, Vault } from 'lucide-react'
+import { Backpack, BadgeCheck, Coins, Flame, Gem, House, Shield, Timer, Trophy, Users, Vault } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import type { Route } from '@renderer/navigation/routes.ts'
 import { LEGENDARY_SETS } from '@shared/legendary/sets/index.ts'
@@ -52,6 +52,13 @@ export const NAV_GROUPS: readonly NavGroupConfig[] = [
         badge: String(legendaryArmorChildren.length),
         children: legendaryArmorChildren
       },
+      {
+        id: 'dragon-response-missions',
+        label: 'Dragon Response Mission',
+        icon: Flame,
+        route: { name: 'dragon-response-missions' },
+        status: 'ready'
+      },
       { id: ACHIEVEMENTS_NAV_ID, label: 'Achievements', icon: Trophy, route: { name: 'achievements' }, status: 'ready' }
     ]
   },
@@ -71,5 +78,10 @@ export const NAV_GROUPS: readonly NavGroupConfig[] = [
       { id: 'bank', label: 'Bank', icon: Vault, route: { name: 'bank' }, status: 'ready' },
       { id: 'characters', label: 'Characters', icon: Users, route: { name: 'characters' }, status: 'ready' }
     ]
+  },
+  {
+    id: 'third-party',
+    label: 'Third-party',
+    items: [{ id: 'killproof', label: 'killproof.me', icon: BadgeCheck, route: { name: 'killproof' }, status: 'ready' }]
   }
 ]

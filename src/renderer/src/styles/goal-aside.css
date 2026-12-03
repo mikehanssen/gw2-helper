@@ -170,3 +170,48 @@
 .shopping-price {
   min-height: 40px;
 }
+
+/* Envoy raid boss objectives */
+.envoy-bosses-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 16px;
+}
+
+.envoy-bosses-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+}
+
+.envoy-bosses {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.envoy-boss {
+  padding: 7px 0;
+  border-top: 1px solid var(--divider);
+}
+
+.envoy-boss--done .envoy-boss-name {
+  color: var(--text-muted);
+}
+
+.envoy-boss-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.envoy-boss-name {
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.envoy-boss-objective {
+  margin: 2px 0 0;
+}

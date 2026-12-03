@@ -8,9 +8,11 @@ import { AchievementsPage } from '@renderer/pages/achievements-page.tsx'
 import { BankPage } from '@renderer/pages/bank-page.tsx'
 import { CharacterDetailPage } from '@renderer/pages/character-detail-page.tsx'
 import { CharactersPage } from '@renderer/pages/characters-page.tsx'
+import { DragonResponseMissionsPage } from '@renderer/pages/dragon-response-missions-page.tsx'
 import { EventTimersPage } from '@renderer/pages/event-timers-page.tsx'
 import { GoalPage } from '@renderer/pages/goal-page.tsx'
 import { HomePage } from '@renderer/pages/home-page.tsx'
+import { KillproofPage } from '@renderer/pages/killproof-page.tsx'
 import { LegendaryArmoryPage } from '@renderer/pages/legendary-armory-page.tsx'
 import { MaterialsPage } from '@renderer/pages/materials-page.tsx'
 import { SettingsPage } from '@renderer/pages/settings-page.tsx'
@@ -29,12 +31,16 @@ function CurrentPage() {
     case 'goal':
       // Keyed so per-goal UI state (open phases, selected chip) resets when switching sets.
       return <GoalPage key={route.setId} setId={route.setId} />
+    case 'dragon-response-missions':
+      return <DragonResponseMissionsPage />
     case 'wallet':
       return <WalletPage />
     case 'materials':
       return <MaterialsPage />
     case 'legendary-armory':
       return <LegendaryArmoryPage />
+    case 'killproof':
+      return <KillproofPage />
     case 'bank':
       return <BankPage />
     case 'characters':

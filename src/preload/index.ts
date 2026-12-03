@@ -46,6 +46,9 @@ const api: GwHelperApi = {
   raids: {
     getWeekly: (input) => ipcRenderer.invoke(IPC_CHANNELS.raidsWeekly, input)
   },
+  killproof: {
+    getProfile: (input) => ipcRenderer.invoke(IPC_CHANNELS.killproofProfile, input)
+  },
   dashboard: {
     getPreferences: (accountId) => ipcRenderer.invoke(IPC_CHANNELS.dashboardPreferences, accountId),
     setWidgetVisible: (input) => ipcRenderer.invoke(IPC_CHANNELS.dashboardSetWidgetVisible, input)

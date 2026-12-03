@@ -7,10 +7,12 @@ export type Route =
   | { name: 'home' }
   | { name: 'event-timers' }
   | { name: 'goal'; setId: SetId }
+  | { name: 'dragon-response-missions' }
   | { name: 'wallet' }
   | { name: 'materials' }
   | { name: 'legendary-armory' }
   | { name: 'bank' }
+  | { name: 'killproof' }
   /** Without `categoryId` the page opens the first category; `achievementId` highlights a row. */
   | { name: 'achievements'; categoryId?: number; achievementId?: number }
   /** Without `characterName` the page lists every character; with it, that character's `section` (default equipment). */

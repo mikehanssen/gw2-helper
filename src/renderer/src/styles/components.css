@@ -475,6 +475,7 @@
   font-size: 13px;
   line-height: 1.5;
   color: var(--text-2);
+  container-type: inline-size;
 }
 
 .wiki-article :is(h2, h3, h4) {
@@ -511,10 +512,91 @@
   color: inherit !important;
 }
 
-/* The wiki's own infobox floats right in a page layout; inline it reads better as a block. */
-.wiki-article .infobox {
-  float: none;
-  margin-bottom: 8px;
+.wiki-article-body > :last-child {
+  margin-bottom: 0;
+}
+
+/* Infobox sits to the right of the article text, as on the wiki itself. */
+.wiki-infobox {
+  float: right;
+  width: 260px;
+  max-width: 50%;
+  margin: 0 0 10px 14px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+}
+
+@container (max-width: 520px) {
+  .wiki-infobox {
+    float: none;
+    width: auto;
+    max-width: none;
+    margin: 0 0 10px;
+  }
+}
+
+.wiki-infobox-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 10px;
+  background: var(--accent-soft);
+  border-bottom: 1px solid var(--accent-border);
+}
+
+.wiki-infobox-title {
+  font-family: var(--font-display);
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.wiki-infobox-header img {
+  flex: none;
+  border-radius: var(--radius-sm);
+}
+
+.wiki-infobox-rows {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  margin: 0;
+  padding: 8px 10px;
+  row-gap: 4px;
+}
+
+.wiki-infobox-row {
+  display: contents;
+}
+
+.wiki-infobox-row dt {
+  padding-right: 10px;
+  border-right: 2px solid var(--accent-border);
+  font-weight: 600;
+  text-align: right;
+  color: var(--text);
+}
+
+.wiki-infobox-row dd {
+  margin: 0;
+  padding-left: 10px;
+  overflow-wrap: anywhere;
+}
+
+.wiki-infobox-row dt a {
+  color: inherit;
+}
+
+.wiki-infobox-row dd[data-rarity] {
+  font-weight: 600;
+  color: var(--rarity);
+}
+
+.wiki-infobox-row img {
+  width: 20px;
+  height: 20px;
 }
 
 .wiki-article-error {

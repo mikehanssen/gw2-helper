@@ -111,6 +111,8 @@
 }
 
 .character-stats {
+  /* Pin to the last column so cards without crafting disciplines keep the same layout */
+  grid-column: -2 / -1;
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 12px 20px;

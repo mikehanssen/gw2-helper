@@ -1,5 +1,6 @@
 import { join } from 'node:path'
 import { IPC_CHANNELS } from '@shared/ipc.ts'
+import { KILLPROOF_ORIGIN } from '@shared/killproof.ts'
 import { RELEASES_URL_PREFIX } from '@shared/updates.ts'
 import { app, BrowserWindow, shell } from 'electron'
 import { createFileAccountRepository } from '@main/accounts/account-repository.ts'
@@ -19,6 +20,7 @@ import { registerAchievementHandlers } from '@main/ipc/register-achievement-hand
 import { registerDashboardHandlers } from '@main/ipc/register-dashboard-handlers.ts'
 import { registerFractalsHandlers } from '@main/ipc/register-fractals-handlers.ts'
 import { registerRaidsHandlers } from '@main/ipc/register-raids-handlers.ts'
+import { registerKillproofHandlers } from '@main/ipc/register-killproof-handlers.ts'
 import { registerNotesHandlers } from '@main/ipc/register-notes-handlers.ts'
 import { registerCharacterHandlers } from '@main/ipc/register-character-handlers.ts'
 import { registerInventoryHandlers } from '@main/ipc/register-inventory-handlers.ts'
@@ -42,6 +44,7 @@ import { createCharactersService } from '@main/characters/characters-service.ts'
 import { createCharacterGameData } from '@main/characters/game-data.ts'
 import { createFileMapCompletionRepository } from '@main/characters/map-completion-repository.ts'
 import { createWeeklyRaidsService } from '@main/raids/weekly-raids-service.ts'
+import { createKillproofService } from '@main/killproof/killproof-service.ts'
 import { createMaterialStorageService } from '@main/materials/material-storage-service.ts'
 import { createBankService } from '@main/bank/bank-service.ts'
 import { createWikiContentService } from '@main/wiki/wiki-content-service.ts'
@@ -69,6 +72,7 @@ const WINDOW_SIZE = { width: 1100, height: 720, minWidth: 820, minHeight: 560 }
 const EXTERNAL_LINK_ALLOWLIST = [
   'https://account.arena.net',
   'https://wiki.guildwars2.com',
+  KILLPROOF_ORIGIN,
   RELEASES_URL_PREFIX.replace(/\/$/, '')
 ]
 
@@ -150,6 +154,7 @@ app.whenReady().then(() => {
       wizardsVaultService.clear(accountId)
       dailyFractalsService.clear(accountId)
       weeklyRaidsService.clear(accountId)
+      killproofService.clear(accountId)
       achievementService.clear(accountId)
       charactersService.clear(accountId)
       await trackerStateRepository.delete(accountId)
@@ -202,6 +207,14 @@ app.whenReady().then(() => {
   const isTrustedSender = createSenderValidator(RENDERER_INDEX_PATH, DEV_SERVER_URL)
   registerAccountHandlers(accountService, isTrustedSender)
   const userAgent = `GW-Helper/${app.getVersion()} (Guild Wars 2 desktop companion app)`
+  const killproofService = createKillproofService({
+    userAgent,
+    getAccountName: async (accountId) => {
+      const account = (await accountService.list()).find((summary) => summary.id === accountId)
+      if (!account) throw new Error('Account not found.')
+      return account.name
+    }
+  })
   const wikiContentService = createWikiContentService({ userAgent })
   registerWikiHandlers(() => wikiPanel, wikiContentService, isTrustedSender)
   registerInventoryHandlers(inventoryService, isTrustedSender)
@@ -212,6 +225,7 @@ app.whenReady().then(() => {
   registerWizardsVaultHandlers(wizardsVaultService, isTrustedSender)
   registerFractalsHandlers(dailyFractalsService, isTrustedSender)
   registerRaidsHandlers(weeklyRaidsService, isTrustedSender)
+  registerKillproofHandlers(killproofService, isTrustedSender)
   registerDashboardHandlers({ accountService, preferencesRepository: dashboardPreferences }, isTrustedSender)
   registerNotesHandlers({ accountService, notesRepository }, isTrustedSender)
   registerCharacterHandlers({ accountService, charactersService, mapCompletionRepository }, isTrustedSender)

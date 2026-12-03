@@ -1,0 +1,115 @@
+/* Dragon Response Missions */
+.drm-completion {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.drm-completion .section-head {
+  margin-bottom: 0;
+}
+
+.drm-completion-value {
+  font-family: var(--font-display);
+  font-size: 22px;
+  font-weight: 600;
+}
+
+.drm-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.drm-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.drm-instance {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.drm-instance-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.drm-instance-title {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.drm-instance-name {
+  font-family: var(--font-display);
+  font-size: 17px;
+  font-weight: 600;
+}
+
+.drm-achievements,
+.drm-missing {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.drm-achievements {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.drm-achievement {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+/* Full-width rows: name, requirement and missing objectives share one line, wrapping only when cramped. */
+.drm-achievement-text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: 12px;
+  row-gap: 4px;
+}
+
+.drm-achievement-name {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+}
+
+.drm-achievement-name:hover {
+  color: var(--link-hover);
+  text-decoration: underline;
+}
+
+.drm-achievement--done .drm-achievement-name {
+  color: var(--text-muted);
+}
+
+.drm-missing {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.drm-missing .chip {
+  padding: 2px 8px;
+  font-size: 12px;
+}

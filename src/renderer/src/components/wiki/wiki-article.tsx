@@ -1,6 +1,10 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Skeleton } from '@renderer/components/ui/skeleton.tsx'
+import { WikiInfobox } from '@renderer/components/wiki/wiki-infobox.tsx'
+import { WikiMarkdown } from '@renderer/components/wiki/wiki-markdown.tsx'
 import { prepareWikiHtml } from '@renderer/lib/wiki-html.ts'
+import { toWikiMarkdown } from '@renderer/lib/wiki-markdown.ts'
+import type { WikiMarkdownArticle } from '@renderer/lib/wiki-markdown.ts'
 import { toErrorMessage } from '@renderer/session/to-error-message.ts'
 import { unwrap } from '@renderer/session/unwrap.ts'
 import { useWiki } from '@renderer/wiki/wiki-context.tsx'
@@ -8,10 +12,10 @@ import { isWikiUrl } from '@shared/wiki.ts'
 
 type ArticleState =
   | { status: 'loading'; path: string }
-  | { status: 'ready'; path: string; content: DocumentFragment }
+  | { status: 'ready'; path: string; article: WikiMarkdownArticle }
   | { status: 'error'; path: string; message: string }
 
-/** Loads and sanitizes the article; tagged by path so switching items never shows the previous article. */
+/** Loads, sanitizes and converts the article to markdown; tagged by path so switching items never shows the previous article. */
 function useWikiArticle(path: string, attempt: number): ArticleState {
   const [state, setState] = useState<ArticleState>({ status: 'loading', path })
 
@@ -21,7 +25,7 @@ function useWikiArticle(path: string, attempt: number): ArticleState {
     window.gwHelper.wiki
       .getArticle(path)
       .then((result) => {
-        if (isCurrent) setState({ status: 'ready', path, content: prepareWikiHtml(unwrap(result).html) })
+        if (isCurrent) setState({ status: 'ready', path, article: toWikiMarkdown(prepareWikiHtml(unwrap(result).html)) })
       })
       .catch((caught: unknown) => {
         if (isCurrent) setState({ status: 'error', path, message: toErrorMessage(caught) })
@@ -35,21 +39,14 @@ function useWikiArticle(path: string, attempt: number): ArticleState {
 }
 
 /**
- * The wiki article for `path`, shown inline. The sanitized fragment is mounted with DOM APIs (never
- * `dangerouslySetInnerHTML`), and every link click is intercepted: wiki links open in the wiki panel,
- * anything else is ignored.
+ * The wiki article for `path`, shown inline as markdown with the infobox beside it. The wiki's HTML is
+ * sanitized and converted to markdown first, so no wiki markup reaches the DOM. Every link click is
+ * intercepted: wiki links open in the wiki panel, anything else is ignored.
  */
 export function WikiArticle({ path }: Readonly<{ path: string }>) {
   const { open } = useWiki()
   const [attempt, setAttempt] = useState(0)
   const state = useWikiArticle(path, attempt)
-  const containerRef = useRef<HTMLDivElement>(null)
-
-  useLayoutEffect(() => {
-    if (state.status !== 'ready' || !containerRef.current) return
-    // Clone so a re-render never moves nodes out of the cached fragment.
-    containerRef.current.replaceChildren(state.content.cloneNode(true))
-  }, [state])
 
   if (state.status === 'loading') {
     return (
@@ -72,7 +69,6 @@ export function WikiArticle({ path }: Readonly<{ path: string }>) {
 
   return (
     <div
-      ref={containerRef}
       className="wiki-article"
       onClick={(event) => {
         const anchor = event.target instanceof Element ? event.target.closest('a') : null
@@ -80,6 +76,11 @@ export function WikiArticle({ path }: Readonly<{ path: string }>) {
         event.preventDefault()
         if (isWikiUrl(anchor.href)) open(anchor.href)
       }}
-    />
+    >
+      {state.article.infobox && <WikiInfobox infobox={state.article.infobox} />}
+      <div className="wiki-article-body">
+        <WikiMarkdown markdown={state.article.markdown} />
+      </div>
+    </div>
   )
 }

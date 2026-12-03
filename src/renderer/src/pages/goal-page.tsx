@@ -1,3 +1,4 @@
+import { EnvoyRaidBossesCard } from '@renderer/components/goal/envoy-raid-bosses-card.tsx'
 import { NextStepHero } from '@renderer/components/goal/next-step-hero.tsx'
 import { PhaseCard } from '@renderer/components/goal/phase-card.tsx'
 import { PieceSlotGrid } from '@renderer/components/goal/piece-slot-grid.tsx'
@@ -80,6 +81,7 @@ export function GoalPage({ setId }: Readonly<{ setId: SetId }>) {
 
         <aside className="goal-aside">
           <TimeRemainingCard setId={setId} />
+          {setId === 'perfected-envoy' && <EnvoyRaidBossesCard />}
           <ShoppingList setId={setId} allocation={allocation} piecesLeft={piecesLeft} prices={prices} />
         </aside>
       </div>

@@ -9,6 +9,7 @@ import type { BankContents } from '@shared/bank.ts'
 import type { CharacterDetail, CharacterOverview, StoryJournal } from '@shared/characters.ts'
 import type { DailyFractals } from '@shared/fractals.ts'
 import type { WeeklyRaids } from '@shared/raids.ts'
+import type { KillproofProfile } from '@shared/killproof.ts'
 import type { DashboardPreferences, DashboardWidgetId } from '@shared/dashboard.ts'
 import type { InventoryIndex } from '@shared/inventory.ts'
 import type { LegendaryArmory } from '@shared/legendary-armory.ts'
@@ -57,6 +58,7 @@ export const IPC_CHANNELS = {
   wizardsVaultOverview: 'wizardsVault:overview',
   fractalsDaily: 'fractals:daily',
   raidsWeekly: 'raids:weekly',
+  killproofProfile: 'killproof:profile',
   dashboardPreferences: 'dashboard:preferences',
   dashboardSetWidgetVisible: 'dashboard:setWidgetVisible',
   achievementsCatalog: 'achievements:catalog',
@@ -135,6 +137,11 @@ export interface GwHelperApi {
   raids: {
     /** Every raid wing with this week's clears; cached for 5 minutes (never past weekly reset) unless `force`. */
     getWeekly: (input: { accountId: string; force: boolean }) => Promise<IpcResult<WeeklyRaids>>
+  }
+  /** Third-party: the account's public killproof.me profile, looked up by account name. */
+  killproof: {
+    /** Kill proofs, tokens, coffers and titles; cached for 10 minutes unless `force`. */
+    getProfile: (input: { accountId: string; force: boolean }) => Promise<IpcResult<KillproofProfile>>
   }
   /** Which home dashboard widgets are shown, saved per account. */
   dashboard: {

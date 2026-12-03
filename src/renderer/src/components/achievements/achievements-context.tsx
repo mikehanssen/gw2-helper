@@ -32,12 +32,13 @@ const fetchProgress: AccountResourceFetcher<AchievementProgress> = (input) =>
 
 /**
  * Loads the (large) catalog and the account's progress only once something needs them:
- * the Achievements page, or tracked achievements shown in the sidebar and on Home.
+ * the Achievements and Dragon Response Missions pages, or tracked achievements shown in the sidebar and on Home.
  */
 export function AchievementsProvider({ accountId, children }: Readonly<{ accountId: string; children: ReactNode }>) {
   const { route } = useNavigation()
   const tracked = useTrackedAchievements(accountId)
-  const isNeeded = route.name === 'achievements' || tracked.trackedIds.length > 0
+  const isNeeded =
+    route.name === 'achievements' || route.name === 'dragon-response-missions' || tracked.trackedIds.length > 0
   const catalog = useAccountResource(accountId, isNeeded, fetchCatalog)
   const progress = useAccountResource(accountId, isNeeded, fetchProgress)
   const index = useMemo(() => (catalog.data ? indexCatalog(catalog.data) : null), [catalog.data])
