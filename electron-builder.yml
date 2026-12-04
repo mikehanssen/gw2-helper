@@ -27,8 +27,9 @@ mac:
       arch: [arm64, x64]
     - target: zip
       arch: [arm64, x64]
-  # Unsigned until an Apple Developer ID is configured (see README › Releases).
-  identity: null
+  # Ad-hoc signed until an Apple Developer ID is configured (see README › Releases). Apple Silicon refuses to run
+  # unsigned code, and skipping signing leaves Electron's linker signature broken ("app is damaged").
+  identity: '-'
   hardenedRuntime: false
 
 dmg:
