@@ -246,11 +246,16 @@ async function getPaged<T>(
   for (let start = 0; start < ids.length; start += BULK_PAGE_SIZE) {
     pages.push(ids.slice(start, start + BULK_PAGE_SIZE))
   }
-  const results: T[][] = []
-  for (let start = 0; start < pages.length; start += BULK_CONCURRENCY) {
-    const batch = pages.slice(start, start + BULK_CONCURRENCY)
-    results.push(...(await Promise.all(batch.map((page) => getPage(fetchImpl, path, page, schema)))))
+  // A rolling pool instead of fixed batches: one slow page no longer stalls the next five.
+  const results: T[][] = new Array<T[]>(pages.length)
+  let next = 0
+  async function worker(): Promise<void> {
+    while (next < pages.length) {
+      const index = next++
+      results[index] = await getPage(fetchImpl, path, pages[index] ?? [], schema)
+    }
   }
+  await Promise.all(Array.from({ length: Math.min(BULK_CONCURRENCY, pages.length) }, worker))
   return results.flat()
 }
 

@@ -300,6 +300,26 @@ describe('createGw2Client', () => {
     for (const [, init] of fetchMock.mock.calls) expect(new Headers(init?.headers).has('Authorization')).toBe(false)
   })
 
+  it('test_getItems_pagesFinishOutOfOrder_keepsPageOrderAndCapsConcurrency', async () => {
+    let active = 0
+    let peak = 0
+    const fetchMock = vi.fn<typeof fetch>().mockImplementation(async (url) => {
+      active += 1
+      peak = Math.max(peak, active)
+      const firstId = Number(new URL(String(url)).searchParams.get('ids')?.split(',')[0])
+      // Earlier pages answer slower, so completion order is the reverse of request order.
+      await new Promise((resolve) => setTimeout(resolve, 20 - (firstId % 20)))
+      active -= 1
+      return jsonResponse([{ id: firstId, name: 'Item' }])
+    })
+    const ids = Array.from({ length: 200 * 10 }, (_, index) => index + 1)
+
+    const items = await createGw2Client(fetchMock).getItems(ids)
+
+    expect(items.map((item) => item.id)).toEqual(Array.from({ length: 10 }, (_, page) => page * 200 + 1))
+    expect(peak).toBe(6)
+  })
+
   it('test_getItems_pageOfUnknownIds_skipsThatPageOn404', async () => {
     const fetchMock = vi
       .fn<typeof fetch>()

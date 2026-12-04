@@ -97,9 +97,9 @@ export function createAccountService({
       const apiKey = cipher.decrypt(stored.encryptedApiKey)
 
       // Keys can be revoked or edited on account.arena.net at any time, so re-verify on every login.
-      const tokenInfo = await gw2Client.getTokenInfo(apiKey)
+      // Both requests run at once: login gates the whole UI, and /account needs only the `account` scope every key has.
+      const [tokenInfo, account] = await Promise.all([gw2Client.getTokenInfo(apiKey), gw2Client.getAccount(apiKey)])
       assertFullAccess(tokenInfo.permissions)
-      const account = await gw2Client.getAccount(apiKey)
 
       const lastUsedAt = now().toISOString()
       // Merge into the latest record. If the key was rotated while the requests were in flight,

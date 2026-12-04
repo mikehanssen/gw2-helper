@@ -11,6 +11,7 @@ import { createAchievementService } from '@main/achievements/achievement-service
 import { createFileTrackedAchievementsRepository } from '@main/achievements/tracked-achievements-repository.ts'
 import { createFileDashboardPreferencesRepository } from '@main/dashboard/dashboard-preferences-repository.ts'
 import { createDailyFractalsService } from '@main/fractals/daily-fractals-service.ts'
+import { withAccountResponseCache } from '@main/gw2/account-response-cache.ts'
 import { createGw2Client } from '@main/gw2/gw2-client.ts'
 import { createFileInventoryCacheRepository } from '@main/inventory/inventory-cache-repository.ts'
 import { createInventoryService } from '@main/inventory/inventory-service.ts'
@@ -136,7 +137,7 @@ function createMainWindow(): BrowserWindow {
 app.whenReady().then(() => {
   if (DEV_ICON_PATH) app.dock?.setIcon(DEV_ICON_PATH)
   const userDataPath = app.getPath('userData')
-  const gw2Client = createGw2Client()
+  const gw2Client = withAccountResponseCache(createGw2Client())
   const trackerStateRepository = createFileTrackerStateRepository(join(userDataPath, TRACKER_FILE_NAME))
   const historyRepository = createFileProgressHistoryRepository(join(userDataPath, HISTORY_FILE_NAME))
   const inventoryCache = createFileInventoryCacheRepository(join(userDataPath, INVENTORY_CACHE_FILE_NAME))
