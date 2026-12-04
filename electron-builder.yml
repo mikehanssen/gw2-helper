@@ -21,7 +21,9 @@ publish:
 artifactName: GW-Helper-${version}-${os}-${arch}.${ext}
 
 mac:
-  category: public.app-category.games
+  # Not "games": macOS treats that category as a game and turns on Game Mode while it is in front, which
+  # deprioritises background apps and changes Bluetooth audio, making voice calls in other apps stutter.
+  category: public.app-category.utilities
   target:
     - target: dmg
       arch: [arm64, x64]
