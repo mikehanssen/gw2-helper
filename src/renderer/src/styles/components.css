@@ -229,7 +229,7 @@
 
 .segmented-control button[aria-pressed='true'] {
   background: var(--accent-soft);
-  color: var(--on-accent);
+  color: var(--accent-soft-text);
   font-weight: 600;
 }
 
@@ -635,7 +635,7 @@
   right: 3px;
   font-size: 12px;
   font-weight: 700;
-  color: var(--text);
+  color: var(--on-image);
   text-shadow:
     0 0 2px #000,
     0 0 2px #000;

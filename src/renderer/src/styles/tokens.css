@@ -35,6 +35,7 @@
   --accent-eyebrow: #c4b5f0;
   --accent-note: #c9c2de;
   --on-accent: #ffffff;
+  --accent-soft-text: #ffffff; /* selected nav items and segmented options */
   --link: #c4a8ff;
   --link-hover: #e2d4ff;
 
@@ -64,6 +65,10 @@
   /* track for empty bars */
   --track: #262b36;
 
+  /* text over game art, which stays dark in both themes */
+  --on-image: #e8eaf0;
+  --timeline-dim: rgb(14 16 20 / 0.55);
+
   --radius-sm: 8px;
   --radius-md: 9px;
   --radius-lg: 14px;
@@ -75,4 +80,65 @@
   --page-padding: 32px;
   --settings-max: 860px;
   --sidebar-width: 240px;
+}
+
+:root[data-theme='light'] {
+  --bg: #f4f5f8;
+  --sidebar: #eceef3;
+  --surface: #ffffff;
+  --surface-2: #f0f2f6;
+  --surface-sunk: #f2f3f6;
+  --border: #dde1e8;
+  --border-strong: #cbd0da;
+  --divider: #e5e8ee;
+
+  --text: #171a21;
+  --text-2: #2f3542;
+  --text-muted: #565e6f;
+  --text-faint: #646c7e;
+  --text-3: #444b5a;
+  --ring-idle: #c3c8d3;
+  --chip-bg: #eef0f4;
+
+  --accent: #6d4ad6;
+  --accent-btn: #6d4ad6;
+  --accent-soft: #e9e1fd;
+  --accent-panel: #f5f1ff;
+  --accent-border: #d5c8f7;
+  --accent-text: #4a2fa8;
+  --accent-mid: #a48ee6;
+  --accent-btn-hover: #5b3bc4;
+  --accent-track: #e0d7fa;
+  --accent-row: #f6f2ff;
+  --accent-outline: #b9a6f0;
+  --accent-outline-text: #4a2fa8;
+  --accent-eyebrow: #6a50c4;
+  --accent-note: #5b5470;
+  --accent-soft-text: #3f2694;
+  --link: #6240d0;
+  --link-hover: #47299f;
+
+  --gold: #9a6a0c;
+
+  /* rarity colours darkened so they stay readable on light surfaces */
+  --rarity-junk: #737373;
+  --rarity-basic: #171a21;
+  --rarity-fine: #2a6fa8;
+  --rarity-masterwork: #1a7a08;
+  --rarity-rare: #9a7b00;
+  --rarity-exotic: #b86e00;
+  --rarity-ascended: #d01a66;
+  --rarity-legendary: #8a3fe0;
+
+  --done: #0e8a76;
+  --done-bg: #e4f5f1;
+  --done-border: #b3e1d6;
+  --done-text: #0b5b4f;
+
+  --danger: #c0392b;
+  --now: #d9363c;
+
+  --track: #e1e4ea;
+
+  --timeline-dim: rgb(244 245 248 / 0.65);
 }

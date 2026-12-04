@@ -193,7 +193,7 @@
   right: 0;
   z-index: 1;
   border-left: 1px solid var(--border-strong);
-  background: rgb(14 16 20 / 0.55);
+  background: var(--timeline-dim);
 }
 
 @media (max-width: 800px) {

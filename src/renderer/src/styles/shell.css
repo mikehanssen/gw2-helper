@@ -82,7 +82,7 @@
 
 .nav-item--active {
   background: var(--accent-soft);
-  color: var(--on-accent);
+  color: var(--accent-soft-text);
   font-weight: 600;
 }
 

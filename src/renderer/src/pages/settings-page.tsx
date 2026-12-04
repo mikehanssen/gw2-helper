@@ -1,4 +1,5 @@
 import { AddAccountForm } from '@renderer/components/account/add-account-form.tsx'
+import { AppearanceTab } from '@renderer/components/settings/appearance-tab.tsx'
 import { AccountSettingsCard } from '@renderer/components/settings/account-settings-card.tsx'
 import { UpdatesTab } from '@renderer/components/settings/updates-tab.tsx'
 import { useNavigation } from '@renderer/navigation/navigation-context.tsx'
@@ -7,15 +8,14 @@ import { useSession } from '@renderer/session/session-context.tsx'
 
 const TABS: readonly { id: SettingsTab; label: string }[] = [
   { id: 'accounts', label: 'Accounts' },
-  { id: 'sync', label: 'Sync' },
   { id: 'appearance', label: 'Appearance' },
   { id: 'updates', label: 'Updates' }
 ]
 
 function TabContent({ tab }: Readonly<{ tab: SettingsTab }>) {
   if (tab === 'accounts') return <AccountsTab />
-  if (tab === 'updates') return <UpdatesTab />
-  return <p className="muted">Coming soon.</p>
+  if (tab === 'appearance') return <AppearanceTab />
+  return <UpdatesTab />
 }
 
 function AccountsTab() {
