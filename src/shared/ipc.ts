@@ -17,7 +17,14 @@ import type { MaterialStorage } from '@shared/materials.ts'
 import type { HistoryEntry } from '@shared/legendary/eta/rates.ts'
 import type { WalletOverview } from '@shared/wallet.ts'
 import type { WizardsVaultOverview } from '@shared/wizards-vault.ts'
-import type { EtaSettings, ProgressSnapshot, SetId, TrackerState, Weight } from '@shared/legendary/tracker-types.ts'
+import type {
+  ArmorSetId,
+  EtaSettings,
+  GoalId,
+  ProgressSnapshot,
+  TrackerState,
+  Weight
+} from '@shared/legendary/tracker-types.ts'
 import type { Notes, NoteKey } from '@shared/notes.ts'
 import type { UpdateState } from '@shared/updates.ts'
 import type { WikiArticle, WikiBounds, WikiSearchResult, WikiState } from '@shared/wiki.ts'
@@ -99,8 +106,8 @@ export interface GwHelperApi {
     getSnapshot: (input: { accountId: string; force: boolean }) => Promise<IpcResult<ProgressSnapshot>>
     getState: (accountId: string) => Promise<IpcResult<TrackerState>>
     setManual: (input: { accountId: string; stepId: string; isDone: boolean }) => Promise<IpcResult<TrackerState>>
-    setWeight: (input: { accountId: string; setId: SetId; weight: Weight }) => Promise<IpcResult<TrackerState>>
-    setPriority: (input: { accountId: string; setId: SetId }) => Promise<IpcResult<TrackerState>>
+    setWeight: (input: { accountId: string; setId: ArmorSetId; weight: Weight }) => Promise<IpcResult<TrackerState>>
+    setPriority: (input: { accountId: string; goalId: GoalId }) => Promise<IpcResult<TrackerState>>
     setEtaSettings: (input: { accountId: string; settings: EtaSettings }) => Promise<IpcResult<TrackerState>>
     getHistory: (accountId: string) => Promise<IpcResult<HistoryEntry[]>>
     /** Instant-buy Trading Post prices in copper, keyed by item ID. */

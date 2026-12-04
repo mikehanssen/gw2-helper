@@ -1,16 +1,16 @@
 import { EnvoyRaidBossesCard } from '@renderer/components/goal/envoy-raid-bosses-card.tsx'
-import { NextStepHero } from '@renderer/components/goal/next-step-hero.tsx'
-import { PhaseCard } from '@renderer/components/goal/phase-card.tsx'
+import { GoalPlan } from '@renderer/components/goal/goal-plan.tsx'
 import { PieceSlotGrid } from '@renderer/components/goal/piece-slot-grid.tsx'
 import { ShoppingList } from '@renderer/components/goal/shopping-list.tsx'
 import { TimeRemainingCard } from '@renderer/components/goal/time-remaining-card.tsx'
+import { TrinketComponentRow } from '@renderer/components/goal/trinket-component-row.tsx'
 import { SegmentedControl } from '@renderer/components/ui/segmented-control.tsx'
 import { useSync } from '@renderer/sync/sync-context.tsx'
-import { nextSteps } from '@shared/legendary/derived/next-steps.ts'
 import { pieceSlots } from '@shared/legendary/derived/piece-slots.ts'
-import { findSet } from '@shared/legendary/sets/index.ts'
+import { trinketComponents } from '@shared/legendary/derived/trinket-components.ts'
+import { findGoal } from '@shared/legendary/goals.ts'
 import { PIECES_PER_SET } from '@shared/legendary/tracker-types.ts'
-import type { SetId, Weight } from '@shared/legendary/tracker-types.ts'
+import type { GoalId, LegendarySet, LegendaryTrinket, TrinketType, Weight } from '@shared/legendary/tracker-types.ts'
 
 const WEIGHT_OPTIONS: readonly { value: Weight; label: string }[] = [
   { value: 'light', label: 'Light' },
@@ -18,15 +18,31 @@ const WEIGHT_OPTIONS: readonly { value: Weight; label: string }[] = [
   { value: 'heavy', label: 'Heavy' }
 ]
 
-export function GoalPage({ setId }: Readonly<{ setId: SetId }>) {
-  const { snapshot, goals, allocation, prices, trackerState, isEndpointSynced, sync, setManual, setWeight } = useSync()
-  const set = findSet(setId)
-  const { progress } = goals[setId]
-  const weight = trackerState.weights[setId]
+const TRINKET_TYPE_LABELS: Readonly<Record<TrinketType, string>> = {
+  accessory: 'Accessory',
+  ring: 'Ring',
+  amulet: 'Amulet'
+}
+
+function Formula({ lead, parts }: Readonly<{ lead: string; parts: readonly { id: string; label: string }[] }>) {
+  return (
+    <div className="formula" aria-label={lead}>
+      <span>{lead}</span>
+      {parts.map((part, index) => (
+        <span key={part.id} className="formula-part">
+          {index > 0 && <span aria-hidden="true">+</span>}
+          <span className="chip">{part.label}</span>
+        </span>
+      ))}
+    </div>
+  )
+}
+
+function ArmorGoalView({ set }: Readonly<{ set: LegendarySet }>) {
+  const { snapshot, allocation, prices, trackerState, setWeight } = useSync()
+  const weight = trackerState.weights[set.id]
   const slots = pieceSlots(set, weight, snapshot)
   const piecesLeft = PIECES_PER_SET - slots.filter((slot) => slot.status === 'in-armory').length
-  const [next] = nextSteps([{ set, progress }], 1)
-  const toggle = (stepId: string, isDone: boolean) => void setManual(stepId, isDone)
 
   return (
     <div className="page">
@@ -39,52 +55,73 @@ export function GoalPage({ setId }: Readonly<{ setId: SetId }>) {
           label="Weight"
           options={WEIGHT_OPTIONS}
           value={weight}
-          onChange={(value) => void setWeight(setId, value)}
+          onChange={(value) => void setWeight(set.id, value)}
         />
       </header>
 
-      <div className="formula" aria-label="Each piece is made from">
-        <span>Each piece =</span>
-        {set.pieceRecipe.map((part, index) => (
-          <span key={part.id} className="formula-part">
-            {index > 0 && <span aria-hidden="true">+</span>}
-            <span className="chip">{part.label}</span>
-          </span>
-        ))}
-      </div>
-
+      <Formula lead="Each piece =" parts={set.pieceRecipe} />
       <PieceSlotGrid slots={slots} />
 
       <div className="goal-columns">
-        <section className="plan" aria-labelledby="plan-title">
-          <div className="plan-head">
-            <h2 id="plan-title" className="section-label">
-              Plan
-            </h2>
-            <span className="muted small">
-              {progress.done} / {progress.total} steps
-            </span>
-          </div>
-          <NextStepHero next={next ?? null} onToggle={toggle} />
-          {progress.phases.map((phase, index) => (
-            <PhaseCard
-              key={phase.phase.id}
-              phase={phase}
-              isInitiallyOpen={index === progress.currentPhaseIndex}
-              snapshot={snapshot}
-              isCollectionSynced={isEndpointSynced('achievements')}
-              onToggle={toggle}
-              onRetry={sync}
-            />
-          ))}
-        </section>
-
+        <GoalPlan goal={set} />
         <aside className="goal-aside">
-          <TimeRemainingCard setId={setId} />
-          {setId === 'perfected-envoy' && <EnvoyRaidBossesCard />}
-          <ShoppingList setId={setId} allocation={allocation} piecesLeft={piecesLeft} prices={prices} />
+          <TimeRemainingCard goalId={set.id} />
+          {set.id === 'perfected-envoy' && <EnvoyRaidBossesCard />}
+          <ShoppingList
+            goalId={set.id}
+            allocation={allocation}
+            remainingLabel={`${piecesLeft} pieces left`}
+            prices={prices}
+          />
         </aside>
       </div>
     </div>
   )
+}
+
+function TrinketGoalView({ trinket }: Readonly<{ trinket: LegendaryTrinket }>) {
+  const { snapshot, allocation, prices } = useSync()
+  const isCrafted = snapshot?.legendaries.includes(trinket.itemId) ?? false
+  const { acquisition } = trinket
+
+  return (
+    <div className="page">
+      <header className="page-header">
+        <div className="page-header-text">
+          <h1 className="page-title">{trinket.title}</h1>
+          <p className="muted">{trinket.description}</p>
+        </div>
+        <div className="header-chips">
+          <span className="chip chip--muted">{TRINKET_TYPE_LABELS[trinket.trinketType]}</span>
+          <span className="chip chip--muted">{trinket.expansion}</span>
+          {isCrafted && <span className="badge badge--done">In armory</span>}
+        </div>
+      </header>
+
+      {acquisition.kind === 'mystic-forge' ? (
+        <>
+          <Formula lead="Mystic Forge =" parts={trinket.components} />
+          <TrinketComponentRow components={trinketComponents(trinket, snapshot)} />
+        </>
+      ) : (
+        <div className="formula">
+          <span>{acquisition.kind === 'vendor' ? 'Bought from' : 'Reward from'}</span>
+          <span className="chip">{acquisition.label}</span>
+        </div>
+      )}
+
+      <div className="goal-columns">
+        <GoalPlan goal={trinket} />
+        <aside className="goal-aside">
+          <TimeRemainingCard goalId={trinket.id} />
+          <ShoppingList goalId={trinket.id} allocation={allocation} prices={prices} />
+        </aside>
+      </div>
+    </div>
+  )
+}
+
+export function GoalPage({ goalId }: Readonly<{ goalId: GoalId }>) {
+  const goal = findGoal(goalId)
+  return goal.kind === 'armor' ? <ArmorGoalView set={goal} /> : <TrinketGoalView trinket={goal} />
 }

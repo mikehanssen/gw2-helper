@@ -106,6 +106,8 @@ function estimateLine(resource: EtaResource, remaining: number, input: Readonly<
       if (price === undefined) return { ...line, isMissingPrice: true }
       return { ...line, rate: price, rateSource: 'price', goldCopper: remaining * price }
     }
+    case 'vendorGold':
+      return { ...line, rate: gate.copperPerUnit, rateSource: 'price', goldCopper: remaining * gate.copperPerUnit }
     case 'forge': {
       const attempts = remaining / CLOVER_SUCCESS_RATE
       const tradablePrices = CLOVER_ATTEMPT_INPUTS.tradables.map((itemId) => input.prices[String(itemId)])

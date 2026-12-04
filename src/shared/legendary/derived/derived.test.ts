@@ -13,8 +13,8 @@ import type { LegendarySet, ProgressSnapshot } from '@shared/legendary/tracker-t
 
 const WEIGHTS = { obsidian: 'heavy', 'perfected-envoy': 'heavy' } as const
 
-function context(set: LegendarySet, snapshot: ProgressSnapshot | null, manual: string[] = []) {
-  return { set, weight: 'heavy' as const, snapshot, manual: new Set(manual) }
+function context(goal: LegendarySet, snapshot: ProgressSnapshot | null, manual: string[] = []) {
+  return { goal, weight: 'heavy' as const, snapshot, manual: new Set(manual) }
 }
 
 describe('goalProgress', () => {
@@ -87,9 +87,9 @@ describe('pieceSlots', () => {
 
 describe('nextSteps', () => {
   it('test_nextSteps_interleavesGoalsAndSkipsInfoAndDone', () => {
-    const goals = LEGENDARY_SETS.map((set) => ({
-      set,
-      progress: goalProgress(context(set, buildSnapshot(), ['obsidian.access.soto']))
+    const goals = LEGENDARY_SETS.map((goal) => ({
+      goal,
+      progress: goalProgress(context(goal, buildSnapshot(), ['obsidian.access.soto']))
     }))
 
     const steps = nextSteps(goals, 3)
@@ -121,8 +121,8 @@ describe('shoppingList', () => {
     expect(rows.find((row) => row.materialId === 'mystic-clover')).toMatchObject({ have: 54, need: 54, missing: 0 })
   })
 
-  it('test_shoppingList_both_dedupesSharedMaterials', () => {
-    const rows = shoppingList(allocation, 'both', 'all').flatMap((group) => group.rows)
+  it('test_shoppingList_allGoals_dedupesSharedMaterials', () => {
+    const rows = shoppingList(allocation, 'all', 'all').flatMap((group) => group.rows)
 
     expect(rows.filter((row) => row.materialId === 'obsidian-shard')).toHaveLength(1)
     expect(rows.find((row) => row.materialId === 'obsidian-shard')).toMatchObject({ have: 400, need: 600 })

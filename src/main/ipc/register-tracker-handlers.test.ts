@@ -126,8 +126,26 @@ describe('registerTrackerHandlers', () => {
 
   it('test_setPriority_validSet_persists', async () => {
     await expect(
-      invoke(IPC_CHANNELS.trackerSetPriority, { accountId, setId: 'obsidian' })
+      invoke(IPC_CHANNELS.trackerSetPriority, { accountId, goalId: 'obsidian' })
     ).resolves.toMatchObject({ data: { priority: 'obsidian' } })
+  })
+
+  it('test_setPriority_trinketGoal_persists', async () => {
+    await expect(
+      invoke(IPC_CHANNELS.trackerSetPriority, { accountId, goalId: 'aurora' })
+    ).resolves.toMatchObject({ data: { priority: 'aurora' } })
+  })
+
+  it('test_setPriority_unknownGoal_isRejected', async () => {
+    await expect(
+      invoke(IPC_CHANNELS.trackerSetPriority, { accountId, goalId: 'twilight' })
+    ).resolves.toMatchObject({ success: false })
+  })
+
+  it('test_setWeight_trinketGoal_isRejected', async () => {
+    await expect(
+      invoke(IPC_CHANNELS.trackerSetWeight, { accountId, setId: 'aurora', weight: 'light' })
+    ).resolves.toMatchObject({ success: false })
   })
 
   it('test_setEtaSettings_valid_persists', async () => {

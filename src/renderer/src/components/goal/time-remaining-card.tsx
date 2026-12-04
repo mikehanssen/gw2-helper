@@ -5,7 +5,7 @@ import { useSync } from '@renderer/sync/sync-context.tsx'
 import { useEta } from '@renderer/sync/use-eta.ts'
 import { findEtaResource } from '@shared/legendary/eta/catalog.ts'
 import type { EtaLine } from '@shared/legendary/eta/estimate.ts'
-import type { SetId } from '@shared/legendary/tracker-types.ts'
+import type { GoalId } from '@shared/legendary/tracker-types.ts'
 
 function lineTime(line: EtaLine): string {
   const parts = [
@@ -17,9 +17,9 @@ function lineTime(line: EtaLine): string {
   return parts.join(' + ') || '—'
 }
 
-export function TimeRemainingCard({ setId }: Readonly<{ setId: SetId }>) {
+export function TimeRemainingCard({ goalId }: Readonly<{ goalId: GoalId }>) {
   const { snapshot, trackerState, setEtaSettings, setPriority } = useSync()
-  const { pair, observed } = useEta(setId)
+  const { pair, observed } = useEta(goalId)
   const { realistic, optimistic } = pair
   // Observed rates are per week; farm overrides are per hour, so only weekly caps can use them as hints.
   const weeklyObserved = Object.fromEntries(
@@ -34,7 +34,7 @@ export function TimeRemainingCard({ setId }: Readonly<{ setId: SetId }>) {
       {!snapshot ? (
         <p className="muted small">Needs a sync with the GW2 API.</p>
       ) : realistic.isDone ? (
-        <p className="eta-done">Nothing left to collect for this set.</p>
+        <p className="eta-done">Nothing left to collect for this goal.</p>
       ) : (
         <>
           <div className="eta-value">≈ {formatWeeks(realistic.calendarWeeks)}</div>

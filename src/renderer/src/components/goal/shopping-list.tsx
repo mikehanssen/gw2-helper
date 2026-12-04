@@ -6,14 +6,14 @@ import { shoppingList } from '@shared/legendary/derived/shopping-list.ts'
 import type { ShoppingRow } from '@shared/legendary/derived/shopping-list.ts'
 import type { Allocation } from '@shared/legendary/eta/allocate.ts'
 import { findEtaResource } from '@shared/legendary/eta/catalog.ts'
-import type { MaterialGroup, SetId } from '@shared/legendary/tracker-types.ts'
+import type { GoalId, MaterialGroup } from '@shared/legendary/tracker-types.ts'
 
-type View = 'missing' | 'all' | 'both'
+type View = 'missing' | 'all' | 'every-goal'
 
 const VIEW_OPTIONS: readonly { value: View; label: string }[] = [
   { value: 'missing', label: 'Missing' },
   { value: 'all', label: 'All' },
-  { value: 'both', label: 'Both sets' }
+  { value: 'every-goal', label: 'All goals' }
 ]
 
 const GROUP_TITLES: Readonly<Record<MaterialGroup, string>> = {
@@ -24,24 +24,26 @@ const GROUP_TITLES: Readonly<Record<MaterialGroup, string>> = {
 }
 
 interface ShoppingListProps {
-  setId: SetId
+  goalId: GoalId
   allocation: Allocation
-  piecesLeft: number
+  /** e.g. "4 pieces left"; omitted when the goal has no countable pieces. */
+  remainingLabel?: string
   prices: Readonly<Record<string, number>>
 }
 
-/** Instant-buy cost of the missing amount, or null when the material isn't sold on the Trading Post. */
+/** Instant-buy (or fixed vendor) cost of the missing amount, or null when it can't be bought for gold. */
 function tpCost(row: ShoppingRow, prices: ShoppingListProps['prices']): number | null {
   const gate = findEtaResource(row.materialId)?.gate
+  if (gate?.kind === 'vendorGold') return gate.copperPerUnit * row.missing
   if (gate?.kind !== 'tradable') return null
   const price = prices[String(gate.itemId)]
   return price === undefined ? null : price * row.missing
 }
 
-export function ShoppingList({ setId, allocation, piecesLeft, prices }: Readonly<ShoppingListProps>) {
+export function ShoppingList({ goalId, allocation, remainingLabel, prices }: Readonly<ShoppingListProps>) {
   const [view, setView] = useState<View>('missing')
   const [isPriced, setIsPriced] = useState(false)
-  const groups = shoppingList(allocation, view === 'both' ? 'both' : setId, view === 'all' ? 'all' : 'missing')
+  const groups = shoppingList(allocation, view === 'every-goal' ? 'all' : goalId, view === 'all' ? 'all' : 'missing')
   const missingRows = groups.flatMap((group) => group.rows).filter((row) => row.missing > 0)
   const total = missingRows.reduce((sum, row) => sum + (tpCost(row, prices) ?? 0), 0)
 
@@ -50,7 +52,7 @@ export function ShoppingList({ setId, allocation, piecesLeft, prices }: Readonly
       <div className="shopping-head">
         <div className="shopping-title-row">
           <h2 id="shopping-title">Shopping list</h2>
-          <span className="muted small">{piecesLeft} pieces left</span>
+          {remainingLabel && <span className="muted small">{remainingLabel}</span>}
         </div>
         <SegmentedControl label="Show" options={VIEW_OPTIONS} value={view} onChange={setView} size="small" />
       </div>

@@ -1,11 +1,18 @@
-import { Gem } from 'lucide-react'
+import { Check, Gem } from 'lucide-react'
 import { useAchievements } from '@renderer/components/achievements/achievements-context.tsx'
 import { AccountCard } from '@renderer/components/shell/account-card.tsx'
 import { ACHIEVEMENTS_NAV_ID, NAV_GROUPS } from '@renderer/navigation/nav-config.ts'
 import type { NavItemConfig } from '@renderer/navigation/nav-config.ts'
 import { useNavigation } from '@renderer/navigation/navigation-context.tsx'
 import { isSameRoute } from '@renderer/navigation/routes.ts'
+import { useSync } from '@renderer/sync/sync-context.tsx'
 import { isAchievementDone, tierProgress } from '@shared/achievements.ts'
+import { isGoalOwned } from '@shared/legendary/evaluate.ts'
+
+function ChildMarker({ isOwned, isActive }: Readonly<{ isOwned: boolean; isActive: boolean }>) {
+  if (isOwned) return <Check className="nav-check" size={12} strokeWidth={3} aria-label="Owned" />
+  return <span className={isActive ? 'nav-dot nav-dot--active' : 'nav-dot'} aria-hidden="true" />
+}
 
 function NavItem({ item, isChild = false }: Readonly<{ item: NavItemConfig; isChild?: boolean }>) {
   const { route, navigate } = useNavigation()
@@ -40,7 +47,7 @@ function NavItem({ item, isChild = false }: Readonly<{ item: NavItemConfig; isCh
         onClick={() => navigate(target)}
       >
         {isChild ? (
-          <span className={isActive ? 'nav-dot nav-dot--active' : 'nav-dot'} aria-hidden="true" />
+          <ChildMarker isOwned={item.isOwned ?? false} isActive={isActive} />
         ) : (
           Icon && <Icon size={16} strokeWidth={2} aria-hidden="true" />
         )}
@@ -70,10 +77,25 @@ function useTrackedNavChildren(): NavItemConfig[] {
   })
 }
 
+/** Goal IDs whose finished legendary is already in the account. */
+function useOwnedGoalIds(): ReadonlySet<string> {
+  const { goals } = useSync()
+  return new Set(
+    Object.entries(goals)
+      .filter(([, { context }]) => isGoalOwned(context.goal, context.weight, context.snapshot))
+      .map(([goalId]) => goalId)
+  )
+}
+
 export function Sidebar() {
   const trackedChildren = useTrackedNavChildren()
+  const ownedGoalIds = useOwnedGoalIds()
+  const withOwned = (item: NavItemConfig): NavItemConfig =>
+    item.children
+      ? { ...item, children: item.children.map((child) => ({ ...child, isOwned: ownedGoalIds.has(child.id) })) }
+      : item
   const withTracked = (item: NavItemConfig): NavItemConfig =>
-    item.id === ACHIEVEMENTS_NAV_ID && trackedChildren.length > 0 ? { ...item, children: trackedChildren } : item
+    item.id === ACHIEVEMENTS_NAV_ID && trackedChildren.length > 0 ? { ...item, children: trackedChildren } : withOwned(item)
 
   return (
     <nav className="sidebar" aria-label="Main">

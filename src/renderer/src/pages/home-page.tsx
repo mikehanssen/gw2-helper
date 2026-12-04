@@ -13,7 +13,7 @@ import { useSync } from '@renderer/sync/sync-context.tsx'
 import { DASHBOARD_WIDGET_IDS, WIZARDS_VAULT_WIDGET_IDS } from '@shared/dashboard.ts'
 import type { DashboardWidgetId } from '@shared/dashboard.ts'
 import { isOpen } from '@shared/legendary/derived/goal-progress.ts'
-import { LEGENDARY_SETS } from '@shared/legendary/sets/index.ts'
+import { LEGENDARY_GOALS } from '@shared/legendary/goals.ts'
 import type { WizardsVaultPeriodId } from '@shared/wizards-vault.ts'
 
 const ALL_EXPANSIONS_COUNT = 5
@@ -37,7 +37,10 @@ export function HomePage() {
   const raids = useWeeklyRaids(accountId, dashboard.isLoaded && dashboard.isVisible('weekly-raids'))
   if (!activeAccount) return null
 
-  const goalList = LEGENDARY_SETS.map((set) => ({ set, progress: goals[set.id].progress }))
+  // Armor sets always count; trinkets only once started and until finished, so nine untouched goals don't inflate it.
+  const goalList = LEGENDARY_GOALS.map((goal) => ({ goal, progress: goals[goal.id].progress })).filter(
+    ({ goal, progress }) => goal.kind === 'armor' || (progress.done > 0 && progress.percentage < 100)
+  )
   // Steps in each goal's current phase that are still open: the ones that can be worked on now.
   const doableNow = goalList.reduce((total, { progress }) => {
     const phase = progress.phases[progress.currentPhaseIndex]

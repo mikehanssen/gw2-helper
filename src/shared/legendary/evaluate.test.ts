@@ -4,6 +4,7 @@ import {
   evaluateCheck,
   evaluateStep,
   evaluateSubSteps,
+  isGoalOwned,
   summarizeProgress
 } from '@shared/legendary/evaluate.ts'
 import type { EvaluationContext, StepProgress } from '@shared/legendary/evaluate.ts'
@@ -13,7 +14,7 @@ import { buildSnapshot } from '@shared/legendary/test-fixtures.ts'
 
 
 function buildContext(overrides: Partial<EvaluationContext> = {}): EvaluationContext {
-  return { set: OBSIDIAN_SET, weight: 'heavy', snapshot: buildSnapshot(), manual: new Set(), ...overrides }
+  return { goal: OBSIDIAN_SET, weight: 'heavy', snapshot: buildSnapshot(), manual: new Set(), ...overrides }
 }
 
 const HEAVY_PIECES = Object.values(OBSIDIAN_SET.pieces.heavy)
@@ -167,6 +168,24 @@ describe('evaluateSubSteps', () => {
 describe('countCraftedPieces', () => {
   it('test_countCraftedPieces_nullSnapshot_isZero', () => {
     expect(countCraftedPieces(OBSIDIAN_SET, 'heavy', null)).toBe(0)
+  })
+})
+
+describe('isGoalOwned', () => {
+  it('test_isGoalOwned_allSelectedWeightPieces_isTrue', () => {
+    expect(isGoalOwned(OBSIDIAN_SET, 'heavy', buildSnapshot({ legendaries: HEAVY_PIECES }))).toBe(true)
+  })
+
+  it('test_isGoalOwned_partialSet_isFalse', () => {
+    expect(isGoalOwned(OBSIDIAN_SET, 'heavy', buildSnapshot({ legendaries: HEAVY_PIECES.slice(0, 5) }))).toBe(false)
+  })
+
+  it('test_isGoalOwned_otherWeightComplete_isFalse', () => {
+    expect(isGoalOwned(OBSIDIAN_SET, 'light', buildSnapshot({ legendaries: HEAVY_PIECES }))).toBe(false)
+  })
+
+  it('test_isGoalOwned_nullSnapshot_isFalse', () => {
+    expect(isGoalOwned(OBSIDIAN_SET, 'heavy', null)).toBe(false)
   })
 })
 

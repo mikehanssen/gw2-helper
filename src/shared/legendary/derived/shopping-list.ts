@@ -1,8 +1,8 @@
 import type { Allocation, AllocatedMaterial } from '@shared/legendary/eta/allocate.ts'
 import { MATERIAL_GROUPS } from '@shared/legendary/tracker-types.ts'
-import type { MaterialGroup, SetId } from '@shared/legendary/tracker-types.ts'
+import type { GoalId, MaterialGroup } from '@shared/legendary/tracker-types.ts'
 
-export type ShoppingScope = SetId | 'both'
+export type ShoppingScope = GoalId | 'all'
 export type ShoppingFilter = 'missing' | 'all'
 
 export interface ShoppingRow {
@@ -19,10 +19,10 @@ export interface ShoppingGroup {
   rows: readonly ShoppingRow[]
 }
 
-/** Sums each material across the selected sets. Allocation already split stock, so nothing is counted twice. */
+/** Sums each material across the selected goals. Allocation already split stock, so nothing is counted twice. */
 function mergedRows(allocation: Allocation, scope: ShoppingScope): ShoppingRow[] {
   const sources: readonly (readonly AllocatedMaterial[])[] =
-    scope === 'both' ? Object.values(allocation) : [allocation[scope]]
+    scope === 'all' ? Object.values(allocation) : [allocation[scope] ?? []]
   const byId = new Map<string, ShoppingRow>()
   for (const material of sources.flat()) {
     const current = byId.get(material.materialId)
@@ -53,7 +53,7 @@ export function shoppingList(allocation: Allocation, scope: ShoppingScope, filte
 
 /** Largest absolute shortfalls across every goal. */
 export function biggestGaps(allocation: Allocation, limit: number): ShoppingRow[] {
-  return mergedRows(allocation, 'both')
+  return mergedRows(allocation, 'all')
     .filter((row) => row.missing > 0)
     .sort((a, b) => b.missing - a.missing)
     .slice(0, limit)

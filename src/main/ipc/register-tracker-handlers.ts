@@ -1,7 +1,7 @@
 import { z } from 'zod'
 import { IPC_CHANNELS } from '@shared/ipc.ts'
-import { MANUAL_STEP_IDS } from '@shared/legendary/sets/index.ts'
-import { etaSettingsSchema, setIdSchema, weightSchema } from '@shared/legendary/tracker-types.ts'
+import { MANUAL_STEP_IDS } from '@shared/legendary/goals.ts'
+import { armorSetIdSchema, etaSettingsSchema, goalIdSchema, weightSchema } from '@shared/legendary/tracker-types.ts'
 import type { TrackerState } from '@shared/legendary/tracker-types.ts'
 import type { AccountService } from '@main/accounts/account-service.ts'
 import { assertAccountExists } from '@main/ipc/assert-account-exists.ts'
@@ -18,8 +18,8 @@ const setManualInputSchema = z.object({
   stepId: z.string().refine((stepId) => MANUAL_STEP_IDS.has(stepId), 'Unknown manual step.'),
   isDone: z.boolean()
 })
-const setWeightInputSchema = z.object({ accountId: accountIdInputSchema, setId: setIdSchema, weight: weightSchema })
-const setPriorityInputSchema = z.object({ accountId: accountIdInputSchema, setId: setIdSchema })
+const setWeightInputSchema = z.object({ accountId: accountIdInputSchema, setId: armorSetIdSchema, weight: weightSchema })
+const setPriorityInputSchema = z.object({ accountId: accountIdInputSchema, goalId: goalIdSchema })
 const setEtaSettingsInputSchema = z.object({ accountId: accountIdInputSchema, settings: etaSettingsSchema })
 
 interface TrackerHandlerDeps {
@@ -66,9 +66,9 @@ export function registerTrackerHandlers(
   })
 
   handle(IPC_CHANNELS.trackerSetPriority, 'tracker set priority', async (input) => {
-    const { accountId, setId } = setPriorityInputSchema.parse(input)
+    const { accountId, goalId } = setPriorityInputSchema.parse(input)
     await assertAccountExists(accountService, accountId)
-    return trackerStateRepository.update(accountId, (state) => ({ ...state, priority: setId }))
+    return trackerStateRepository.update(accountId, (state) => ({ ...state, priority: goalId }))
   })
 
   handle(IPC_CHANNELS.trackerSetEtaSettings, 'tracker set eta settings', async (input) => {

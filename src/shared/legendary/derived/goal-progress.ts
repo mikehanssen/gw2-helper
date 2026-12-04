@@ -26,7 +26,7 @@ export function isOpen(progress: StepProgress): boolean {
 
 export function goalProgress(context: Readonly<EvaluationContext>): GoalProgress {
   let stepNumber = 1
-  const phases = context.set.phases.map((phase, index): PhaseProgress => {
+  const phases = context.goal.phases.map((phase, index): PhaseProgress => {
     const results = phase.steps.map((step: Step) => evaluateStep(step, context))
     const summary = summarizeProgress(results)
     const firstStepNumber = stepNumber

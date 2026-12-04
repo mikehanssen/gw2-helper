@@ -1,22 +1,22 @@
 import type { GoalProgress } from '@shared/legendary/derived/goal-progress.ts'
 import { isOpen } from '@shared/legendary/derived/goal-progress.ts'
 import type { StepProgress } from '@shared/legendary/evaluate.ts'
-import type { LegendarySet, Step } from '@shared/legendary/tracker-types.ts'
+import type { LegendaryGoal, Step } from '@shared/legendary/tracker-types.ts'
 
 export interface NextStep {
-  set: LegendarySet
+  goal: LegendaryGoal
   step: Step
   progress: StepProgress
   phaseNumber: number
   stepNumber: number
 }
 
-function openSteps(set: LegendarySet, progress: GoalProgress): NextStep[] {
+function openSteps(goal: LegendaryGoal, progress: GoalProgress): NextStep[] {
   return progress.phases.flatMap((phase) =>
     phase.phase.steps.flatMap((step, index) => {
       const result = phase.results[index]
       return result && isOpen(result)
-        ? [{ set, step, progress: result, phaseNumber: phase.number, stepNumber: phase.firstStepNumber + index }]
+        ? [{ goal, step, progress: result, phaseNumber: phase.number, stepNumber: phase.firstStepNumber + index }]
         : []
     })
   )
@@ -24,10 +24,10 @@ function openSteps(set: LegendarySet, progress: GoalProgress): NextStep[] {
 
 /** First open step of every goal, then each goal's second, and so on, so no goal is starved. */
 export function nextSteps(
-  goals: readonly { set: LegendarySet; progress: GoalProgress }[],
+  goals: readonly { goal: LegendaryGoal; progress: GoalProgress }[],
   limit: number
 ): NextStep[] {
-  const queues = goals.map(({ set, progress }) => openSteps(set, progress))
+  const queues = goals.map(({ goal, progress }) => openSteps(goal, progress))
   const longest = Math.max(0, ...queues.map((queue) => queue.length))
   const interleaved: NextStep[] = []
   for (let round = 0; round < longest && interleaved.length < limit; round += 1) {

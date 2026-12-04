@@ -1,7 +1,7 @@
 import { z } from 'zod'
 import { sumSources } from '@shared/legendary/evaluate.ts'
 import { MS_PER_DAY } from '@shared/legendary/eta/reset.ts'
-import type { LegendarySet, Source } from '@shared/legendary/tracker-types.ts'
+import type { LegendaryGoal, Source } from '@shared/legendary/tracker-types.ts'
 
 const countsSchema = z.record(z.string(), z.number().int().nonnegative())
 
@@ -10,7 +10,12 @@ export const historyEntrySchema = z.object({
   /** UTC date, YYYY-MM-DD. */
   date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
   items: countsSchema,
-  currencies: countsSchema
+  currencies: countsSchema,
+  /**
+   * Which IDs the entry tracked (see `trackingKeyOf`). Entries only store tracked IDs, so an ID added later
+   * would read as 0 in older entries; rates only compare entries with the same key. Absent before 2026-12.
+   */
+  trackingKey: z.string().optional()
 })
 
 export type HistoryEntry = z.infer<typeof historyEntrySchema>
@@ -24,10 +29,10 @@ interface MaterialSources {
   currencies: Source[]
 }
 
-/** Union of each material's sources across sets (e.g. Obsidian Shards credit both Expertise and Prowess). */
-function sourcesByMaterial(sets: readonly LegendarySet[]): Map<string, MaterialSources> {
+/** Union of each material's sources across goals (e.g. Obsidian Shards credit both Expertise and Prowess). */
+function sourcesByMaterial(goals: readonly LegendaryGoal[]): Map<string, MaterialSources> {
   const byMaterial = new Map<string, MaterialSources>()
-  for (const material of sets.flatMap((set) => set.materials)) {
+  for (const material of goals.flatMap((goal) => goal.materials)) {
     const current = byMaterial.get(material.id) ?? { items: [], currencies: [] }
     const merge = (existing: readonly Source[], added: readonly Source[]) => [
       ...existing,
@@ -52,11 +57,13 @@ function daysBetween(from: string, to: string): number {
  */
 export function observedWeeklyRates(
   history: readonly HistoryEntry[],
-  sets: readonly LegendarySet[]
+  goals: readonly LegendaryGoal[]
 ): Record<string, number> {
-  const sorted = [...history].sort((a, b) => a.date.localeCompare(b.date))
-  const latest = sorted.at(-1)
+  const latest = [...history].sort((a, b) => a.date.localeCompare(b.date)).at(-1)
   if (!latest) return {}
+  const sorted = history
+    .filter((entry) => entry.trackingKey === latest.trackingKey)
+    .sort((a, b) => a.date.localeCompare(b.date))
   const start = sorted.find((entry) => daysBetween(entry.date, latest.date) <= RATE_WINDOW_DAYS)
   if (!start) return {}
   const days = daysBetween(start.date, latest.date)
@@ -66,7 +73,7 @@ export function observedWeeklyRates(
     sumSources(sources.items, entry.items) + sumSources(sources.currencies, entry.currencies)
 
   const rates: Record<string, number> = {}
-  for (const [materialId, sources] of sourcesByMaterial(sets)) {
+  for (const [materialId, sources] of sourcesByMaterial(goals)) {
     const perWeek = ((credited(latest, sources) - credited(start, sources)) / days) * DAYS_PER_WEEK
     if (perWeek > 0) rates[materialId] = perWeek
   }

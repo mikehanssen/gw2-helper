@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import { historyEntrySchema } from '@shared/legendary/eta/rates.ts'
+import { collectTrackedIds, trackingKeyOf } from '@shared/legendary/goals.ts'
 import type { HistoryEntry } from '@shared/legendary/eta/rates.ts'
 import type { ProgressSnapshot } from '@shared/legendary/tracker-types.ts'
 import { createJsonFileStore } from '@main/storage/json-file-store.ts'
@@ -22,11 +23,15 @@ export interface ProgressHistoryRepository {
   delete: (accountId: string) => Promise<void>
 }
 
-function toEntry(snapshot: ProgressSnapshot): HistoryEntry {
-  return { date: snapshot.fetchedAt.slice(0, 10), items: snapshot.items, currencies: snapshot.currencies }
+function toEntry(snapshot: ProgressSnapshot, trackingKey: string): HistoryEntry {
+  return { date: snapshot.fetchedAt.slice(0, 10), items: snapshot.items, currencies: snapshot.currencies, trackingKey }
 }
 
-export function createFileProgressHistoryRepository(filePath: string): ProgressHistoryRepository {
+/** `trackingKey` identifies the tracked-ID set the snapshots were reduced to; it must match the progress service's. */
+export function createFileProgressHistoryRepository(
+  filePath: string,
+  trackingKey: string = trackingKeyOf(collectTrackedIds())
+): ProgressHistoryRepository {
   const store = createJsonFileStore<StoreFile>({
     filePath,
     schema: storeFileSchema,
@@ -37,7 +42,7 @@ export function createFileProgressHistoryRepository(filePath: string): ProgressH
   return {
     record: (accountId, snapshot) =>
       store.exclusive(async (file, save) => {
-        const entry = toEntry(snapshot)
+        const entry = toEntry(snapshot, trackingKey)
         const others = (file.accounts[accountId] ?? []).filter((existing) => existing.date !== entry.date)
         const entries = [...others, entry]
           .sort((a, b) => a.date.localeCompare(b.date))

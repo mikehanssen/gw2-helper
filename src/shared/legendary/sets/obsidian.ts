@@ -205,6 +205,7 @@ const MATERIALS: readonly MaterialTarget[] = [
 ]
 
 export const OBSIDIAN_SET: LegendarySet = {
+  kind: 'armor',
   id: 'obsidian',
   title: 'Obsidian',
   description: "Secrets of the Obscure open-world set, crafted at 500 in the Wizard's Tower.",

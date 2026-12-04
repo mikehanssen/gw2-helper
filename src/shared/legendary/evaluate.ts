@@ -1,4 +1,4 @@
-import type { Check, LegendarySet, ProgressSnapshot, Source, Step, Weight } from '@shared/legendary/tracker-types.ts'
+import type { Check, LegendaryGoal, ProgressSnapshot, Source, Step, Weight } from '@shared/legendary/tracker-types.ts'
 import { CRAFTING_DISCIPLINE_BY_WEIGHT, PIECES_PER_SET } from '@shared/legendary/tracker-types.ts'
 
 export type StepStatus = 'done' | 'in-progress' | 'todo' | 'info'
@@ -14,8 +14,9 @@ export interface StepProgress {
 }
 
 export interface EvaluationContext {
-  set: LegendarySet
-  weight: Weight
+  goal: LegendaryGoal
+  /** Selected armor weight; trinkets have none. */
+  weight?: Weight
   /** Null while loading or after a failed sync; API checks then read as "todo". */
   snapshot: ProgressSnapshot | null
   manual: ReadonlySet<string>
@@ -46,14 +47,31 @@ export function sumSources(sources: readonly Source[], counts: Readonly<Record<s
   return sources.reduce((total, source) => total + (counts[String(source.id)] ?? 0) * source.units, 0)
 }
 
-export function countCraftedPieces(set: LegendarySet, weight: Weight, snapshot: ProgressSnapshot | null): number {
+/** Pieces a goal produces: six armor pieces, or the single trinket. */
+export function piecesTotal(goal: LegendaryGoal): number {
+  return goal.kind === 'armor' ? PIECES_PER_SET : 1
+}
+
+/** Finished pieces in the Legendary Armory; armor counts only the selected weight. */
+export function countCraftedPieces(
+  goal: LegendaryGoal,
+  weight: Weight | undefined,
+  snapshot: ProgressSnapshot | null
+): number {
   const owned = new Set(snapshot?.legendaries ?? [])
-  return Object.values(set.pieces[weight]).filter((itemId) => owned.has(itemId)).length
+  if (goal.kind === 'trinket') return owned.has(goal.itemId) ? 1 : 0
+  if (!weight) return 0
+  return Object.values(goal.pieces[weight]).filter((itemId) => owned.has(itemId)).length
+}
+
+/** The finished legendary is in the Legendary Armory: the trinket, or all six pieces of the selected weight. */
+export function isGoalOwned(goal: LegendaryGoal, weight: Weight | undefined, snapshot: ProgressSnapshot | null): boolean {
+  return countCraftedPieces(goal, weight, snapshot) === piecesTotal(goal)
 }
 
 /** Crafting consumes inputs, so the remaining need shrinks with every finished piece. */
-export function scaledTarget(perSet: number, craftedPieces: number): number {
-  return Math.ceil((perSet * (PIECES_PER_SET - craftedPieces)) / PIECES_PER_SET)
+export function scaledTarget(perSet: number, craftedPieces: number, totalPieces: number = PIECES_PER_SET): number {
+  return Math.ceil((perSet * (totalPieces - craftedPieces)) / totalPieces)
 }
 
 function evaluateAchievements(ids: readonly number[], snapshot: ProgressSnapshot): StepProgress {
@@ -85,16 +103,16 @@ export function evaluateCheck(check: Check, context: Readonly<EvaluationContext>
     case 'recipe':
       return flag(check.ids.some((id) => snapshot.recipes.includes(id)))
     case 'crafting': {
-      const discipline = CRAFTING_DISCIPLINE_BY_WEIGHT[context.weight]
-      return progress(snapshot.crafting[discipline] ?? 0, check.rating)
+      const discipline = check.discipline ?? (context.weight && CRAFTING_DISCIPLINE_BY_WEIGHT[context.weight])
+      return progress(discipline ? (snapshot.crafting[discipline] ?? 0) : 0, check.rating)
     }
     case 'legendary':
-      return progress(countCraftedPieces(context.set, context.weight, context.snapshot), PIECES_PER_SET)
+      return progress(countCraftedPieces(context.goal, context.weight, context.snapshot), piecesTotal(context.goal))
     case 'amount': {
       const current =
         sumSources(check.items, snapshot.items) + sumSources(check.currencies, snapshot.currencies)
-      const crafted = countCraftedPieces(context.set, context.weight, context.snapshot)
-      return progress(current, scaledTarget(check.perSet, crafted))
+      const crafted = countCraftedPieces(context.goal, context.weight, context.snapshot)
+      return progress(current, scaledTarget(check.perSet, crafted, piecesTotal(context.goal)))
     }
   }
 }

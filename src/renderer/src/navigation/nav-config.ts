@@ -1,7 +1,9 @@
-import { Backpack, BadgeCheck, Coins, Flame, Gem, House, Shield, Timer, Trophy, Users, Vault } from 'lucide-react'
+import { Backpack, BadgeCheck, Coins, Flame, Gem, House, Shield, Sparkles, Timer, Trophy, Users, Vault } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import type { Route } from '@renderer/navigation/routes.ts'
 import { LEGENDARY_SETS } from '@shared/legendary/sets/index.ts'
+import { LEGENDARY_TRINKETS } from '@shared/legendary/trinkets/index.ts'
+import type { LegendaryGoal } from '@shared/legendary/tracker-types.ts'
 
 export interface NavItemConfig {
   id: string
@@ -11,6 +13,8 @@ export interface NavItemConfig {
   /** Not built yet: rendered muted with a "Soon" pill and not clickable. */
   status: 'ready' | 'soon'
   badge?: string
+  /** Child items only: the goal is already in the account, shown as a check instead of a dot. */
+  isOwned?: boolean
   children?: readonly NavItemConfig[]
 }
 
@@ -23,12 +27,12 @@ export interface NavGroupConfig {
 /** The sidebar adds tracked achievements as children of this item. */
 export const ACHIEVEMENTS_NAV_ID = 'achievements'
 
-const legendaryArmorChildren: NavItemConfig[] = LEGENDARY_SETS.map((set) => ({
-  id: set.id,
-  label: set.title,
-  route: { name: 'goal', setId: set.id },
-  status: 'ready'
-}))
+function goalNavItem(goal: LegendaryGoal): NavItemConfig {
+  return { id: goal.id, label: goal.title, route: { name: 'goal', goalId: goal.id }, status: 'ready' }
+}
+
+const legendaryArmorChildren: NavItemConfig[] = LEGENDARY_SETS.map(goalNavItem)
+const legendaryTrinketChildren: NavItemConfig[] = LEGENDARY_TRINKETS.map(goalNavItem)
 
 /** Sidebar structure. A new page or goal is one entry here (goal children come from the set definitions). */
 export const NAV_GROUPS: readonly NavGroupConfig[] = [
@@ -51,6 +55,15 @@ export const NAV_GROUPS: readonly NavGroupConfig[] = [
         status: 'ready',
         badge: String(legendaryArmorChildren.length),
         children: legendaryArmorChildren
+      },
+      {
+        id: 'legendary-trinkets',
+        label: 'Legendary trinkets',
+        icon: Sparkles,
+        route: legendaryTrinketChildren[0]?.route,
+        status: 'ready',
+        badge: String(legendaryTrinketChildren.length),
+        children: legendaryTrinketChildren
       },
       {
         id: 'dragon-response-missions',

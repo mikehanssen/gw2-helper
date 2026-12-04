@@ -1,5 +1,5 @@
-import { collectTrackedIds } from '@shared/legendary/sets/index.ts'
-import type { TrackedIds } from '@shared/legendary/sets/index.ts'
+import { collectTrackedIds } from '@shared/legendary/goals.ts'
+import type { TrackedIds } from '@shared/legendary/goals.ts'
 import type { ProgressSnapshot } from '@shared/legendary/tracker-types.ts'
 import type { Gw2Client } from '@main/gw2/gw2-client.ts'
 import type { Gw2Character, ItemSlots, ItemStack } from '@main/gw2/gw2-schemas.ts'

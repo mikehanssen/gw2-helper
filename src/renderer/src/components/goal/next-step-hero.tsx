@@ -13,7 +13,7 @@ export function NextStepHero({ next, onToggle }: Readonly<NextStepHeroProps>) {
     return (
       <div className="card card--accent hero">
         <div className="hero-eyebrow">All done</div>
-        <div className="hero-title">Every step of this set is complete.</div>
+        <div className="hero-title">Every step of this goal is complete.</div>
       </div>
     )
   }

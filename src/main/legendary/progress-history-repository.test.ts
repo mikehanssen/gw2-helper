@@ -33,13 +33,13 @@ describe('createFileProgressHistoryRepository', () => {
   })
 
   it('test_record_sameDayTwice_keepsLatestOnly', async () => {
-    const repository = createFileProgressHistoryRepository(filePath)
+    const repository = createFileProgressHistoryRepository(filePath, 'key-1')
 
     await repository.record('a', buildSnapshot('2026-11-30T08:00:00.000Z', 10))
     await repository.record('a', buildSnapshot('2026-11-30T20:00:00.000Z', 20))
 
     await expect(createFileProgressHistoryRepository(filePath).findByAccountId('a')).resolves.toEqual([
-      { date: '2026-11-30', items: {}, currencies: { '70': 20 } }
+      { date: '2026-11-30', items: {}, currencies: { '70': 20 }, trackingKey: 'key-1' }
     ])
   })
 

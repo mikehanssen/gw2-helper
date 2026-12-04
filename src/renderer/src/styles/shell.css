@@ -145,6 +145,12 @@
   background: var(--accent);
 }
 
+.nav-check {
+  flex: none;
+  margin: 0 -3px;
+  color: var(--done);
+}
+
 /* Account card */
 .account-card {
   display: flex;

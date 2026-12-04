@@ -1,15 +1,30 @@
 import { z } from 'zod'
 import { ETA_RESOURCE_IDS } from '@shared/legendary/eta/catalog.ts'
 
-export const SET_IDS = ['obsidian', 'perfected-envoy'] as const
+export const ARMOR_SET_IDS = ['obsidian', 'perfected-envoy'] as const
+export const TRINKET_IDS = [
+  'aurora',
+  'vision',
+  'coalescence',
+  'conflux',
+  'transcendence',
+  'prismatic-champions-regalia',
+  'endless-summer',
+  'stella-radians',
+  'strife-unending'
+] as const
+export const GOAL_IDS = [...ARMOR_SET_IDS, ...TRINKET_IDS] as const
 export const WEIGHTS = ['light', 'medium', 'heavy'] as const
 export const SLOTS = ['helm', 'shoulders', 'coat', 'gloves', 'leggings', 'boots'] as const
 export const PIECES_PER_SET = SLOTS.length
 
-export const setIdSchema = z.enum(SET_IDS)
+export const armorSetIdSchema = z.enum(ARMOR_SET_IDS)
+export const goalIdSchema = z.enum(GOAL_IDS)
 export const weightSchema = z.enum(WEIGHTS)
 
-export type SetId = z.infer<typeof setIdSchema>
+export type ArmorSetId = z.infer<typeof armorSetIdSchema>
+export type TrinketId = (typeof TRINKET_IDS)[number]
+export type GoalId = z.infer<typeof goalIdSchema>
 export type Weight = z.infer<typeof weightSchema>
 export type Slot = (typeof SLOTS)[number]
 
@@ -32,13 +47,13 @@ export type Check =
   | { kind: 'mastery'; masteryId: number; level: number }
   /** Done when any listed recipe is learned. */
   | { kind: 'recipe'; ids: readonly number[] }
-  /** 500 in the discipline that crafts the selected weight. */
-  | { kind: 'crafting'; rating: number }
-  /** Finished legendary pieces of the selected weight in the Legendary Armory. */
+  /** Rating in `discipline`, or for armor in the discipline that crafts the selected weight. */
+  | { kind: 'crafting'; rating: number; discipline?: string }
+  /** Finished pieces (armor: of the selected weight) in the Legendary Armory. */
   | { kind: 'legendary' }
   /**
-   * Owned items + wallet currencies, weighted by `units`. `perSet` is scaled down by pieces
-   * already crafted, because crafting consumes the inputs.
+   * Owned items + wallet currencies, weighted by `units`. `perSet` is the need for the whole goal,
+   * scaled down by pieces already crafted, because crafting consumes the inputs.
    */
   | { kind: 'amount'; perSet: number; items: readonly Source[]; currencies: readonly Source[] }
 
@@ -66,6 +81,8 @@ export interface Step {
   subSteps?: readonly SubStep[]
   /** How the time calculator prices the sub-steps still missing. */
   etaResource?: 'raid-collection' | 'collection-item'
+  /** Collection size for steps without `subSteps`, used by the time calculator until the API reports `max`. */
+  collectionSize?: number
   /** API-tracked steps the player may bypass (e.g. let Lyhr craft instead); stored with manual completions. */
   skip?: { label: string }
 }
@@ -98,8 +115,7 @@ export type PiecePart =
   /** Interchangeable gifts; `variants` split them by the slots they fit (Magical vs Mighty Prosperity). */
   | { id: string; label: string; kind: 'gift'; variants: readonly { itemId: number; slots: readonly Slot[] }[] }
 
-export interface LegendarySet {
-  id: SetId
+interface GoalBase {
   title: string
   /** One-line header description. */
   description: string
@@ -108,9 +124,35 @@ export interface LegendarySet {
   expansion: string
   phases: readonly Phase[]
   materials: readonly MaterialTarget[]
+}
+
+export interface LegendarySet extends GoalBase {
+  kind: 'armor'
+  id: ArmorSetId
   pieces: SlotItems
   pieceRecipe: readonly PiecePart[]
 }
+
+export type TrinketType = 'accessory' | 'ring' | 'amulet'
+
+/** One input of the final trinket recipe; any of `itemIds` counts (e.g. infused or attuned Mist Band). */
+export interface TrinketComponent {
+  id: string
+  label: string
+  itemIds: readonly number[]
+}
+
+export interface LegendaryTrinket extends GoalBase {
+  kind: 'trinket'
+  id: TrinketId
+  itemId: number
+  trinketType: TrinketType
+  /** How the finished trinket is obtained; `components` is empty unless it is a Mystic Forge recipe. */
+  acquisition: { kind: 'mystic-forge' } | { kind: 'achievement-reward' | 'vendor'; label: string }
+  components: readonly TrinketComponent[]
+}
+
+export type LegendaryGoal = LegendarySet | LegendaryTrinket
 
 const countsSchema = z.record(z.string(), z.number().int().nonnegative())
 
@@ -162,11 +204,11 @@ export const etaSettingsSchema = z.object({
 export type EtaSettings = z.infer<typeof etaSettingsSchema>
 
 export const trackerStateSchema = z.object({
-  weights: z.record(setIdSchema, weightSchema),
+  weights: z.record(armorSetIdSchema, weightSchema),
   /** Step IDs the user marked done by hand. */
   manual: z.array(z.string()),
-  /** Set that receives shared materials first. Defaults keep state files from before this field valid. */
-  priority: setIdSchema.default('perfected-envoy'),
+  /** Goal that receives shared materials first. Defaults keep state files from before this field valid. */
+  priority: goalIdSchema.default('perfected-envoy'),
   eta: etaSettingsSchema.default(DEFAULT_ETA_SETTINGS)
 })
 

@@ -9,9 +9,15 @@ import { useNow } from '@renderer/lib/use-now.ts'
 import { useNavigation } from '@renderer/navigation/navigation-context.tsx'
 import { useSession } from '@renderer/session/session-context.tsx'
 import { useSync } from '@renderer/sync/sync-context.tsx'
-import { findSet } from '@shared/legendary/sets/index.ts'
+import { findGoal } from '@shared/legendary/goals.ts'
+import type { LegendaryGoal } from '@shared/legendary/tracker-types.ts'
 
-function Breadcrumb({ setTitle }: Readonly<{ setTitle: string }>) {
+const GOAL_CATEGORY: Readonly<Record<LegendaryGoal['kind'], string>> = {
+  armor: 'Legendary armor',
+  trinket: 'Legendary trinkets'
+}
+
+function Breadcrumb({ goal }: Readonly<{ goal: LegendaryGoal }>) {
   const { navigate } = useNavigation()
   return (
     <nav aria-label="Breadcrumb" className="breadcrumb">
@@ -19,10 +25,10 @@ function Breadcrumb({ setTitle }: Readonly<{ setTitle: string }>) {
         Goals
       </button>
       <span aria-hidden="true">/</span>
-      <span>Legendary armor</span>
+      <span>{GOAL_CATEGORY[goal.kind]}</span>
       <span aria-hidden="true">/</span>
       <span className="breadcrumb-current" aria-current="page">
-        {setTitle}
+        {goal.title}
       </span>
     </nav>
   )
@@ -55,7 +61,7 @@ export function TopBar() {
 
   return (
     <div className="top-bar" ref={ref}>
-      {isGoal && <Breadcrumb setTitle={findSet(route.setId).title} />}
+      {isGoal && <Breadcrumb goal={findGoal(route.goalId)} />}
       {/* Keyed so switching accounts never shows the previous account's items. */}
       {activeAccount && <ItemSearch key={activeAccount.id} accountId={activeAccount.id} />}
       <div className="top-bar-spacer" />

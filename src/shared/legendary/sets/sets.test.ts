@@ -1,12 +1,13 @@
 import { describe, expect, it } from 'vitest'
-import { LEGENDARY_SETS, MANUAL_STEP_IDS, collectTrackedIds } from '@shared/legendary/sets/index.ts'
-import { SET_IDS, SLOTS, WEIGHTS } from '@shared/legendary/tracker-types.ts'
+import { LEGENDARY_GOALS, MANUAL_STEP_IDS, collectTrackedIds } from '@shared/legendary/goals.ts'
+import { LEGENDARY_SETS } from '@shared/legendary/sets/index.ts'
+import { ARMOR_SET_IDS, SLOTS, WEIGHTS } from '@shared/legendary/tracker-types.ts'
 
 const allSteps = LEGENDARY_SETS.flatMap((set) => set.phases.flatMap((phase) => phase.steps))
 
 describe('legendary set seed data', () => {
   it('test_sets_coverEverySetId', () => {
-    expect(LEGENDARY_SETS.map((set) => set.id)).toEqual([...SET_IDS])
+    expect(LEGENDARY_SETS.map((set) => set.id)).toEqual([...ARMOR_SET_IDS])
   })
 
   it('test_steps_haveUniqueIdsPrefixedBySet', () => {
@@ -45,7 +46,8 @@ describe('legendary set seed data', () => {
   })
 
   it('test_manualStepIds_containManualAndSkippableStepsOnly', () => {
-    const toggleable = allSteps.filter((step) => step.check.kind === 'manual' || step.skip !== undefined)
+    const goalSteps = LEGENDARY_GOALS.flatMap((goal) => goal.phases.flatMap((phase) => phase.steps))
+    const toggleable = goalSteps.filter((step) => step.check.kind === 'manual' || step.skip !== undefined)
     expect([...MANUAL_STEP_IDS].sort()).toEqual(toggleable.map((step) => step.id).sort())
     expect(MANUAL_STEP_IDS.has('obsidian.access.crafting')).toBe(true)
   })
@@ -64,7 +66,7 @@ describe('legendary set seed data', () => {
   })
 
   it('test_collectTrackedIds_includesPiecesAndSources', () => {
-    const tracked = collectTrackedIds()
+    const tracked = collectTrackedIds(LEGENDARY_SETS)
     expect(tracked.legendaries.size).toBe(LEGENDARY_SETS.length * WEIGHTS.length * SLOTS.length)
     expect(tracked.items.has(19675)).toBe(true)
     expect(tracked.currencies.has(70)).toBe(true)

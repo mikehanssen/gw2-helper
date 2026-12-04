@@ -30,6 +30,20 @@ describe('estimate', () => {
     expect(eta.completionDate?.toISOString()).toBe('2026-12-07T07:30:00.000Z')
   })
 
+  it('test_estimate_vendorGold_pricesAtFixedVendorCost', () => {
+    const eta = estimate(buildInput({ needs: [{ resourceId: 'icy-runestone', remaining: 100 }] }))
+
+    expect(eta.lines[0]).toMatchObject({ gateKind: 'vendorGold', rateSource: 'price', goldCopper: 100 * GOLD })
+    // 100 gold at 20 gold per hour over 10 hours a week.
+    expect(eta.effortWeeks).toBeCloseTo(0.5)
+  })
+
+  it('test_estimate_wvwTickets_areWeeklyCapped', () => {
+    const eta = estimate(buildInput({ needs: [{ resourceId: 'wvw-skirmish-claim-ticket', remaining: 1850 }] }))
+
+    expect(eta).toMatchObject({ gateWeeks: 6, bottleneck: 'WvW Skirmish Claim Ticket' })
+  })
+
   it('test_estimate_gateAndEffort_takesMaxNotSum', () => {
     const eta = estimate(
       buildInput({

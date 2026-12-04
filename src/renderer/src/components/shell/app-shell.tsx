@@ -30,7 +30,7 @@ function CurrentPage() {
       return <EventTimersPage />
     case 'goal':
       // Keyed so per-goal UI state (open phases, selected chip) resets when switching sets.
-      return <GoalPage key={route.setId} setId={route.setId} />
+      return <GoalPage key={route.goalId} goalId={route.goalId} />
     case 'dragon-response-missions':
       return <DragonResponseMissionsPage />
     case 'wallet':

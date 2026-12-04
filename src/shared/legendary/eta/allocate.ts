@@ -1,9 +1,10 @@
-import { countCraftedPieces, scaledTarget } from '@shared/legendary/evaluate.ts'
+import { countCraftedPieces, piecesTotal, scaledTarget } from '@shared/legendary/evaluate.ts'
 import type {
-  LegendarySet,
+  ArmorSetId,
+  GoalId,
+  LegendaryGoal,
   MaterialGroup,
   ProgressSnapshot,
-  SetId,
   Source,
   Weight
 } from '@shared/legendary/tracker-types.ts'
@@ -13,13 +14,13 @@ export interface AllocatedMaterial {
   label: string
   group: MaterialGroup
   source: string
-  /** Stock assigned to this set, never more than `required`. */
+  /** Stock assigned to this goal, never more than `required`. */
   owned: number
   /** Still needed for the pieces not yet crafted. */
   required: number
 }
 
-export type Allocation = Readonly<Record<SetId, readonly AllocatedMaterial[]>>
+export type Allocation = Readonly<Partial<Record<GoalId, readonly AllocatedMaterial[]>>>
 
 interface KeyedSource {
   key: string
@@ -47,24 +48,25 @@ function keyedSources(
 }
 
 /**
- * Splits owned stock of shared materials between the sets, priority set first.
+ * Splits owned stock of shared materials between the goals: priority goal first, then the given order.
  * Pools are kept per material: one Gift of Condensed Might holds Fangs *and* Scales, so it
- * must be drawable once for each of those materials, but only once across both sets.
+ * must be drawable once for each of those materials, but only once across all goals.
  */
 export function allocateShared(
-  sets: readonly LegendarySet[],
+  goals: readonly LegendaryGoal[],
   snapshot: ProgressSnapshot | null,
-  weights: Readonly<Record<SetId, Weight>>,
-  priority: SetId
+  weights: Readonly<Record<ArmorSetId, Weight>>,
+  priority: GoalId
 ): Allocation {
   const pools = new Map<string, Map<string, number>>()
-  const ordered = [...sets].sort((a, b) => Number(b.id === priority) - Number(a.id === priority))
-  const result: Partial<Record<SetId, AllocatedMaterial[]>> = {}
+  const ordered = [...goals].sort((a, b) => Number(b.id === priority) - Number(a.id === priority))
+  const result: Partial<Record<GoalId, AllocatedMaterial[]>> = {}
 
-  for (const set of ordered) {
-    const crafted = countCraftedPieces(set, weights[set.id], snapshot)
-    result[set.id] = set.materials.map((material) => {
-      const required = scaledTarget(material.check.perSet, crafted)
+  for (const goal of ordered) {
+    const weight = goal.kind === 'armor' ? weights[goal.id] : undefined
+    const crafted = countCraftedPieces(goal, weight, snapshot)
+    result[goal.id] = goal.materials.map((material) => {
+      const required = scaledTarget(material.check.perSet, crafted, piecesTotal(goal))
       const pool = pools.get(material.id) ?? new Map<string, number>()
       pools.set(material.id, pool)
 
@@ -88,5 +90,5 @@ export function allocateShared(
     })
   }
 
-  return result as Allocation
+  return result
 }

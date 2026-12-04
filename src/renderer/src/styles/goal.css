@@ -51,6 +51,15 @@
   color: var(--text-muted);
 }
 
+/* Trinket recipe components: names are long gift names, so cards are wider and wrap. */
+.trinket-components {
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+}
+
+.trinket-components .piece-card-head {
+  flex-wrap: wrap;
+}
+
 /* Columns */
 .goal-columns {
   display: flex;

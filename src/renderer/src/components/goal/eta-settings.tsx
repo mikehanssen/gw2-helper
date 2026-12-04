@@ -3,19 +3,20 @@ import type { FormEvent } from 'react'
 import { ETA_RESOURCES, rateUnit } from '@shared/legendary/eta/catalog.ts'
 import type { EtaResource } from '@shared/legendary/eta/catalog.ts'
 import { LEGENDARY_SETS } from '@shared/legendary/sets/index.ts'
+import { LEGENDARY_TRINKETS } from '@shared/legendary/trinkets/index.ts'
 import { COPPER_PER_GOLD, MAX_PLAY_HOURS_PER_WEEK } from '@shared/legendary/tracker-types.ts'
-import type { EtaSettings, SetId } from '@shared/legendary/tracker-types.ts'
+import type { EtaSettings, GoalId } from '@shared/legendary/tracker-types.ts'
 
 /** Resources with a rate the user can meaningfully set (weekly caps and farm rates). */
 const OVERRIDABLE = ETA_RESOURCES.filter((resource) => rateUnit(resource.gate) !== null)
 
 interface EtaSettingsProps {
   settings: EtaSettings
-  priority: SetId
+  priority: GoalId
   /** Rate currently used per resource when no override is set (observed or default). */
   currentRates: Readonly<Record<string, number>>
   onSave: (settings: EtaSettings) => void
-  onPriorityChange: (setId: SetId) => void
+  onPriorityChange: (goalId: GoalId) => void
 }
 
 function defaultRate(resource: EtaResource): number {
@@ -91,12 +92,21 @@ export function EtaSettingsForm({ settings, priority, currentRates, onSave, onPr
       </label>
       <label>
         Shared materials go to
-        <select value={priority} onChange={(event) => onPriorityChange(event.target.value as SetId)}>
-          {LEGENDARY_SETS.map((set) => (
-            <option key={set.id} value={set.id}>
-              {set.title} first
-            </option>
-          ))}
+        <select value={priority} onChange={(event) => onPriorityChange(event.target.value as GoalId)}>
+          <optgroup label="Legendary armor">
+            {LEGENDARY_SETS.map((set) => (
+              <option key={set.id} value={set.id}>
+                {set.title} first
+              </option>
+            ))}
+          </optgroup>
+          <optgroup label="Legendary trinkets">
+            {LEGENDARY_TRINKETS.map((trinket) => (
+              <option key={trinket.id} value={trinket.id}>
+                {trinket.title} first
+              </option>
+            ))}
+          </optgroup>
         </select>
       </label>
 

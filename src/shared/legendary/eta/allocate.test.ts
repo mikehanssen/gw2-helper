@@ -57,7 +57,7 @@ describe('allocateShared', () => {
   it('test_allocate_nullSnapshot_ownsNothing', () => {
     const allocation = allocateShared(LEGENDARY_SETS, null, WEIGHTS, 'perfected-envoy')
 
-    expect(allocation.obsidian.every((entry) => entry.owned === 0)).toBe(true)
+    expect(allocation.obsidian?.every((entry) => entry.owned === 0)).toBe(true)
   })
 })
 
@@ -66,7 +66,7 @@ describe('collectNeeds', () => {
     const snapshot = buildSnapshot({ masteries: { '37': 2 } })
     const allocation = allocateShared(LEGENDARY_SETS, snapshot, WEIGHTS, 'perfected-envoy')
 
-    const needs = collectNeeds(OBSIDIAN_SET, allocation.obsidian, snapshot)
+    const needs = collectNeeds(OBSIDIAN_SET, allocation.obsidian ?? [], snapshot)
 
     expect(needs.find((need) => need.resourceId === 'mastery-xp')?.remaining).toBe(2_159_000 + 2_540_000)
     expect(needs.find((need) => need.resourceId === 'collection-item')?.remaining).toBe(24)
@@ -79,7 +79,7 @@ describe('collectNeeds', () => {
     })
     const allocation = allocateShared(LEGENDARY_SETS, snapshot, WEIGHTS, 'perfected-envoy')
 
-    const needs = collectNeeds(PERFECTED_ENVOY_SET, allocation['perfected-envoy'], snapshot)
+    const needs = collectNeeds(PERFECTED_ENVOY_SET, allocation['perfected-envoy'] ?? [], snapshot)
 
     expect(needs.find((need) => need.resourceId === 'raid-collection')?.remaining).toBe(15)
   })
@@ -93,6 +93,6 @@ describe('collectNeeds', () => {
       achievements: { '2646': allBitsDone, '3012': allBitsDone }
     })
 
-    expect(collectNeeds(PERFECTED_ENVOY_SET, allocation['perfected-envoy'], doneSnapshot)).toEqual([])
+    expect(collectNeeds(PERFECTED_ENVOY_SET, allocation['perfected-envoy'] ?? [], doneSnapshot)).toEqual([])
   })
 })

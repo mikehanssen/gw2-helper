@@ -8,9 +8,16 @@ import { allocateShared } from '@shared/legendary/eta/allocate.ts'
 import type { Allocation } from '@shared/legendary/eta/allocate.ts'
 import type { HistoryEntry } from '@shared/legendary/eta/rates.ts'
 import type { EvaluationContext } from '@shared/legendary/evaluate.ts'
-import { LEGENDARY_SETS } from '@shared/legendary/sets/index.ts'
+import { LEGENDARY_GOALS } from '@shared/legendary/goals.ts'
 import { DEFAULT_TRACKER_STATE } from '@shared/legendary/tracker-types.ts'
-import type { EtaSettings, ProgressSnapshot, SetId, TrackerState, Weight } from '@shared/legendary/tracker-types.ts'
+import type {
+  ArmorSetId,
+  EtaSettings,
+  GoalId,
+  ProgressSnapshot,
+  TrackerState,
+  Weight
+} from '@shared/legendary/tracker-types.ts'
 
 export type SyncStatus = 'idle' | 'loading' | 'ok' | 'error'
 
@@ -29,13 +36,13 @@ interface SyncContextValue {
   /** Last failure of a sync or save; the UI keeps showing the last known data. */
   error: string | null
   allocation: Allocation
-  goals: Readonly<Record<SetId, GoalData>>
+  goals: Readonly<Record<GoalId, GoalData>>
   /** True when the snapshot exists and the given endpoint answered. */
   isEndpointSynced: (endpoint: string) => boolean
   sync: () => void
   setManual: (stepId: string, isDone: boolean) => Promise<void>
-  setWeight: (setId: SetId, weight: Weight) => Promise<void>
-  setPriority: (setId: SetId) => Promise<void>
+  setWeight: (setId: ArmorSetId, weight: Weight) => Promise<void>
+  setPriority: (goalId: GoalId) => Promise<void>
   setEtaSettings: (settings: EtaSettings) => Promise<void>
 }
 
@@ -88,7 +95,7 @@ function useTrackerState(accountId: string, onError: (message: string) => void) 
     [accountId, save, tracker]
   )
   const setWeight = useCallback(
-    (setId: SetId, weight: Weight) =>
+    (setId: ArmorSetId, weight: Weight) =>
       save(
         (current) => ({ ...current, weights: { ...current.weights, [setId]: weight } }),
         async () => unwrap(await tracker.setWeight({ accountId, setId, weight }))
@@ -96,10 +103,10 @@ function useTrackerState(accountId: string, onError: (message: string) => void) 
     [accountId, save, tracker]
   )
   const setPriority = useCallback(
-    (setId: SetId) =>
+    (goalId: GoalId) =>
       save(
-        (current) => ({ ...current, priority: setId }),
-        async () => unwrap(await tracker.setPriority({ accountId, setId }))
+        (current) => ({ ...current, priority: goalId }),
+        async () => unwrap(await tracker.setPriority({ accountId, goalId }))
       ),
     [accountId, save, tracker]
   )
@@ -157,18 +164,19 @@ export function SyncProvider({ accountId, children }: Readonly<{ accountId: stri
   const sync = useCallback(() => setSyncCount((count) => count + 1), [])
 
   const allocation = useMemo(
-    () => allocateShared(LEGENDARY_SETS, snapshot, trackerState.weights, trackerState.priority),
+    () => allocateShared(LEGENDARY_GOALS, snapshot, trackerState.weights, trackerState.priority),
     [snapshot, trackerState.weights, trackerState.priority]
   )
 
   const goals = useMemo(() => {
     const manual = new Set(trackerState.manual)
     return Object.fromEntries(
-      LEGENDARY_SETS.map((set) => {
-        const context: EvaluationContext = { set, weight: trackerState.weights[set.id], snapshot, manual }
-        return [set.id, { context, progress: goalProgress(context) }]
+      LEGENDARY_GOALS.map((goal) => {
+        const weight = goal.kind === 'armor' ? trackerState.weights[goal.id] : undefined
+        const context: EvaluationContext = { goal, weight, snapshot, manual }
+        return [goal.id, { context, progress: goalProgress(context) }]
       })
-    ) as Record<SetId, GoalData>
+    ) as Record<GoalId, GoalData>
   }, [snapshot, trackerState.manual, trackerState.weights])
 
   const isEndpointSynced = useCallback(

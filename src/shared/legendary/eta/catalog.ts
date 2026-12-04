@@ -1,4 +1,10 @@
 import { ITEM } from '@shared/legendary/gw2-ids.ts'
+import {
+  ENDLESS_SUMMER_ITEM,
+  SHARED_ITEM,
+  STELLA_RADIANS_ITEM,
+  STRIFE_UNENDING_ITEM
+} from '@shared/legendary/trinkets/trinket-ids.ts'
 
 /**
  * How a resource's remaining amount turns into time:
@@ -6,6 +12,7 @@ import { ITEM } from '@shared/legendary/gw2-ids.ts'
  * - weeklyBoss: needs one full raid clear per reset (Envoy Armor I drops)
  * - farm: playtime at `unitsPerHour`
  * - tradable: Trading Post gold, converted to playtime via gold per hour
+ * - vendorGold: fixed coin price at an NPC vendor (Icy Runestones), converted like tradables
  * - forge: Mystic Clovers, priced by expected Mystic Forge attempts
  */
 export type Gate =
@@ -13,6 +20,7 @@ export type Gate =
   | { kind: 'weeklyBoss' }
   | { kind: 'farm'; unitsPerHour: number }
   | { kind: 'tradable'; itemId: number }
+  | { kind: 'vendorGold'; copperPerUnit: number }
   | { kind: 'forge' }
 
 export interface EtaResource {
@@ -31,6 +39,89 @@ function tradable(id: string, label: string, itemId: number): EtaResource {
   return { id, label, gate: { kind: 'tradable', itemId }, isEstimatedDefault: false }
 }
 
+function vendorGold(id: string, label: string, copperPerUnit: number): EtaResource {
+  return { id, label, gate: { kind: 'vendorGold', copperPerUnit }, isEstimatedDefault: false }
+}
+
+function weeklyCap(id: string, label: string, perWeek: number, isEstimatedDefault: boolean): EtaResource {
+  return { id, label, gate: { kind: 'weeklyCap', perWeek }, isEstimatedDefault }
+}
+
+/** Icy and Mystic Runestones cost 1 gold each at their vendors. */
+const RUNESTONE_COPPER = 10_000
+/** Thermocatalytic Reagents: 1,496 copper per 10 at master craftsmen. */
+const THERMOCATALYTIC_COPPER = 150
+/** Skirmish Claim Tickets from a full week of Diamond pips; placement tickets come on top. */
+const WVW_TICKETS_PER_WEEK = 365
+/** Magnetite Shards from weekly raid encounter rewards. */
+const MAGNETITE_PER_WEEK = 800
+
+/** Resources only the legendary trinkets use. Farm rates are placeholders like the armor ones. */
+const TRINKET_RESOURCES: readonly EtaResource[] = [
+  weeklyCap('wvw-skirmish-claim-ticket', 'WvW Skirmish Claim Ticket', WVW_TICKETS_PER_WEEK, false),
+  weeklyCap('magnetite-shard', 'Magnetite Shard', MAGNETITE_PER_WEEK, false),
+  // 110 League Tickets and roughly 400 Ascended Shards per PvP season; per-week values are approximations.
+  weeklyCap('pvp-league-ticket', 'PvP League Ticket', 14, true),
+  weeklyCap('ascended-shard-of-glory', 'Ascended Shards of Glory', 50, true),
+  vendorGold('icy-runestone', 'Icy Runestone', RUNESTONE_COPPER),
+  vendorGold('mystic-runestone', 'Mystic Runestone', RUNESTONE_COPPER),
+  vendorGold('thermocatalytic-reagent', 'Thermocatalytic Reagent', THERMOCATALYTIC_COPPER),
+  tradable('mystic-coin', 'Mystic Coin', ITEM.mysticCoin),
+  tradable('shard-of-glory', 'Shard of Glory', SHARED_ITEM.shardOfGlory),
+  tradable('memory-of-battle', 'Memory of Battle', SHARED_ITEM.memoryOfBattle),
+  tradable('orichalcum-ingot', 'Orichalcum Ingot', SHARED_ITEM.orichalcumIngot),
+  tradable('cured-hardened-leather-square', 'Cured Hardened Leather Square', ENDLESS_SUMMER_ITEM.curedHardenedLeatherSquare),
+  tradable('charged-lodestone', 'Charged Lodestone', ENDLESS_SUMMER_ITEM.chargedLodestone),
+  tradable('pile-of-coarse-sand', 'Pile of Coarse Sand', ENDLESS_SUMMER_ITEM.pileOfCoarseSand),
+  tradable('ley-infused-sand', 'Ley-Infused Sand', ENDLESS_SUMMER_ITEM.leyInfusedSand),
+  tradable('coral-orb', 'Coral Orb', ENDLESS_SUMMER_ITEM.coralOrb),
+  tradable('mithril-ingot', 'Mithril Ingot', STELLA_RADIANS_ITEM.mithrilIngot),
+  tradable('elder-wood-plank', 'Elder Wood Plank', STELLA_RADIANS_ITEM.elderWoodPlank),
+  tradable('cured-thick-leather-square', 'Cured Thick Leather Square', STELLA_RADIANS_ITEM.curedThickLeatherSquare),
+  tradable('bolt-of-silk', 'Bolt of Silk', STELLA_RADIANS_ITEM.boltOfSilk),
+  tradable(
+    'pile-of-recycled-siege-equipment',
+    'Pile of Recycled Siege Equipment',
+    STRIFE_UNENDING_ITEM.pileOfRecycledSiegeEquipment
+  ),
+  farm('unbound-magic', 'Unbound Magic', 1500),
+  farm('volatile-magic', 'Volatile Magic', 1500),
+  farm('blood-ruby', 'Blood Ruby', 100),
+  farm('jade-shard', 'Jade Shard', 100),
+  farm('orrian-pearl', 'Orrian Pearl', 100),
+  farm('petrified-wood', 'Petrified Wood', 100),
+  farm('fresh-winterberry', 'Fresh Winterberry', 100),
+  farm('fire-orchid-blossom', 'Fire Orchid Blossom', 100),
+  farm('kralkatite-ore', 'Kralkatite Ore', 100),
+  farm('difluorite-crystal', 'Difluorite Crystal', 100),
+  farm('inscribed-shard', 'Inscribed Shard', 100),
+  farm('lump-of-mistonium', 'Lump of Mistonium', 100),
+  farm('branded-mass', 'Branded Mass', 100),
+  farm('mistborn-mote', 'Mistborn Mote', 100),
+  farm('funerary-incense', 'Funerary Incense', 10),
+  farm('elegy-mosaic', 'Elegy Mosaic', 40),
+  farm('ball-of-dark-energy', 'Ball of Dark Energy', 0.5),
+  farm('gift-of-battle', 'Gift of Battle', 0.2),
+  farm('badge-of-honor', 'Badge of Honor', 150),
+  farm('testimony-of-castoran-heroics', 'Testimony of Castoran Heroics', 25),
+  farm('tome-of-knowledge', 'Tome of Knowledge', 5),
+  farm('mist-core-fragment', 'Mist Core Fragment', 0.3),
+  farm('tales-of-dungeon-delving', 'Tales of Dungeon Delving', 120),
+  farm('sun-bead', 'Sun Bead', 500),
+  farm('fine-rift-essence', 'Fine Rift Essence', 500),
+  farm('masterwork-rift-essence', 'Masterwork Rift Essence', 150),
+  farm('rare-rift-essence', 'Rare Rift Essence', 60),
+  farm('chromatic-sap', 'Chromatic Sap', 100),
+  farm('aether-rich-sap', 'Aether-Rich Sap', 150),
+  farm('raw-enchanting-stone', 'Raw Enchanting Stone', 100),
+  farm('antiquated-ducat', 'Antiquated Ducat', 150),
+  farm('karma', 'Karma', 25_000),
+  farm('shadowstone-fragment', 'Shadowstone Fragment', 60),
+  farm('research-note', 'Research Note', 2000),
+  farm('exotic-essence-of-luck', 'Exotic Essence of Luck', 20),
+  farm('grandmaster-mark-shard', 'Grandmaster Mark Shard', 5)
+]
+
 /** Legendary Insight weekly maximum since the 2026-02-03 raid update (44 encounters + 28 bounties + 6 quickplay). */
 export const LEGENDARY_INSIGHTS_PER_WEEK = 78
 
@@ -47,7 +138,7 @@ export const CLOVER_ATTEMPT_INPUTS = {
 export const ASTRAL_WARD_LEVEL_XP: readonly number[] = [508_000, 1_016_000, 1_524_000, 2_159_000, 2_540_000]
 
 /**
- * Every resource the estimator knows. IDs of materials match `MaterialTarget.id` in both sets,
+ * Every resource the estimator knows. IDs of materials match `MaterialTarget.id` in every goal,
  * which is what lets allocation, history rates and gates share one key.
  * Farm rates are placeholders; observed rates and user overrides replace them.
  */
@@ -89,7 +180,8 @@ export const ETA_RESOURCES: readonly EtaResource[] = [
   farm('chak-egg', 'Chak Egg', 3),
   farm('mastery-xp', 'Astral Ward mastery XP', 300_000),
   farm('collection-item', 'Collection items (non-raid)', 2),
-  { id: 'raid-collection', label: 'Envoy Armor I raid drops', gate: { kind: 'weeklyBoss' }, isEstimatedDefault: false }
+  { id: 'raid-collection', label: 'Envoy Armor I raid drops', gate: { kind: 'weeklyBoss' }, isEstimatedDefault: false },
+  ...TRINKET_RESOURCES
 ]
 
 /** Item IDs whose Trading Post price the estimator needs. */

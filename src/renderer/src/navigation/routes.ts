@@ -1,12 +1,12 @@
 import type { CharacterSection } from '@shared/characters.ts'
-import type { SetId } from '@shared/legendary/tracker-types.ts'
+import type { GoalId } from '@shared/legendary/tracker-types.ts'
 
 export type SettingsTab = 'accounts' | 'sync' | 'appearance' | 'updates'
 
 export type Route =
   | { name: 'home' }
   | { name: 'event-timers' }
-  | { name: 'goal'; setId: SetId }
+  | { name: 'goal'; goalId: GoalId }
   | { name: 'dragon-response-missions' }
   | { name: 'wallet' }
   | { name: 'materials' }
@@ -23,7 +23,7 @@ export const HOME_ROUTE: Route = { name: 'home' }
 
 export function isSameRoute(a: Route, b: Route): boolean {
   if (a.name !== b.name) return false
-  if (a.name === 'goal' && b.name === 'goal') return a.setId === b.setId
+  if (a.name === 'goal' && b.name === 'goal') return a.goalId === b.goalId
   if (a.name === 'settings' && b.name === 'settings') return a.tab === b.tab
   if (a.name === 'characters' && b.name === 'characters') {
     return a.characterName === b.characterName && a.section === b.section

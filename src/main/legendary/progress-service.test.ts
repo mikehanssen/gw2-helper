@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
-import type { TrackedIds } from '@shared/legendary/sets/index.ts'
+import type { TrackedIds } from '@shared/legendary/goals.ts'
 import { createProgressService } from '@main/legendary/progress-service.ts'
 import { VALID_API_KEY, buildBagSlot, buildEquipmentItem, buildGw2Character, buildGw2Client } from '@main/test-fixtures.ts'
 

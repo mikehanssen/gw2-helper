@@ -164,6 +164,7 @@ const MATERIALS: readonly MaterialTarget[] = [
 ]
 
 export const PERFECTED_ENVOY_SET: LegendarySet = {
+  kind: 'armor',
   id: 'perfected-envoy',
   title: 'Perfected Envoy',
   description: 'Raid set, forged in the Mystic Forge and time-gated by Legendary Insights.',
