@@ -8,6 +8,7 @@ import { useWizardsVault } from '@renderer/components/dashboard/use-wizards-vaul
 import { WeeklyRaidsSection } from '@renderer/components/dashboard/weekly-raids-section.tsx'
 import { WizardsVaultSection } from '@renderer/components/dashboard/wizards-vault-section.tsx'
 import { expansionName, expansions, firstName } from '@renderer/lib/account-format.ts'
+import { useGoalVisibility } from '@renderer/navigation/goal-visibility-context.tsx'
 import { useSession } from '@renderer/session/session-context.tsx'
 import { useSync } from '@renderer/sync/sync-context.tsx'
 import { DASHBOARD_WIDGET_IDS, WIZARDS_VAULT_WIDGET_IDS } from '@shared/dashboard.ts'
@@ -27,6 +28,7 @@ const WIZARDS_VAULT_PERIOD_BY_WIDGET: Readonly<Partial<Record<DashboardWidgetId,
 export function HomePage() {
   const { activeAccount } = useSession()
   const { goals } = useSync()
+  const { visibility } = useGoalVisibility()
   const accountId = activeAccount?.id ?? ''
   const dashboard = useDashboardPreferences(accountId)
   const vaultPeriods = WIZARDS_VAULT_WIDGET_IDS.filter(dashboard.isVisible).flatMap(
@@ -38,9 +40,9 @@ export function HomePage() {
   if (!activeAccount) return null
 
   // Armor sets always count; trinkets only once started and until finished, so nine untouched goals don't inflate it.
-  const goalList = LEGENDARY_GOALS.map((goal) => ({ goal, progress: goals[goal.id].progress })).filter(
-    ({ goal, progress }) => goal.kind === 'armor' || (progress.done > 0 && progress.percentage < 100)
-  )
+  const goalList = LEGENDARY_GOALS.filter((goal) => visibility[goal.kind])
+    .map((goal) => ({ goal, progress: goals[goal.id].progress }))
+    .filter(({ goal, progress }) => goal.kind === 'armor' || (progress.done > 0 && progress.percentage < 100))
   // Steps in each goal's current phase that are still open: the ones that can be worked on now.
   const doableNow = goalList.reduce((total, { progress }) => {
     const phase = progress.phases[progress.currentPhaseIndex]

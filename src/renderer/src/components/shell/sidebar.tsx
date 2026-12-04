@@ -1,13 +1,21 @@
 import { Check, Gem } from 'lucide-react'
 import { useAchievements } from '@renderer/components/achievements/achievements-context.tsx'
 import { AccountCard } from '@renderer/components/shell/account-card.tsx'
-import { ACHIEVEMENTS_NAV_ID, NAV_GROUPS } from '@renderer/navigation/nav-config.ts'
+import { useGoalVisibility } from '@renderer/navigation/goal-visibility-context.tsx'
+import {
+  ACHIEVEMENTS_NAV_ID,
+  LEGENDARY_TRINKET_NAV_ITEMS,
+  LEGENDARY_TRINKETS_NAV_ID,
+  NAV_GROUPS
+} from '@renderer/navigation/nav-config.ts'
 import type { NavItemConfig } from '@renderer/navigation/nav-config.ts'
 import { useNavigation } from '@renderer/navigation/navigation-context.tsx'
+import { useStarredTrinkets } from '@renderer/navigation/starred-trinkets-context.tsx'
 import { isSameRoute } from '@renderer/navigation/routes.ts'
 import { useSync } from '@renderer/sync/sync-context.tsx'
 import { isAchievementDone, tierProgress } from '@shared/achievements.ts'
 import { isGoalOwned } from '@shared/legendary/evaluate.ts'
+import { TRINKET_IDS } from '@shared/legendary/tracker-types.ts'
 
 function ChildMarker({ isOwned, isActive }: Readonly<{ isOwned: boolean; isActive: boolean }>) {
   if (isOwned) return <Check className="nav-check" size={12} strokeWidth={3} aria-label="Owned" />
@@ -20,7 +28,7 @@ function NavItem({ item, isChild = false }: Readonly<{ item: NavItemConfig; isCh
   const isActive = item.route !== undefined && isSameRoute(route, item.route)
   const isParentOfActive = item.children?.some((child) => child.route && isSameRoute(route, child.route)) ?? false
   // Pages with sub-routes (e.g. an achievement category) keep their top-level item highlighted.
-  const isInSection = !isChild && item.route?.name === route.name
+  const isInSection = !isChild && (item.route?.name === route.name || (item.isSectionActive ?? false))
   const className = ['nav-item', isChild ? 'nav-item--child' : '', isActive || isParentOfActive || isInSection ? 'nav-item--active' : '']
     .filter(Boolean)
     .join(' ')
@@ -77,6 +85,18 @@ function useTrackedNavChildren(): NavItemConfig[] {
   })
 }
 
+/** Starred trinkets become children of Legendary trinkets; any trinket's goal page keeps it highlighted. */
+function useTrinketsNavOverrides(): Partial<NavItemConfig> {
+  const { route } = useNavigation()
+  const { starred } = useStarredTrinkets()
+  const isTrinketGoal = route.name === 'goal' && (TRINKET_IDS as readonly string[]).includes(route.goalId)
+  return {
+    isSectionActive: isTrinketGoal,
+    badge: starred.length > 0 ? String(starred.length) : undefined,
+    children: LEGENDARY_TRINKET_NAV_ITEMS.filter((child) => (starred as readonly string[]).includes(child.id))
+  }
+}
+
 /** Goal IDs whose finished legendary is already in the account. */
 function useOwnedGoalIds(): ReadonlySet<string> {
   const { goals } = useSync()
@@ -90,12 +110,18 @@ function useOwnedGoalIds(): ReadonlySet<string> {
 export function Sidebar() {
   const trackedChildren = useTrackedNavChildren()
   const ownedGoalIds = useOwnedGoalIds()
+  const trinketsOverrides = useTrinketsNavOverrides()
+  const { visibility } = useGoalVisibility()
+  const isTracked = (item: NavItemConfig): boolean => item.goalKind === undefined || visibility[item.goalKind]
   const withOwned = (item: NavItemConfig): NavItemConfig =>
     item.children
       ? { ...item, children: item.children.map((child) => ({ ...child, isOwned: ownedGoalIds.has(child.id) })) }
       : item
-  const withTracked = (item: NavItemConfig): NavItemConfig =>
-    item.id === ACHIEVEMENTS_NAV_ID && trackedChildren.length > 0 ? { ...item, children: trackedChildren } : withOwned(item)
+  const withTracked = (item: NavItemConfig): NavItemConfig => {
+    if (item.id === ACHIEVEMENTS_NAV_ID && trackedChildren.length > 0) return { ...item, children: trackedChildren }
+    if (item.id === LEGENDARY_TRINKETS_NAV_ID) return withOwned({ ...item, ...trinketsOverrides })
+    return withOwned(item)
+  }
 
   return (
     <nav className="sidebar" aria-label="Main">
@@ -108,7 +134,7 @@ export function Sidebar() {
       {NAV_GROUPS.map((group) => (
         <div key={group.id} className="nav-group">
           {group.label && <div className="nav-group-label">{group.label}</div>}
-          {group.items.map((item) => (
+          {group.items.filter(isTracked).map((item) => (
             <NavItem key={item.id} item={withTracked(item)} />
           ))}
         </div>

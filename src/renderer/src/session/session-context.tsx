@@ -1,5 +1,10 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react'
 import type { ReactNode } from 'react'
+import {
+  clearRememberedAccountId,
+  readRememberedAccountId,
+  storeRememberedAccountId
+} from '@renderer/session/remembered-account.ts'
 import { toErrorMessage } from '@renderer/session/to-error-message.ts'
 import { unwrap } from '@renderer/session/unwrap.ts'
 import type { AccountSummary } from '@shared/account.ts'
@@ -31,9 +36,25 @@ export function SessionProvider({ children }: Readonly<{ children: ReactNode }>)
   const [loadError, setLoadError] = useState<string | null>(null)
 
   useEffect(() => {
-    window.gwHelper.accounts
-      .list()
-      .then((result) => setAccounts(unwrap(result)))
+    const restore = async () => {
+      const loaded = unwrap(await window.gwHelper.accounts.list())
+      setAccounts(loaded)
+      const rememberedId = readRememberedAccountId()
+      if (rememberedId === null) return
+      if (!loaded.some((account) => account.id === rememberedId)) {
+        clearRememberedAccountId()
+        return
+      }
+      try {
+        const account = unwrap(await window.gwHelper.accounts.login(rememberedId))
+        setAccounts((current) => current.map((existing) => (existing.id === account.id ? account : existing)))
+        setActiveAccountId(account.id)
+      } catch {
+        // The key may have been revoked since last launch; fall back to the login page.
+        clearRememberedAccountId()
+      }
+    }
+    restore()
       .catch((error: unknown) => setLoadError(toErrorMessage(error)))
       .finally(() => setIsLoading(false))
   }, [])
@@ -48,6 +69,7 @@ export function SessionProvider({ children }: Readonly<{ children: ReactNode }>)
     unwrap(await window.gwHelper.accounts.remove(accountId))
     setAccounts((current) => current.filter((account) => account.id !== accountId))
     setActiveAccountId((current) => (current === accountId ? null : current))
+    if (readRememberedAccountId() === accountId) clearRememberedAccountId()
   }, [])
 
   const login = useCallback(async (accountId: string) => {
@@ -55,9 +77,13 @@ export function SessionProvider({ children }: Readonly<{ children: ReactNode }>)
     // Replace rather than upsert: if the account was removed meanwhile, activeAccount resolves to null.
     setAccounts((current) => current.map((existing) => (existing.id === account.id ? account : existing)))
     setActiveAccountId(account.id)
+    storeRememberedAccountId(account.id)
   }, [])
 
-  const logout = useCallback(() => setActiveAccountId(null), [])
+  const logout = useCallback(() => {
+    setActiveAccountId(null)
+    clearRememberedAccountId()
+  }, [])
 
   const value = useMemo<SessionContextValue>(
     () => ({

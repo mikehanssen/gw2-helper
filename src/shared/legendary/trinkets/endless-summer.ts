@@ -17,6 +17,7 @@ import {
   TRINKET_ITEM,
   TRINKET_RECIPE
 } from '@shared/legendary/trinkets/trinket-ids.ts'
+import { RADIANCE_OF_THE_SUN_GOD_ITEMS } from '@shared/legendary/trinkets/endless-summer-collections.ts'
 import type { LegendaryTrinket, MaterialTarget } from '@shared/legendary/tracker-types.ts'
 
 const RAYS: Containers = [[ES.giftOfRays]]
@@ -433,8 +434,8 @@ export const ENDLESS_SUMMER: LegendaryTrinket = {
           detail: 'Twenty hylek visits across Tyria, starting with Shaman Palak in Shipwreck Strand → Gift of the Hylek.',
           check: { kind: 'achievement', ids: [TRINKET_ACHIEVEMENT.radianceOfTheSunGod] },
           wikiPath: 'Radiance_of_the_Sun_God',
-          etaResource: 'collection-item',
-          collectionSize: 20
+          subSteps: RADIANCE_OF_THE_SUN_GOD_ITEMS,
+          etaResource: 'collection-item'
         },
         {
           id: 'endless-summer.hylek.gift',

@@ -22,7 +22,17 @@ import {
   TRINKET_MASTERY,
   VISION_ITEM
 } from '@shared/legendary/trinkets/trinket-ids.ts'
-import type { LegendaryTrinket, MaterialTarget, Step } from '@shared/legendary/tracker-types.ts'
+import {
+  RIDING_SKYSCALES_ITEMS,
+  VISIONS_OF_DRAGONFALL_ITEMS,
+  VISIONS_OF_ISTAN_ITEMS,
+  VISIONS_OF_JAHAI_ITEMS,
+  VISIONS_OF_KOURNA_ITEMS,
+  VISIONS_OF_SANDSWEPT_ISLES_ITEMS,
+  VISIONS_OF_THUNDERHEAD_PEAKS_ITEMS,
+  VISION_I_AWAKENING_ITEMS
+} from '@shared/legendary/trinkets/vision-collections.ts'
+import type { LegendaryTrinket, MaterialTarget, Step, SubStep } from '@shared/legendary/tracker-types.ts'
 
 const PRESCIENCE: Containers = [[VISION_ITEM.giftOfPrescience]]
 const ARID: Containers = [[VISION_ITEM.giftOfAridMastery]]
@@ -31,15 +41,15 @@ const ARID: Containers = [[VISION_ITEM.giftOfAridMastery]]
 const SKYSCALE_RIFT_REPAIR_LEVEL = 1
 
 /** Each "Visions of" collection has seven items, one of them recorded with a Memory Essence Encapsulator. */
-function visionsCollection(key: string, map: string, achievementId: number): Step {
+function visionsCollection(key: string, map: string, achievementId: number, subSteps: readonly SubStep[]): Step {
   return {
     id: `vision.awakening.${key}`,
     label: `Visions of ${map}`,
     detail: 'Seven items; the "Vision of Enemies" one needs a Memory Essence Encapsulator held during the map meta.',
     check: { kind: 'achievement', ids: [achievementId] },
     wikiPath: `Visions_of_${map.replace(/ /g, '_')}`,
-    etaResource: 'collection-item',
-    collectionSize: 7
+    subSteps,
+    etaResource: 'collection-item'
   }
 }
 
@@ -146,7 +156,8 @@ export const VISION: LegendaryTrinket = {
           id: 'vision.access.skyscale',
           label: 'Riding Skyscales',
           check: { kind: 'achievement', ids: [TRINKET_ACHIEVEMENT.ridingSkyscales] },
-          wikiPath: 'Riding_Skyscales'
+          wikiPath: 'Riding_Skyscales',
+          subSteps: RIDING_SKYSCALES_ITEMS
         },
         {
           id: 'vision.access.rift-repair',
@@ -171,18 +182,29 @@ export const VISION: LegendaryTrinket = {
       id: 'awakening',
       title: 'Collection: Vision I: Awakening',
       steps: [
-        visionsCollection('istan', 'Istan', TRINKET_ACHIEVEMENT.visionsOfIstan),
-        visionsCollection('sandswept', 'Sandswept Isles', TRINKET_ACHIEVEMENT.visionsOfSandsweptIsles),
-        visionsCollection('kourna', 'Kourna', TRINKET_ACHIEVEMENT.visionsOfKourna),
-        visionsCollection('jahai', 'Jahai', TRINKET_ACHIEVEMENT.visionsOfJahai),
-        visionsCollection('thunderhead', 'Thunderhead Peaks', TRINKET_ACHIEVEMENT.visionsOfThunderheadPeaks),
-        visionsCollection('dragonfall', 'Dragonfall', TRINKET_ACHIEVEMENT.visionsOfDragonfall),
+        visionsCollection('istan', 'Istan', TRINKET_ACHIEVEMENT.visionsOfIstan, VISIONS_OF_ISTAN_ITEMS),
+        visionsCollection(
+          'sandswept',
+          'Sandswept Isles',
+          TRINKET_ACHIEVEMENT.visionsOfSandsweptIsles,
+          VISIONS_OF_SANDSWEPT_ISLES_ITEMS
+        ),
+        visionsCollection('kourna', 'Kourna', TRINKET_ACHIEVEMENT.visionsOfKourna, VISIONS_OF_KOURNA_ITEMS),
+        visionsCollection('jahai', 'Jahai', TRINKET_ACHIEVEMENT.visionsOfJahai, VISIONS_OF_JAHAI_ITEMS),
+        visionsCollection(
+          'thunderhead',
+          'Thunderhead Peaks',
+          TRINKET_ACHIEVEMENT.visionsOfThunderheadPeaks,
+          VISIONS_OF_THUNDERHEAD_PEAKS_ITEMS
+        ),
+        visionsCollection('dragonfall', 'Dragonfall', TRINKET_ACHIEVEMENT.visionsOfDragonfall, VISIONS_OF_DRAGONFALL_ITEMS),
         {
           id: 'vision.awakening.collection',
           label: 'Vision I: Awakening',
           detail: 'Complete the six collections above → Shattered Gift of Prescience.',
           check: { kind: 'achievement', ids: [TRINKET_ACHIEVEMENT.visionAwakening] },
-          wikiPath: 'Vision_I:_Awakening'
+          wikiPath: 'Vision_I:_Awakening',
+          subSteps: VISION_I_AWAKENING_ITEMS
         }
       ]
     },

@@ -14,6 +14,7 @@ import { GoalPage } from '@renderer/pages/goal-page.tsx'
 import { HomePage } from '@renderer/pages/home-page.tsx'
 import { KillproofPage } from '@renderer/pages/killproof-page.tsx'
 import { LegendaryArmoryPage } from '@renderer/pages/legendary-armory-page.tsx'
+import { LegendaryTrinketsPage } from '@renderer/pages/legendary-trinkets-page.tsx'
 import { MaterialsPage } from '@renderer/pages/materials-page.tsx'
 import { SettingsPage } from '@renderer/pages/settings-page.tsx'
 import { WalletPage } from '@renderer/pages/wallet-page.tsx'
@@ -31,6 +32,8 @@ function CurrentPage() {
     case 'goal':
       // Keyed so per-goal UI state (open phases, selected chip) resets when switching sets.
       return <GoalPage key={route.goalId} goalId={route.goalId} />
+    case 'legendary-trinkets':
+      return <LegendaryTrinketsPage />
     case 'dragon-response-missions':
       return <DragonResponseMissionsPage />
     case 'wallet':

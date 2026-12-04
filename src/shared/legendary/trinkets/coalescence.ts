@@ -19,6 +19,11 @@ import {
   TRINKET_ITEM,
   TRINKET_MASTERY
 } from '@shared/legendary/trinkets/trinket-ids.ts'
+import {
+  COALESCENCE_III_CULMINATION_ITEMS,
+  COALESCENCE_II_THE_GIFT_ITEMS,
+  COALESCENCE_I_UNBRIDLED_ITEMS
+} from '@shared/legendary/trinkets/coalescence-collections.ts'
 import type { LegendaryTrinket, MaterialTarget, Step } from '@shared/legendary/tracker-types.ts'
 
 const COMPASSION: Containers = [[COALESCENCE_ITEM.giftOfCompassion]]
@@ -131,8 +136,8 @@ export const COALESCENCE: LegendaryTrinket = {
           detail: 'Visit a spot in each Path of Fire map with the Logbook → Hateful Sworl.',
           check: { kind: 'achievement', ids: [TRINKET_ACHIEVEMENT.coalescenceUnbridled] },
           wikiPath: 'Coalescence_I:_Unbridled',
-          etaResource: 'collection-item',
-          collectionSize: 10
+          subSteps: COALESCENCE_I_UNBRIDLED_ITEMS,
+          etaResource: 'collection-item'
         }
       ]
     },
@@ -157,8 +162,8 @@ export const COALESCENCE: LegendaryTrinket = {
           detail: 'Fill eight emotion bottles across Tyria → Gift of Complex Emotions.',
           check: { kind: 'achievement', ids: [TRINKET_ACHIEVEMENT.coalescenceTheGift] },
           wikiPath: 'Coalescence_II:_The_Gift',
-          etaResource: 'collection-item',
-          collectionSize: 18
+          subSteps: COALESCENCE_II_THE_GIFT_ITEMS,
+          etaResource: 'collection-item'
         }
       ]
     },
@@ -172,8 +177,8 @@ export const COALESCENCE: LegendaryTrinket = {
           detail: 'Twisted essences drop from the Key of Ahdashim bosses (weekly) → Gift of Patience.',
           check: { kind: 'achievement', ids: [TRINKET_ACHIEVEMENT.coalescenceCulmination] },
           wikiPath: 'Coalescence_III:_Culmination',
-          etaResource: 'collection-item',
-          collectionSize: 8
+          subSteps: COALESCENCE_III_CULMINATION_ITEMS,
+          etaResource: 'collection-item'
         }
       ]
     },

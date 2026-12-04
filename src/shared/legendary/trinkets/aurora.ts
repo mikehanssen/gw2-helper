@@ -22,13 +22,35 @@ import {
   TRINKET_CURRENCY,
   TRINKET_ITEM
 } from '@shared/legendary/trinkets/trinket-ids.ts'
-import type { LegendaryTrinket, MaterialTarget, Step } from '@shared/legendary/tracker-types.ts'
+import {
+  AURORA_II_EMPOWERING_ITEMS,
+  CIN_BUSINESS_ITEMS,
+  LESSONS_LEARNED_ITEMS,
+  TOKEN_COLLECTOR_ITEMS
+} from '@shared/legendary/trinkets/aurora-collections.ts'
+import {
+  AURORA_AWAKENING_ITEMS,
+  BITTERFROST_FRONTIER_MASTER_ITEMS,
+  BLOODSTONE_FEN_MASTER_ITEMS,
+  DRACONIS_MONS_MASTER_ITEMS,
+  EMBER_BAY_MASTER_ITEMS,
+  LAKE_DORIC_MASTER_ITEMS,
+  SIRENS_LANDING_MASTER_ITEMS
+} from '@shared/legendary/trinkets/aurora-master-collections.ts'
+import type { LegendaryTrinket, MaterialTarget, Step, SubStep } from '@shared/legendary/tracker-types.ts'
 
 const SENTIENCE: Containers = [[AURORA_ITEM.giftOfSentience]]
 const DRACONIC: Containers = [[AURORA_ITEM.giftOfDraconicMastery]]
 const VALOR: Containers = [[AURORA_ITEM.giftOfValor], ...SENTIENCE]
 
-function collection(key: string, label: string, achievementId: number, size: number, detail: string): Step {
+/** `items` is the per-bit checklist, or just the size for collections the API reports without bits. */
+function collection(
+  key: string,
+  label: string,
+  achievementId: number,
+  items: readonly SubStep[] | number,
+  detail: string
+): Step {
   return {
     id: `aurora.awakening.${key}`,
     label,
@@ -36,7 +58,7 @@ function collection(key: string, label: string, achievementId: number, size: num
     check: { kind: 'achievement', ids: [achievementId] },
     wikiPath: label.replace(/ /g, '_'),
     etaResource: 'collection-item',
-    collectionSize: size
+    ...(typeof items === 'number' ? { collectionSize: items } : { subSteps: items })
   }
 }
 
@@ -132,21 +154,21 @@ export const AURORA: LegendaryTrinket = {
           'tokens',
           'Token Collector',
           TRINKET_ACHIEVEMENT.tokenCollector,
-          40,
+          TOKEN_COLLECTOR_ITEMS,
           'Ember Bay: 40 mursaat tokens → Sentient Aberration.'
         ),
         collection(
           'cin',
           'Cin Business',
           TRINKET_ACHIEVEMENT.cinBusiness,
-          18,
+          CIN_BUSINESS_ITEMS,
           'Lake Doric: 18 goods for Cin → Sentient Oddity.'
         ),
         collection(
           'lessons',
           'Lessons Learned',
           TRINKET_ACHIEVEMENT.lessonsLearned,
-          14,
+          LESSONS_LEARNED_ITEMS,
           'Draconis Mons: 14 Zinn recordings → Sentient Singularity.'
         ),
         {
@@ -172,42 +194,42 @@ export const AURORA: LegendaryTrinket = {
           'bloodstone-fen',
           'Bloodstone Fen Master',
           TRINKET_ACHIEVEMENT.bloodstoneFenMaster,
-          12,
+          BLOODSTONE_FEN_MASTER_ITEMS,
           'Rewards the Bloodstone Fen Hero.'
         ),
         collection(
           'ember-bay',
           'Ember Bay Master',
           TRINKET_ACHIEVEMENT.emberBayMaster,
-          15,
+          EMBER_BAY_MASTER_ITEMS,
           'Rewards the Ember Bay Hero.'
         ),
         collection(
           'bitterfrost',
           'Bitterfrost Frontier Master',
           TRINKET_ACHIEVEMENT.bitterfrostFrontierMaster,
-          14,
+          BITTERFROST_FRONTIER_MASTER_ITEMS,
           'Rewards the Bitterfrost Frontier Hero.'
         ),
         collection(
           'lake-doric',
           'Lake Doric Master',
           TRINKET_ACHIEVEMENT.lakeDoricMaster,
-          16,
+          LAKE_DORIC_MASTER_ITEMS,
           'Rewards the Lake Doric Hero.'
         ),
         collection(
           'draconis-mons',
           'Draconis Mons Master',
           TRINKET_ACHIEVEMENT.draconisMonsMaster,
-          14,
+          DRACONIS_MONS_MASTER_ITEMS,
           "Rewards the Draconis Mons Hero. The Wayfarer's Henge bit needs 16 days of Druid Runestones."
         ),
         collection(
           'sirens-landing',
           "Siren's Landing Master",
           TRINKET_ACHIEVEMENT.sirensLandingMaster,
-          16,
+          SIRENS_LANDING_MASTER_ITEMS,
           "Rewards the Siren's Landing Hero."
         ),
         {
@@ -215,7 +237,8 @@ export const AURORA: LegendaryTrinket = {
           label: 'Aurora: Awakening',
           detail: 'Sentient Seed plus the six Hero items → Gift of Valor.',
           check: { kind: 'achievement', ids: [TRINKET_ACHIEVEMENT.auroraAwakening] },
-          wikiPath: 'Aurora:_Awakening'
+          wikiPath: 'Aurora:_Awakening',
+          subSteps: AURORA_AWAKENING_ITEMS
         }
       ]
     },
@@ -236,8 +259,8 @@ export const AURORA: LegendaryTrinket = {
           detail: 'Use 21 mastery insights with an ingot in your inventory → Spark of Sentience.',
           check: { kind: 'achievement', ids: [TRINKET_ACHIEVEMENT.auroraEmpowering] },
           wikiPath: 'Aurora_II:_Empowering',
-          etaResource: 'collection-item',
-          collectionSize: 21
+          subSteps: AURORA_II_EMPOWERING_ITEMS,
+          etaResource: 'collection-item'
         }
       ]
     },

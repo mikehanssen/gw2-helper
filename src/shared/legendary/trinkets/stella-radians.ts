@@ -16,6 +16,7 @@ import {
   TRINKET_CURRENCY,
   TRINKET_ITEM
 } from '@shared/legendary/trinkets/trinket-ids.ts'
+import { GLIMMERING_RESIN_WEAPON_COLLECTOR_ITEMS } from '@shared/legendary/trinkets/stella-radians-collections.ts'
 import type { LegendaryTrinket, MaterialTarget } from '@shared/legendary/tracker-types.ts'
 
 const GALDRA: Containers = [[SR.giftOfGaldra]]
@@ -195,8 +196,8 @@ export const STELLA_RADIANS: LegendaryTrinket = {
           detail: 'Unlock all 17 Glimmering Resin weapon skins → Gift of Restoration.',
           check: { kind: 'achievement', ids: [TRINKET_ACHIEVEMENT.glimmeringResinWeaponCollector] },
           wikiPath: 'Glimmering_Resin_Weapon_Collector',
-          etaResource: 'collection-item',
-          collectionSize: 17
+          subSteps: GLIMMERING_RESIN_WEAPON_COLLECTOR_ITEMS,
+          etaResource: 'collection-item'
         },
         {
           id: 'stella-radians.shadowstones.seer',

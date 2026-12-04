@@ -170,3 +170,9 @@
   align-items: flex-start;
   gap: 12px;
 }
+
+.goal-settings-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}

@@ -75,6 +75,52 @@ describe('legendary trinket seed data', () => {
     }
   })
 
+  it('test_subSteps_onlyOnSingleAchievementStepsWithUniqueBitsMatchingIndex', () => {
+    const trinketSteps = LEGENDARY_TRINKETS.flatMap((trinket) => trinket.phases.flatMap((phase) => phase.steps))
+    for (const step of trinketSteps.filter((candidate) => candidate.subSteps)) {
+      expect(step.check.kind === 'achievement' && step.check.ids.length === 1).toBe(true)
+      expect(step.subSteps?.map((subStep) => subStep.bit)).toEqual(step.subSteps?.map((_, index) => index))
+      for (const subStep of step.subSteps ?? []) {
+        expect(subStep.name.length).toBeGreaterThan(0)
+        expect(subStep.instruction.length).toBeGreaterThan(0)
+        expect(subStep.iconUrl.startsWith('https://')).toBe(true)
+      }
+    }
+  })
+
+  it('test_trinketCollections_coverEveryAchievementBit', () => {
+    const subStepCount = (stepId: string) => allSteps.find((step) => step.id === stepId)?.subSteps?.length
+    const expected: Readonly<Record<string, number>> = {
+      'aurora.awakening.tokens': 40,
+      'aurora.awakening.cin': 18,
+      'aurora.awakening.lessons': 14,
+      'aurora.awakening.bloodstone-fen': 12,
+      'aurora.awakening.ember-bay': 15,
+      'aurora.awakening.bitterfrost': 14,
+      'aurora.awakening.lake-doric': 16,
+      'aurora.awakening.draconis-mons': 14,
+      'aurora.awakening.sirens-landing': 16,
+      'aurora.awakening.collection': 7,
+      'aurora.empowering.collection': 21,
+      'vision.access.skyscale': 4,
+      'vision.awakening.istan': 7,
+      'vision.awakening.sandswept': 7,
+      'vision.awakening.kourna': 7,
+      'vision.awakening.jahai': 7,
+      'vision.awakening.thunderhead': 7,
+      'vision.awakening.dragonfall': 7,
+      'vision.awakening.collection': 6,
+      'coalescence.unbridled.collection': 10,
+      'coalescence.the-gift.collection': 18,
+      'coalescence.culmination.collection': 8,
+      'endless-summer.hylek.collection': 20,
+      'stella-radians.shadowstones.resin': 17,
+      'strife-unending.research.places': 8,
+      'strife-unending.research.collection': 11
+    }
+    for (const [stepId, count] of Object.entries(expected)) expect([stepId, subStepCount(stepId)]).toEqual([stepId, count])
+  })
+
   it('test_manualStepIds_includeTrinketManualSteps', () => {
     expect(MANUAL_STEP_IDS.has('aurora.access.lws3')).toBe(true)
     expect(MANUAL_STEP_IDS.has('stella-radians.galdra.forge-guard')).toBe(true)

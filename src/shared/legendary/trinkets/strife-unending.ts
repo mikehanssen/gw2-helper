@@ -17,6 +17,10 @@ import {
   TRINKET_CURRENCY,
   TRINKET_ITEM
 } from '@shared/legendary/trinkets/trinket-ids.ts'
+import {
+  MISTS_RESEARCH_ITEMS,
+  MISTS_RESEARCH_STRIFE_UNENDING_ITEMS
+} from '@shared/legendary/trinkets/strife-unending-collections.ts'
 import type { LegendaryTrinket, MaterialTarget } from '@shared/legendary/tracker-types.ts'
 
 const WARRIOR: Containers = [[SU.giftOfTheMistWarrior]]
@@ -115,8 +119,8 @@ export const STRIFE_UNENDING: LegendaryTrinket = {
           detail: 'Speak to Dugan and investigate seven places of power in WvW.',
           check: { kind: 'achievement', ids: [TRINKET_ACHIEVEMENT.mistsResearch] },
           wikiPath: 'Mists_Research',
-          etaResource: 'collection-item',
-          collectionSize: 8
+          subSteps: MISTS_RESEARCH_ITEMS,
+          etaResource: 'collection-item'
         },
         {
           id: 'strife-unending.research.infusion',
@@ -133,8 +137,8 @@ export const STRIFE_UNENDING: LegendaryTrinket = {
           detail: 'With the infusion equipped: 100 kills, the Warclaw spirits and three keep captures → Gift of the Warclaw.',
           check: { kind: 'achievement', ids: [TRINKET_ACHIEVEMENT.mistsResearchStrifeUnending] },
           wikiPath: 'Mists_Research:_Strife_Unending',
-          etaResource: 'collection-item',
-          collectionSize: 11
+          subSteps: MISTS_RESEARCH_STRIFE_UNENDING_ITEMS,
+          etaResource: 'collection-item'
         },
         {
           id: 'strife-unending.research.warclaw',

@@ -1,12 +1,13 @@
 import type { CharacterSection } from '@shared/characters.ts'
 import type { GoalId } from '@shared/legendary/tracker-types.ts'
 
-export type SettingsTab = 'accounts' | 'appearance' | 'updates'
+export type SettingsTab = 'accounts' | 'appearance' | 'goals' | 'updates'
 
 export type Route =
   | { name: 'home' }
   | { name: 'event-timers' }
   | { name: 'goal'; goalId: GoalId }
+  | { name: 'legendary-trinkets' }
   | { name: 'dragon-response-missions' }
   | { name: 'wallet' }
   | { name: 'materials' }
