@@ -65,7 +65,8 @@ describe('createGw2Client', () => {
       client.getAccountAchievements(VALID_API_KEY),
       client.getAccountMasteries(VALID_API_KEY),
       client.getAccountRecipes(VALID_API_KEY),
-      client.getLegendaryArmory(VALID_API_KEY)
+      client.getLegendaryArmory(VALID_API_KEY),
+      client.getAccountMinis(VALID_API_KEY)
     ])
 
     expect(fetchMock.mock.calls.map(([url]) => String(url).replace('https://api.guildwars2.com/v2', ''))).toEqual([
@@ -77,7 +78,8 @@ describe('createGw2Client', () => {
       '/account/achievements',
       '/account/masteries',
       '/account/recipes',
-      '/account/legendaryarmory'
+      '/account/legendaryarmory',
+      '/account/minis'
     ])
   })
 
@@ -287,6 +289,12 @@ describe('createGw2Client', () => {
 
     await expect(createGw2Client(fetchMock).getPrices([])).resolves.toEqual([])
     expect(fetchMock).not.toHaveBeenCalled()
+  })
+
+  it('test_getPrices_onlyUntradableIds_returnsEmpty', async () => {
+    const fetchMock = vi.fn<typeof fetch>().mockResolvedValue(jsonResponse({ text: 'all ids provided are invalid' }, 404))
+
+    await expect(createGw2Client(fetchMock).getPrices([21047])).resolves.toEqual([])
   })
 
   it('test_getItems_manyIds_pagesBy200WithoutKey', async () => {

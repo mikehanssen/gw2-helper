@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { allocateShared } from '@shared/legendary/eta/allocate.ts'
+import { allocateEach, allocateShared } from '@shared/legendary/eta/allocate.ts'
 import type { AllocatedMaterial } from '@shared/legendary/eta/allocate.ts'
 import { collectNeeds } from '@shared/legendary/eta/needs.ts'
 import { CURRENCY, ITEM } from '@shared/legendary/gw2-ids.ts'
@@ -56,6 +56,37 @@ describe('allocateShared', () => {
 
   it('test_allocate_nullSnapshot_ownsNothing', () => {
     const allocation = allocateShared(LEGENDARY_SETS, null, WEIGHTS, 'perfected-envoy')
+
+    expect(allocation.obsidian?.every((entry) => entry.owned === 0)).toBe(true)
+  })
+
+  it('test_allocate_subsetOfSlotsTracked_scalesRequiredDown', () => {
+    const full = allocateShared(LEGENDARY_SETS, null, WEIGHTS, 'obsidian')
+    const slots = { obsidian: ['helm', 'coat', 'boots'], 'perfected-envoy': ['helm'] } as const
+    const partial = allocateShared(LEGENDARY_SETS, null, WEIGHTS, 'obsidian', slots)
+
+    const fullShards = material(full.obsidian, 'obsidian-shard')?.required ?? 0
+    expect(material(partial.obsidian, 'obsidian-shard')?.required).toBe(Math.ceil(fullShards / 2))
+  })
+})
+
+describe('allocateEach', () => {
+  it('test_allocateEach_sharedStock_countsFullStockForEveryGoal', () => {
+    const snapshot = buildSnapshot({
+      items: { [String(ITEM.mysticClover)]: 60 },
+      currencies: { [String(CURRENCY.provisionerToken)]: 250 }
+    })
+
+    const allocation = allocateEach(LEGENDARY_SETS, snapshot, WEIGHTS)
+
+    expect(material(allocation.obsidian, 'mystic-clover')).toMatchObject({ owned: 54, required: 54 })
+    expect(material(allocation['perfected-envoy'], 'mystic-clover')).toMatchObject({ owned: 60, required: 90 })
+    expect(material(allocation.obsidian, 'provisioner-token')?.owned).toBe(250)
+    expect(material(allocation['perfected-envoy'], 'provisioner-token')?.owned).toBe(250)
+  })
+
+  it('test_allocateEach_nullSnapshot_ownsNothing', () => {
+    const allocation = allocateEach(LEGENDARY_SETS, null, WEIGHTS)
 
     expect(allocation.obsidian?.every((entry) => entry.owned === 0)).toBe(true)
   })

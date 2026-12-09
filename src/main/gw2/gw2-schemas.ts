@@ -322,6 +322,8 @@ export const accountMasteriesSchema = z.array(z.object({ id: z.number().int(), l
 
 export const accountRecipesSchema = z.array(z.number().int())
 
+export const accountMinisSchema = z.array(z.number().int())
+
 export const legendaryArmorySchema = z.array(itemStackSchema)
 
 /** Every item that can be stored in the Legendary Armory and how many copies it holds. */
@@ -359,6 +361,17 @@ export const currenciesSchema = z.array(
     description: z.string().default(''),
     icon: z.string(),
     order: z.number().int()
+  })
+)
+
+/** Full /v2/minis entry; `order` is the in-game collection sort and `item_id` the item that unlocks it. */
+export const miniDefinitionsSchema = z.array(
+  z.object({
+    id: z.number().int(),
+    name: z.string(),
+    icon: z.string(),
+    order: z.number().int(),
+    item_id: z.number().int().optional()
   })
 )
 
@@ -497,6 +510,7 @@ export type ItemDetails = z.infer<typeof itemDetailsSchema>[number]
 export type ItemSummary = z.infer<typeof itemSummariesSchema>[number]
 export type LegendaryArmoryDefinition = z.infer<typeof legendaryArmoryDefinitionsSchema>[number]
 export type CurrencyDefinition = z.infer<typeof currenciesSchema>[number]
+export type MiniDefinition = z.infer<typeof miniDefinitionsSchema>[number]
 export type WizardsVaultProgress = z.infer<typeof wizardsVaultProgressSchema>
 export type AchievementCategory = z.infer<typeof achievementCategorySchema>
 export type AchievementDefinition = z.infer<typeof achievementDefinitionsSchema>[number]

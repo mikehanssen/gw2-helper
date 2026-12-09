@@ -268,3 +268,146 @@
   flex-wrap: wrap;
   gap: 8px;
 }
+
+/* Pact Supply Network Agents */
+.pact-agents-card,
+.provisioner-card {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 16px 20px;
+}
+
+.pact-agents-card-head,
+.provisioner-card-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.pact-agents-count,
+.provisioner-count {
+  font-weight: 600;
+}
+
+.pact-agents-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pact-agent {
+  display: grid;
+  grid-template-columns: minmax(180px, 1fr) minmax(200px, 1.4fr) auto;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 0;
+  border-top: 1px solid var(--divider);
+}
+
+.pact-agent:first-child {
+  border-top: none;
+}
+
+.pact-agent-name {
+  font-weight: 500;
+}
+
+.pact-agent-check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+}
+
+.pact-agent-check input {
+  accent-color: var(--accent-btn);
+}
+
+.pact-agent--done .pact-agent-location {
+  opacity: 0.5;
+}
+
+/* Provisioner tokens */
+.provisioner-merchants,
+.provisioner-tabs {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.provisioner-merchant {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 10px 0;
+  border-top: 1px solid var(--divider);
+}
+
+.provisioner-merchant:first-child {
+  border-top: none;
+  padding-top: 0;
+}
+
+.provisioner-merchant-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.provisioner-merchant-name {
+  font-weight: 600;
+}
+
+.provisioner-waypoint {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.provisioner-tab {
+  display: grid;
+  grid-template-columns: minmax(150px, 200px) 1fr auto;
+  align-items: center;
+  gap: 12px;
+  min-height: 32px;
+}
+
+.provisioner-tab--done .provisioner-item,
+.provisioner-tab--done .provisioner-cost {
+  opacity: 0.5;
+}
+
+.provisioner-check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.provisioner-check input {
+  accent-color: var(--accent-btn);
+}
+
+.provisioner-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.provisioner-item img {
+  border-radius: 4px;
+}
+
+.provisioner-item[data-rarity] img {
+  box-shadow: 0 0 0 2px var(--rarity);
+}
+
+.provisioner-cost {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}

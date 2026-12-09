@@ -16,6 +16,7 @@ import { KillproofPage } from '@renderer/pages/killproof-page.tsx'
 import { LegendaryArmoryPage } from '@renderer/pages/legendary-armory-page.tsx'
 import { LegendaryTrinketsPage } from '@renderer/pages/legendary-trinkets-page.tsx'
 import { MaterialsPage } from '@renderer/pages/materials-page.tsx'
+import { MinisPage } from '@renderer/pages/minis-page.tsx'
 import { SettingsPage } from '@renderer/pages/settings-page.tsx'
 import { WalletPage } from '@renderer/pages/wallet-page.tsx'
 import { useSession } from '@renderer/session/session-context.tsx'
@@ -38,6 +39,8 @@ function CurrentPage() {
       return <DragonResponseMissionsPage />
     case 'wallet':
       return <WalletPage />
+    case 'minis':
+      return <MinisPage />
     case 'materials':
       return <MaterialsPage />
     case 'legendary-armory':

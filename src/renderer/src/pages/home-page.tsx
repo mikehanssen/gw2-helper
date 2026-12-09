@@ -1,8 +1,12 @@
 import { CustomizeDashboard } from '@renderer/components/dashboard/customize-dashboard.tsx'
+import { PactAgentsSection } from '@renderer/components/dashboard/pact-agents-section.tsx'
+import { ProvisionerTokensSection } from '@renderer/components/dashboard/provisioner-tokens-section.tsx'
 import { DailyFractalsSection } from '@renderer/components/dashboard/daily-fractals-section.tsx'
 import { useDailyFractals } from '@renderer/components/dashboard/use-daily-fractals.ts'
+import { useChecklist } from '@renderer/components/dashboard/use-checklist.ts'
 import { useDashboardPreferences } from '@renderer/components/dashboard/use-dashboard-preferences.ts'
 import { TrackedAchievementsSection } from '@renderer/components/dashboard/tracked-achievements-section.tsx'
+import { useProvisionerTokens } from '@renderer/components/dashboard/use-provisioner-tokens.ts'
 import { useWeeklyRaids } from '@renderer/components/dashboard/use-weekly-raids.ts'
 import { useWizardsVault } from '@renderer/components/dashboard/use-wizards-vault.ts'
 import { WeeklyRaidsSection } from '@renderer/components/dashboard/weekly-raids-section.tsx'
@@ -37,6 +41,10 @@ export function HomePage() {
   const vault = useWizardsVault(accountId, dashboard.isLoaded && vaultPeriods.length > 0)
   const fractals = useDailyFractals(accountId, dashboard.isLoaded && dashboard.isVisible('daily-fractals'))
   const raids = useWeeklyRaids(accountId, dashboard.isLoaded && dashboard.isVisible('weekly-raids'))
+  const isProvisionerShown = dashboard.isLoaded && dashboard.isVisible('provisioner-tokens')
+  const provisioner = useProvisionerTokens(accountId, isProvisionerShown)
+  const provisionerChecklist = useChecklist(accountId, 'provisioner-tokens', isProvisionerShown)
+  const pactAgentsChecklist = useChecklist(accountId, 'pact-agents', dashboard.isLoaded && dashboard.isVisible('pact-agents'))
   if (!activeAccount) return null
 
   // Armor sets always count; trinkets only once started and until finished, so nine untouched goals don't inflate it.
@@ -91,6 +99,10 @@ export function HomePage() {
       {show('daily-fractals') && <DailyFractalsSection state={fractals} />}
 
       {show('weekly-raids') && <WeeklyRaidsSection state={raids} />}
+
+      {show('pact-agents') && <PactAgentsSection checklist={pactAgentsChecklist} />}
+
+      {show('provisioner-tokens') && <ProvisionerTokensSection state={provisioner} progress={provisionerChecklist} />}
 
       {show('tracked-achievements') && <TrackedAchievementsSection />}
     </div>

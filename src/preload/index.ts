@@ -17,6 +17,7 @@ const api: GwHelperApi = {
     getState: (accountId) => ipcRenderer.invoke(IPC_CHANNELS.trackerState, accountId),
     setManual: (input) => ipcRenderer.invoke(IPC_CHANNELS.trackerSetManual, input),
     setWeight: (input) => ipcRenderer.invoke(IPC_CHANNELS.trackerSetWeight, input),
+    setSlots: (input) => ipcRenderer.invoke(IPC_CHANNELS.trackerSetSlots, input),
     setPriority: (input) => ipcRenderer.invoke(IPC_CHANNELS.trackerSetPriority, input),
     setEtaSettings: (input) => ipcRenderer.invoke(IPC_CHANNELS.trackerSetEtaSettings, input),
     getHistory: (accountId) => ipcRenderer.invoke(IPC_CHANNELS.trackerHistory, accountId),
@@ -27,6 +28,9 @@ const api: GwHelperApi = {
   },
   wallet: {
     getOverview: (input) => ipcRenderer.invoke(IPC_CHANNELS.walletOverview, input)
+  },
+  minis: {
+    getOverview: (input) => ipcRenderer.invoke(IPC_CHANNELS.minisOverview, input)
   },
   materials: {
     getStorage: (accountId) => ipcRenderer.invoke(IPC_CHANNELS.materialStorage, accountId)
@@ -46,12 +50,17 @@ const api: GwHelperApi = {
   raids: {
     getWeekly: (input) => ipcRenderer.invoke(IPC_CHANNELS.raidsWeekly, input)
   },
+  provisioner: {
+    getTokens: (input) => ipcRenderer.invoke(IPC_CHANNELS.provisionerTokens, input)
+  },
   killproof: {
     getProfile: (input) => ipcRenderer.invoke(IPC_CHANNELS.killproofProfile, input)
   },
   dashboard: {
     getPreferences: (accountId) => ipcRenderer.invoke(IPC_CHANNELS.dashboardPreferences, accountId),
-    setWidgetVisible: (input) => ipcRenderer.invoke(IPC_CHANNELS.dashboardSetWidgetVisible, input)
+    setWidgetVisible: (input) => ipcRenderer.invoke(IPC_CHANNELS.dashboardSetWidgetVisible, input),
+    getChecklist: (input) => ipcRenderer.invoke(IPC_CHANNELS.dashboardChecklist, input),
+    setChecklistItemDone: (input) => ipcRenderer.invoke(IPC_CHANNELS.dashboardSetChecklistItemDone, input)
   },
   achievements: {
     getCatalog: (input) => ipcRenderer.invoke(IPC_CHANNELS.achievementsCatalog, input),

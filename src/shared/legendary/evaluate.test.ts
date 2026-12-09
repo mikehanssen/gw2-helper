@@ -17,6 +17,7 @@ function buildContext(overrides: Partial<EvaluationContext> = {}): EvaluationCon
   return { goal: OBSIDIAN_SET, weight: 'heavy', snapshot: buildSnapshot(), manual: new Set(), ...overrides }
 }
 
+const ITEM_ID = 19976
 const HEAVY_PIECES = Object.values(OBSIDIAN_SET.pieces.heavy)
 
 describe('evaluateCheck', () => {
@@ -168,6 +169,42 @@ describe('evaluateSubSteps', () => {
 describe('countCraftedPieces', () => {
   it('test_countCraftedPieces_nullSnapshot_isZero', () => {
     expect(countCraftedPieces(OBSIDIAN_SET, 'heavy', null)).toBe(0)
+  })
+
+  it('test_countCraftedPieces_untrackedSlotCrafted_isIgnored', () => {
+    const snapshot = buildSnapshot({ legendaries: [OBSIDIAN_SET.pieces.heavy.helm, OBSIDIAN_SET.pieces.heavy.coat] })
+
+    expect(countCraftedPieces(OBSIDIAN_SET, 'heavy', snapshot, ['coat', 'boots'])).toBe(1)
+  })
+})
+
+describe('tracked slots', () => {
+  it('test_amount_twoSlotsTracked_needsTwoSixthsOfSet', () => {
+    const check = itemAmount(600, [[ITEM_ID, 1]])
+
+    expect(evaluateCheck(check, buildContext({ slots: ['helm', 'coat'] }))).toMatchObject({ target: 200 })
+  })
+
+  it('test_amount_trackedSlotCrafted_needsOnlyRemainingTrackedPieces', () => {
+    const check = itemAmount(600, [[ITEM_ID, 1]])
+    const snapshot = buildSnapshot({ legendaries: [OBSIDIAN_SET.pieces.heavy.helm] })
+
+    expect(evaluateCheck(check, buildContext({ snapshot, slots: ['helm', 'coat'] }))).toMatchObject({ target: 100 })
+  })
+
+  it('test_legendary_twoSlotsTracked_targetsTwoPieces', () => {
+    const snapshot = buildSnapshot({ legendaries: [OBSIDIAN_SET.pieces.heavy.coat] })
+
+    expect(evaluateCheck({ kind: 'legendary' }, buildContext({ snapshot, slots: ['helm', 'coat'] }))).toMatchObject({
+      current: 1,
+      target: 2
+    })
+  })
+
+  it('test_isGoalOwned_allTrackedSlotsCrafted_isTrue', () => {
+    const snapshot = buildSnapshot({ legendaries: [OBSIDIAN_SET.pieces.heavy.helm] })
+
+    expect(isGoalOwned(OBSIDIAN_SET, 'heavy', snapshot, ['helm'])).toBe(true)
   })
 })
 

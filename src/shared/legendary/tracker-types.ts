@@ -21,12 +21,19 @@ export const PIECES_PER_SET = SLOTS.length
 export const armorSetIdSchema = z.enum(ARMOR_SET_IDS)
 export const goalIdSchema = z.enum(GOAL_IDS)
 export const weightSchema = z.enum(WEIGHTS)
+export const slotSchema = z.enum(SLOTS)
+/** Pieces the player wants from a set; at least one, each slot once. */
+export const trackedSlotsSchema = z
+  .array(slotSchema)
+  .min(1)
+  .refine((slots) => new Set(slots).size === slots.length, 'Duplicate slot.')
 
 export type ArmorSetId = z.infer<typeof armorSetIdSchema>
 export type TrinketId = (typeof TRINKET_IDS)[number]
 export type GoalId = z.infer<typeof goalIdSchema>
 export type Weight = z.infer<typeof weightSchema>
-export type Slot = (typeof SLOTS)[number]
+export type Slot = z.infer<typeof slotSchema>
+export type TrackedSlots = Readonly<Record<ArmorSetId, readonly Slot[]>>
 
 /** One unit of `id` counts as `units` of the tracked quantity (e.g. a crafted gift that consumed 50 shards). */
 export interface Source {
@@ -203,8 +210,14 @@ export const etaSettingsSchema = z.object({
 
 export type EtaSettings = z.infer<typeof etaSettingsSchema>
 
+function allSlotsTracked(): Record<ArmorSetId, Slot[]> {
+  return { obsidian: [...SLOTS], 'perfected-envoy': [...SLOTS] }
+}
+
 export const trackerStateSchema = z.object({
   weights: z.record(armorSetIdSchema, weightSchema),
+  /** Pieces tracked per set; the rest are left out of progress and material needs. */
+  slots: z.record(armorSetIdSchema, trackedSlotsSchema).default(allSlotsTracked),
   /** Step IDs the user marked done by hand. */
   manual: z.array(z.string()),
   /** Goal that receives shared materials first. Defaults keep state files from before this field valid. */
@@ -216,6 +229,7 @@ export type TrackerState = z.infer<typeof trackerStateSchema>
 
 export const DEFAULT_TRACKER_STATE: TrackerState = {
   weights: { obsidian: 'heavy', 'perfected-envoy': 'heavy' },
+  slots: allSlotsTracked(),
   manual: [],
   priority: 'perfected-envoy',
   eta: DEFAULT_ETA_SETTINGS

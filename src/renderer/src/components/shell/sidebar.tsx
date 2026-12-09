@@ -102,7 +102,7 @@ function useOwnedGoalIds(): ReadonlySet<string> {
   const { goals } = useSync()
   return new Set(
     Object.entries(goals)
-      .filter(([, { context }]) => isGoalOwned(context.goal, context.weight, context.snapshot))
+      .filter(([, { context }]) => isGoalOwned(context.goal, context.weight, context.snapshot, context.slots))
       .map(([goalId]) => goalId)
   )
 }

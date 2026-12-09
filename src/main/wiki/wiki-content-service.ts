@@ -12,7 +12,7 @@ const SEARCH_LIMIT_PER_KIND = 8
 const SEARCH_RESULT_LIMIT = 10
 const MAIN_NAMESPACE = '0'
 /** The wiki answers 403 to generic clients (Node's default UA); MediaWiki asks API clients to identify themselves. */
-const DEFAULT_USER_AGENT = 'GW-Helper (Guild Wars 2 desktop companion app)'
+export const DEFAULT_USER_AGENT = 'GW-Helper (Guild Wars 2 desktop companion app)'
 
 /** MediaWiki answers 200 with either `parse` or `error` (e.g. `missingtitle`). */
 const parseResponseSchema = z.union([

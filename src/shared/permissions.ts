@@ -24,7 +24,7 @@ export const PERMISSION_FEATURES: Readonly<Partial<Record<Permission, string>>> 
   characters: 'the Characters tab, crafting levels and character bags',
   inventories: 'material, bank and inventory counts',
   progression: 'achievements, collections, masteries and the Story Journal',
-  unlocks: 'recipes and the Legendary Armory',
+  unlocks: 'recipes, miniatures and the Legendary Armory',
   wallet: 'wallet currencies'
 }
 

@@ -1,4 +1,4 @@
-import { Backpack, BadgeCheck, Coins, Flame, Gem, House, Shield, Sparkles, Timer, Trophy, Users, Vault } from 'lucide-react'
+import { Backpack, BadgeCheck, Cat, Coins, Flame, Gem, House, Shield, Sparkles, Timer, Trophy, Users, Vault } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import type { GoalKind } from '@renderer/navigation/goal-visibility.ts'
 import type { Route } from '@renderer/navigation/routes.ts'
@@ -96,6 +96,7 @@ export const NAV_GROUPS: readonly NavGroupConfig[] = [
         status: 'ready'
       },
       { id: 'bank', label: 'Bank', icon: Vault, route: { name: 'bank' }, status: 'ready' },
+      { id: 'minis', label: 'Miniatures', icon: Cat, route: { name: 'minis' }, status: 'ready' },
       { id: 'characters', label: 'Characters', icon: Users, route: { name: 'characters' }, status: 'ready' }
     ]
   },

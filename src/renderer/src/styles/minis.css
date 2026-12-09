@@ -1,0 +1,78 @@
+/* Miniatures */
+.minis-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+.minis-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(64px, 1fr));
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.mini-tile {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  padding: 0;
+  border-radius: var(--radius-sm);
+  border: 2px solid var(--gold);
+  background: var(--surface-2);
+  overflow: hidden;
+  cursor: pointer;
+}
+
+.mini-tile:hover {
+  filter: brightness(1.15);
+}
+
+.mini-tile img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* Locked: dimmed like gw2efficiency, still recognisable so you know what to hunt for. */
+.mini-tile--locked {
+  border-color: var(--border-strong);
+}
+
+.mini-tile--locked img {
+  filter: grayscale(1);
+  opacity: 0.4;
+}
+
+.mini-tile--locked:hover img {
+  filter: grayscale(0.3);
+  opacity: 0.8;
+}
+
+.minis-section .section-head {
+  margin-bottom: 4px;
+}
+
+.minis-section-description {
+  margin: 0 0 10px;
+}
+
+.mini-cell {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+
+.mini-price {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 11px;
+  color: var(--gold);
+}

@@ -4,7 +4,7 @@ import { toErrorMessage } from '@renderer/session/to-error-message.ts'
 import { unwrap } from '@renderer/session/unwrap.ts'
 import { goalProgress } from '@shared/legendary/derived/goal-progress.ts'
 import type { GoalProgress } from '@shared/legendary/derived/goal-progress.ts'
-import { allocateShared } from '@shared/legendary/eta/allocate.ts'
+import { allocateEach, allocateShared } from '@shared/legendary/eta/allocate.ts'
 import type { Allocation } from '@shared/legendary/eta/allocate.ts'
 import type { HistoryEntry } from '@shared/legendary/eta/rates.ts'
 import type { EvaluationContext } from '@shared/legendary/evaluate.ts'
@@ -15,6 +15,7 @@ import type {
   EtaSettings,
   GoalId,
   ProgressSnapshot,
+  Slot,
   TrackerState,
   Weight
 } from '@shared/legendary/tracker-types.ts'
@@ -36,12 +37,15 @@ interface SyncContextValue {
   /** Last failure of a sync or save; the UI keeps showing the last known data. */
   error: string | null
   allocation: Allocation
+  /** Each goal against the full owned stock, ignoring what other goals would claim. */
+  goalAllocation: Allocation
   goals: Readonly<Record<GoalId, GoalData>>
   /** True when the snapshot exists and the given endpoint answered. */
   isEndpointSynced: (endpoint: string) => boolean
   sync: () => void
   setManual: (stepId: string, isDone: boolean) => Promise<void>
   setWeight: (setId: ArmorSetId, weight: Weight) => Promise<void>
+  setSlots: (setId: ArmorSetId, slots: readonly Slot[]) => Promise<void>
   setPriority: (goalId: GoalId) => Promise<void>
   setEtaSettings: (settings: EtaSettings) => Promise<void>
 }
@@ -102,6 +106,14 @@ function useTrackerState(accountId: string, onError: (message: string) => void) 
       ),
     [accountId, save, tracker]
   )
+  const setSlots = useCallback(
+    (setId: ArmorSetId, slots: readonly Slot[]) =>
+      save(
+        (current) => ({ ...current, slots: { ...current.slots, [setId]: [...slots] } }),
+        async () => unwrap(await tracker.setSlots({ accountId, setId, slots }))
+      ),
+    [accountId, save, tracker]
+  )
   const setPriority = useCallback(
     (goalId: GoalId) =>
       save(
@@ -119,7 +131,7 @@ function useTrackerState(accountId: string, onError: (message: string) => void) 
     [accountId, save, tracker]
   )
 
-  return { trackerState, setManual, setWeight, setPriority, setEtaSettings }
+  return { trackerState, setManual, setWeight, setSlots, setPriority, setEtaSettings }
 }
 
 /** One sync state per account, shared by the top bar, sidebar card and every page. Key it by account. */
@@ -130,7 +142,7 @@ export function SyncProvider({ accountId, children }: Readonly<{ accountId: stri
   const [status, setStatus] = useState<SyncStatus>('idle')
   const [error, setError] = useState<string | null>(null)
   const [syncCount, setSyncCount] = useState(0)
-  const { trackerState, setManual, setWeight, setPriority, setEtaSettings } = useTrackerState(accountId, setError)
+  const { trackerState, setManual, setWeight, setSlots, setPriority, setEtaSettings } = useTrackerState(accountId, setError)
 
   useEffect(() => {
     let isCurrent = true
@@ -164,8 +176,13 @@ export function SyncProvider({ accountId, children }: Readonly<{ accountId: stri
   const sync = useCallback(() => setSyncCount((count) => count + 1), [])
 
   const allocation = useMemo(
-    () => allocateShared(LEGENDARY_GOALS, snapshot, trackerState.weights, trackerState.priority),
-    [snapshot, trackerState.weights, trackerState.priority]
+    () => allocateShared(LEGENDARY_GOALS, snapshot, trackerState.weights, trackerState.priority, trackerState.slots),
+    [snapshot, trackerState.weights, trackerState.priority, trackerState.slots]
+  )
+
+  const goalAllocation = useMemo(
+    () => allocateEach(LEGENDARY_GOALS, snapshot, trackerState.weights, trackerState.slots),
+    [snapshot, trackerState.weights, trackerState.slots]
   )
 
   const goals = useMemo(() => {
@@ -173,11 +190,12 @@ export function SyncProvider({ accountId, children }: Readonly<{ accountId: stri
     return Object.fromEntries(
       LEGENDARY_GOALS.map((goal) => {
         const weight = goal.kind === 'armor' ? trackerState.weights[goal.id] : undefined
-        const context: EvaluationContext = { goal, weight, snapshot, manual }
+        const slots = goal.kind === 'armor' ? trackerState.slots[goal.id] : undefined
+        const context: EvaluationContext = { goal, weight, slots, snapshot, manual }
         return [goal.id, { context, progress: goalProgress(context) }]
       })
     ) as Record<GoalId, GoalData>
-  }, [snapshot, trackerState.manual, trackerState.weights])
+  }, [snapshot, trackerState.manual, trackerState.weights, trackerState.slots])
 
   const isEndpointSynced = useCallback(
     (endpoint: string) => snapshot !== null && snapshot.endpoints[endpoint] === 'ok',
@@ -194,11 +212,13 @@ export function SyncProvider({ accountId, children }: Readonly<{ accountId: stri
       lastSyncedAt: snapshot ? new Date(snapshot.fetchedAt) : null,
       error,
       allocation,
+      goalAllocation,
       goals,
       isEndpointSynced,
       sync,
       setManual,
       setWeight,
+      setSlots,
       setPriority,
       setEtaSettings
     }),
@@ -210,11 +230,13 @@ export function SyncProvider({ accountId, children }: Readonly<{ accountId: stri
       status,
       error,
       allocation,
+      goalAllocation,
       goals,
       isEndpointSynced,
       sync,
       setManual,
       setWeight,
+      setSlots,
       setPriority,
       setEtaSettings
     ]

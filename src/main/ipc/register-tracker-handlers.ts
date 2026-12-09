@@ -1,7 +1,13 @@
 import { z } from 'zod'
 import { IPC_CHANNELS } from '@shared/ipc.ts'
 import { MANUAL_STEP_IDS } from '@shared/legendary/goals.ts'
-import { armorSetIdSchema, etaSettingsSchema, goalIdSchema, weightSchema } from '@shared/legendary/tracker-types.ts'
+import {
+  armorSetIdSchema,
+  etaSettingsSchema,
+  goalIdSchema,
+  trackedSlotsSchema,
+  weightSchema
+} from '@shared/legendary/tracker-types.ts'
 import type { TrackerState } from '@shared/legendary/tracker-types.ts'
 import type { AccountService } from '@main/accounts/account-service.ts'
 import { assertAccountExists } from '@main/ipc/assert-account-exists.ts'
@@ -19,6 +25,7 @@ const setManualInputSchema = z.object({
   isDone: z.boolean()
 })
 const setWeightInputSchema = z.object({ accountId: accountIdInputSchema, setId: armorSetIdSchema, weight: weightSchema })
+const setSlotsInputSchema = z.object({ accountId: accountIdInputSchema, setId: armorSetIdSchema, slots: trackedSlotsSchema })
 const setPriorityInputSchema = z.object({ accountId: accountIdInputSchema, goalId: goalIdSchema })
 const setEtaSettingsInputSchema = z.object({ accountId: accountIdInputSchema, settings: etaSettingsSchema })
 
@@ -62,6 +69,15 @@ export function registerTrackerHandlers(
     return trackerStateRepository.update(accountId, (state) => ({
       ...state,
       weights: { ...state.weights, [setId]: weight }
+    }))
+  })
+
+  handle(IPC_CHANNELS.trackerSetSlots, 'tracker set slots', async (input) => {
+    const { accountId, setId, slots } = setSlotsInputSchema.parse(input)
+    await assertAccountExists(accountService, accountId)
+    return trackerStateRepository.update(accountId, (state) => ({
+      ...state,
+      slots: { ...state.slots, [setId]: slots }
     }))
   })
 

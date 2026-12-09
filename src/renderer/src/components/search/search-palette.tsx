@@ -35,7 +35,7 @@ export function SearchPalette({ isOpen, search, onClose }: Readonly<SearchPalett
     <dialog
       ref={dialogRef}
       className="search-palette"
-      aria-label="Search items and the wiki"
+      aria-label="Search items, achievements and the wiki"
       onCancel={(event) => {
         event.preventDefault()
         onClose()
@@ -51,13 +51,13 @@ export function SearchPalette({ isOpen, search, onClose }: Readonly<SearchPalett
           ref={inputRef}
           type="search"
           role="combobox"
-          aria-label="Search your items and the wiki"
+          aria-label="Search your items, achievements and the wiki"
           aria-expanded={hasQuery}
           aria-controls={RESULTS_ID}
           aria-activedescendant={hasQuery ? (search.activeId ?? undefined) : undefined}
           aria-autocomplete="list"
           autoComplete="off"
-          placeholder="Search your items and the wiki…"
+          placeholder="Search items, achievements and the wiki…"
           value={search.query}
           onChange={(event) => search.setQuery(event.target.value)}
           onKeyDown={(event) => {
@@ -70,7 +70,7 @@ export function SearchPalette({ isOpen, search, onClose }: Readonly<SearchPalett
         <SearchResults search={search} id={RESULTS_ID} />
       ) : (
         <p className="search-palette-hint faint small">
-          Type to search your bank, materials and characters, plus every page on the Guild Wars 2 wiki. ↑↓ to move, ↵ to
+          Type to search your bank, materials, characters and achievements, plus every page on the Guild Wars 2 wiki. ↑↓ to move, ↵ to
           open.
         </p>
       )}

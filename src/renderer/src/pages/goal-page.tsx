@@ -9,8 +9,8 @@ import { useSync } from '@renderer/sync/sync-context.tsx'
 import { pieceSlots } from '@shared/legendary/derived/piece-slots.ts'
 import { trinketComponents } from '@shared/legendary/derived/trinket-components.ts'
 import { findGoal } from '@shared/legendary/goals.ts'
-import { PIECES_PER_SET } from '@shared/legendary/tracker-types.ts'
-import type { GoalId, LegendarySet, LegendaryTrinket, TrinketType, Weight } from '@shared/legendary/tracker-types.ts'
+import { SLOTS } from '@shared/legendary/tracker-types.ts'
+import type { GoalId, LegendarySet, LegendaryTrinket, Slot, TrinketType, Weight } from '@shared/legendary/tracker-types.ts'
 
 const WEIGHT_OPTIONS: readonly { value: Weight; label: string }[] = [
   { value: 'light', label: 'Light' },
@@ -39,10 +39,17 @@ function Formula({ lead, parts }: Readonly<{ lead: string; parts: readonly { id:
 }
 
 function ArmorGoalView({ set }: Readonly<{ set: LegendarySet }>) {
-  const { snapshot, allocation, prices, trackerState, setWeight } = useSync()
+  const { snapshot, allocation, goalAllocation, prices, trackerState, setWeight, setSlots } = useSync()
   const weight = trackerState.weights[set.id]
-  const slots = pieceSlots(set, weight, snapshot)
-  const piecesLeft = PIECES_PER_SET - slots.filter((slot) => slot.status === 'in-armory').length
+  const tracked = trackerState.slots[set.id]
+  const slots = pieceSlots(set, weight, snapshot, tracked)
+  const piecesLeft = slots.filter((slot) => slot.status === 'ready' || slot.status === 'gifts').length
+
+  const handleTrackedChange = (slot: Slot, isTracked: boolean) => {
+    // Rebuilt from SLOTS so the stored order stays helm → boots.
+    const next = SLOTS.filter((candidate) => (candidate === slot ? isTracked : tracked.includes(candidate)))
+    void setSlots(set.id, next)
+  }
 
   return (
     <div className="page">
@@ -60,7 +67,7 @@ function ArmorGoalView({ set }: Readonly<{ set: LegendarySet }>) {
       </header>
 
       <Formula lead="Each piece =" parts={set.pieceRecipe} />
-      <PieceSlotGrid slots={slots} />
+      <PieceSlotGrid slots={slots} onTrackedChange={handleTrackedChange} />
 
       <div className="goal-columns">
         <GoalPlan goal={set} />
@@ -70,6 +77,7 @@ function ArmorGoalView({ set }: Readonly<{ set: LegendarySet }>) {
           <ShoppingList
             goalId={set.id}
             allocation={allocation}
+            goalAllocation={goalAllocation}
             remainingLabel={`${piecesLeft} pieces left`}
             prices={prices}
           />
@@ -80,7 +88,7 @@ function ArmorGoalView({ set }: Readonly<{ set: LegendarySet }>) {
 }
 
 function TrinketGoalView({ trinket }: Readonly<{ trinket: LegendaryTrinket }>) {
-  const { snapshot, allocation, prices } = useSync()
+  const { snapshot, allocation, goalAllocation, prices } = useSync()
   const isCrafted = snapshot?.legendaries.includes(trinket.itemId) ?? false
   const { acquisition } = trinket
 
@@ -114,7 +122,12 @@ function TrinketGoalView({ trinket }: Readonly<{ trinket: LegendaryTrinket }>) {
         <GoalPlan goal={trinket} />
         <aside className="goal-aside">
           <TimeRemainingCard goalId={trinket.id} />
-          <ShoppingList goalId={trinket.id} allocation={allocation} prices={prices} />
+          <ShoppingList
+            goalId={trinket.id}
+            allocation={allocation}
+            goalAllocation={goalAllocation}
+            prices={prices}
+          />
         </aside>
       </div>
     </div>

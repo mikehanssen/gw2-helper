@@ -1,8 +1,11 @@
-import { BookOpen, RefreshCw, Search } from 'lucide-react'
+import { BookOpen, Check, RefreshCw, Search } from 'lucide-react'
 import type { ReactNode } from 'react'
+import { useAchievements } from '@renderer/components/achievements/achievements-context.tsx'
 import {
+  ACHIEVEMENT_RESULT_LIMIT,
   INVENTORY_RESULT_LIMIT,
   WIKI_SEARCH_ALL_ID,
+  achievementOptionId,
   inventoryOptionId,
   wikiOptionId
 } from '@renderer/components/search/use-search.ts'
@@ -10,6 +13,8 @@ import type { SearchOption, SearchState } from '@renderer/components/search/use-
 import { isWikiSearchable } from '@renderer/components/search/use-wiki-search.ts'
 import { relativeTime } from '@renderer/lib/account-format.ts'
 import { useNow } from '@renderer/lib/use-now.ts'
+import { isAchievementDone } from '@shared/achievements.ts'
+import type { Achievement } from '@shared/achievements.ts'
 import type { InventoryEntry, ItemLocation } from '@shared/inventory.ts'
 import type { WikiSearchResult } from '@shared/wiki.ts'
 
@@ -78,6 +83,34 @@ function InventoryRow({ entry, search }: Readonly<{ entry: InventoryEntry; searc
   )
 }
 
+function AchievementResultRow({ achievement, search }: Readonly<{ achievement: Achievement; search: SearchState }>) {
+  const { index, progressById } = useAchievements()
+  const category = index?.categoriesById.get(index.categoryIdByAchievementId.get(achievement.id) ?? -1)
+  const icon = achievement.icon ?? category?.icon ?? null
+  const isDone = isAchievementDone(progressById.get(achievement.id))
+
+  return (
+    <Option id={achievementOptionId(achievement)} search={search} className="search-result search-option">
+      {icon ? (
+        <img src={icon} alt="" width={32} height={32} loading="lazy" className="search-result-icon" />
+      ) : (
+        <span className="search-result-icon" aria-hidden="true" />
+      )}
+      <div className="search-result-body">
+        <div className="search-result-head">
+          <span className="search-result-name">{achievement.name}</span>
+          {isDone && (
+            <span className="chip chip--done">
+              <Check size={12} strokeWidth={2.5} aria-hidden="true" /> Done
+            </span>
+          )}
+        </div>
+        {category && <span className="faint small">{category.name}</span>}
+      </div>
+    </Option>
+  )
+}
+
 function WikiRow({ result, search }: Readonly<{ result: WikiSearchResult; search: SearchState }>) {
   return (
     <Option id={wikiOptionId(result.path)} search={search} className="search-wiki-result search-option">
@@ -139,6 +172,42 @@ function InventorySection({ search }: Readonly<{ search: SearchState }>) {
   )
 }
 
+function AchievementSection({ search }: Readonly<{ search: SearchState }>) {
+  const { achievementResults, debounced } = search
+  const { index, catalog } = useAchievements()
+  const query = debounced.trim()
+  if (query === '') return null
+  const count = achievementResults.length
+
+  return (
+    <section className="search-section" aria-label="Achievements">
+      <div className="search-section-head">
+        <h3 className="search-section-title">Achievements</h3>
+        <span className="faint small" aria-live="polite">
+          {index
+            ? `${count === ACHIEVEMENT_RESULT_LIMIT ? `Top ${ACHIEVEMENT_RESULT_LIMIT}` : count} ${count === 1 ? 'match' : 'matches'}`
+            : catalog.isLoading
+              ? 'Loading achievements…'
+              : 'Not loaded yet'}
+        </span>
+      </div>
+      {catalog.error && !index && (
+        <p className="search-popover-error" role="alert">
+          Could not load achievements: {catalog.error}
+        </p>
+      )}
+      {index && count === 0 && <p className="search-popover-empty muted">No achievement matching “{query}”.</p>}
+      {count > 0 && (
+        <ul className="search-results" role="listbox" aria-label="Achievements">
+          {achievementResults.map((achievement) => (
+            <AchievementResultRow key={achievement.id} achievement={achievement} search={search} />
+          ))}
+        </ul>
+      )}
+    </section>
+  )
+}
+
 function WikiSection({ search }: Readonly<{ search: SearchState }>) {
   const { wiki, debounced } = search
   if (!isWikiSearchable(debounced)) return null
@@ -170,11 +239,12 @@ function WikiSection({ search }: Readonly<{ search: SearchState }>) {
   )
 }
 
-/** Matches in the account's storage, then wiki pages; rows are options of the search combobox. */
+/** Matches in the account's storage, then achievements, then wiki pages; rows are options of the search combobox. */
 export function SearchResults({ search, id }: Readonly<{ search: SearchState; id: string }>) {
   return (
     <div id={id} className="search-sections">
       <InventorySection search={search} />
+      <AchievementSection search={search} />
       <WikiSection search={search} />
     </div>
   )

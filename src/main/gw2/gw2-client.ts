@@ -8,6 +8,7 @@ import {
   achievementDefinitionsSchema,
   achievementGroupsSchema,
   accountMasteriesSchema,
+  accountMinisSchema,
   accountRecipesSchema,
   accountSchema,
   backstoryAnswersSchema,
@@ -26,6 +27,7 @@ import {
   itemDetailsSchema,
   materialCategoriesSchema,
   materialsSchema,
+  miniDefinitionsSchema,
   namedIconsSchema,
   pricesSchema,
   professionsSchema,
@@ -64,6 +66,7 @@ import type {
   LegendaryArmoryDefinition,
   MaterialCategory,
   MaterialStack,
+  MiniDefinition,
   NamedIcon,
   Profession,
   Quest,
@@ -123,12 +126,16 @@ export interface Gw2Client {
   getSkins: (ids: readonly number[]) => Promise<NamedIcon[]>
   /** Public miniature names and icons, fetched in pages of 200. */
   getMinis: (ids: readonly number[]) => Promise<NamedIcon[]>
+  /** Every public miniature with icon, collection order and unlocking item. */
+  getMiniDefinitions: () => Promise<MiniDefinition[]>
+  /** IDs of the miniatures unlocked on the account; needs the `unlocks` scope. */
+  getAccountMinis: (apiKey: string) => Promise<number[]>
   getAccountMasteries: (apiKey: string) => Promise<AccountMastery[]>
   getAccountRecipes: (apiKey: string) => Promise<number[]>
   getLegendaryArmory: (apiKey: string) => Promise<ItemStack[]>
   /** Public list of every Legendary Armory item with its maximum count. */
   getLegendaryArmoryDefinitions: () => Promise<LegendaryArmoryDefinition[]>
-  /** Public Trading Post prices; sent without the API key. */
+  /** Public Trading Post prices in pages of 200; sent without the API key. Untradable items are absent. */
   getPrices: (itemIds: readonly number[]) => Promise<ItemPrice[]>
   /** Public material storage categories with their item IDs in in-game order. */
   getMaterialCategories: () => Promise<MaterialCategory[]>
@@ -289,12 +296,6 @@ async function getBackstoryAnswers(fetchImpl: typeof fetch, ids: readonly string
   }
 }
 
-/** /v2/commerce/prices answers 206 and omits IDs that cannot be traded. */
-async function getPrices(fetchImpl: typeof fetch, itemIds: readonly number[]): Promise<ItemPrice[]> {
-  if (itemIds.length === 0) return []
-  return get(fetchImpl, `/commerce/prices?ids=${itemIds.join(',')}`, null, pricesSchema)
-}
-
 export function createGw2Client(fetchImpl: typeof fetch = fetch): Gw2Client {
   return {
     getTokenInfo: (apiKey) => authorizedGet(fetchImpl, '/tokeninfo', apiKey, tokenInfoSchema),
@@ -315,6 +316,8 @@ export function createGw2Client(fetchImpl: typeof fetch = fetch): Gw2Client {
     getAchievementGroups: () => get(fetchImpl, '/achievements/groups?ids=all', null, achievementGroupsSchema),
     getSkins: (ids) => getPaged(fetchImpl, '/skins', ids, namedIconsSchema),
     getMinis: (ids) => getPaged(fetchImpl, '/minis', ids, namedIconsSchema),
+    getMiniDefinitions: () => get(fetchImpl, '/minis?ids=all', null, miniDefinitionsSchema),
+    getAccountMinis: (apiKey) => authorizedGet(fetchImpl, '/account/minis', apiKey, accountMinisSchema),
     getAccountMasteries: (apiKey) => authorizedGet(fetchImpl, '/account/masteries', apiKey, accountMasteriesSchema),
     getAccountRecipes: (apiKey) => authorizedGet(fetchImpl, '/account/recipes', apiKey, accountRecipesSchema),
     getLegendaryArmory: (apiKey) =>
@@ -322,7 +325,8 @@ export function createGw2Client(fetchImpl: typeof fetch = fetch): Gw2Client {
     getLegendaryArmoryDefinitions: () =>
       get(fetchImpl, '/legendaryarmory?ids=all', null, legendaryArmoryDefinitionsSchema),
     getMaterialCategories: () => get(fetchImpl, '/materials?ids=all', null, materialCategoriesSchema),
-    getPrices: (itemIds) => getPrices(fetchImpl, itemIds),
+    // Answers 206 and omits IDs that cannot be traded (404 when none can).
+    getPrices: (itemIds) => getPaged(fetchImpl, '/commerce/prices', itemIds, pricesSchema),
     getItems: (itemIds) => getItems(fetchImpl, itemIds),
     getItemSummaries: (itemIds) => getPaged(fetchImpl, '/items', itemIds, itemSummariesSchema),
     getCurrencies: () => get(fetchImpl, '/currencies?ids=all', null, currenciesSchema),

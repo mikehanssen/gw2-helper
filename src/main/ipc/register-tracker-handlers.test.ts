@@ -105,6 +105,25 @@ describe('registerTrackerHandlers', () => {
     ).resolves.toMatchObject({ data: { weights: { obsidian: 'light', 'perfected-envoy': 'heavy' } } })
   })
 
+  it('test_setSlots_validInput_updatesOnlyThatSet', async () => {
+    const result = await invoke(IPC_CHANNELS.trackerSetSlots, { accountId, setId: 'obsidian', slots: ['helm', 'coat'] })
+
+    expect(result).toMatchObject({ success: true, data: { slots: { obsidian: ['helm', 'coat'] } } })
+    expect(result).toMatchObject({ data: { slots: { 'perfected-envoy': { length: 6 } } } })
+  })
+
+  it('test_setSlots_emptyOrUnknownSlots_isRejected', async () => {
+    await expect(
+      invoke(IPC_CHANNELS.trackerSetSlots, { accountId, setId: 'obsidian', slots: [] })
+    ).resolves.toMatchObject({ success: false })
+    await expect(
+      invoke(IPC_CHANNELS.trackerSetSlots, { accountId, setId: 'obsidian', slots: ['cape'] })
+    ).resolves.toMatchObject({ success: false })
+    await expect(
+      invoke(IPC_CHANNELS.trackerSetSlots, { accountId, setId: 'obsidian', slots: ['helm', 'helm'] })
+    ).resolves.toMatchObject({ success: false })
+  })
+
   it('test_setWeight_invalidWeight_isRejected', async () => {
     await expect(
       invoke(IPC_CHANNELS.trackerSetWeight, { accountId, setId: 'obsidian', weight: 'huge' })

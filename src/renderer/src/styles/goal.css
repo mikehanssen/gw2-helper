@@ -35,6 +35,15 @@
   border-color: var(--accent-border);
 }
 
+.piece-card--untracked {
+  border-style: dashed;
+}
+
+/* The footer keeps full contrast so the Track toggle stays readable. */
+.piece-card--untracked > :not(.piece-card-foot) {
+  opacity: 0.5;
+}
+
 .piece-card-head {
   display: flex;
   align-items: center;
@@ -51,12 +60,37 @@
   color: var(--text-muted);
 }
 
+.piece-card-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.piece-card-track {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
 /* Trinket recipe components: names are long gift names, so cards are wider and wrap. */
 .trinket-components {
   grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
 }
 
-.trinket-components .piece-card-head {
+.trinket-components .piece-card--untracked {
+  border-style: dashed;
+}
+
+/* The footer keeps full contrast so the Track toggle stays readable. */
+.piece-card--untracked > :not(.piece-card-foot) {
+  opacity: 0.5;
+}
+
+.piece-card-head {
   flex-wrap: wrap;
 }
 

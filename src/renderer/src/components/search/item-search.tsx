@@ -6,7 +6,7 @@ import { useSearch } from '@renderer/components/search/use-search.ts'
 
 const RESULTS_ID = 'item-search-results'
 
-/** Top-bar search over the account's items and the wiki. ⌘K focuses it in place, ⌘P opens it as a centred overlay. */
+/** Top-bar search over the account's items, achievements and the wiki. ⌘K focuses it in place, ⌘P opens it as a centred overlay. */
 export function ItemSearch({ accountId }: Readonly<{ accountId: string }>) {
   const [isOpen, setIsOpen] = useState(false)
   const [isPaletteOpen, setIsPaletteOpen] = useState(false)
@@ -49,7 +49,7 @@ export function ItemSearch({ accountId }: Readonly<{ accountId: string }>) {
       <div className="search-field">
         <Search size={16} strokeWidth={2} aria-hidden="true" />
         <label htmlFor="item-search" className="visually-hidden">
-          Search your items and the wiki
+          Search your items, achievements and the wiki
         </label>
         <input
           ref={inputRef}
@@ -61,7 +61,7 @@ export function ItemSearch({ accountId }: Readonly<{ accountId: string }>) {
           aria-activedescendant={isPopoverOpen ? (search.activeId ?? undefined) : undefined}
           aria-autocomplete="list"
           autoComplete="off"
-          placeholder="Search your items and the wiki…"
+          placeholder="Search items, achievements and the wiki…"
           value={search.query}
           onChange={(event) => {
             search.setQuery(event.target.value)

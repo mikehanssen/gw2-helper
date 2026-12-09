@@ -1,4 +1,4 @@
-import { countCraftedPieces, piecesTotal, scaledTarget } from '@shared/legendary/evaluate.ts'
+import { remainingNeed } from '@shared/legendary/evaluate.ts'
 import type {
   ArmorSetId,
   GoalId,
@@ -6,6 +6,7 @@ import type {
   MaterialGroup,
   ProgressSnapshot,
   Source,
+  TrackedSlots,
   Weight
 } from '@shared/legendary/tracker-types.ts'
 
@@ -16,7 +17,7 @@ export interface AllocatedMaterial {
   source: string
   /** Stock assigned to this goal, never more than `required`. */
   owned: number
-  /** Still needed for the pieces not yet crafted. */
+  /** Still needed for the tracked pieces not yet crafted. */
   required: number
 }
 
@@ -56,7 +57,8 @@ export function allocateShared(
   goals: readonly LegendaryGoal[],
   snapshot: ProgressSnapshot | null,
   weights: Readonly<Record<ArmorSetId, Weight>>,
-  priority: GoalId
+  priority: GoalId,
+  slots?: TrackedSlots
 ): Allocation {
   const pools = new Map<string, Map<string, number>>()
   const ordered = [...goals].sort((a, b) => Number(b.id === priority) - Number(a.id === priority))
@@ -64,9 +66,9 @@ export function allocateShared(
 
   for (const goal of ordered) {
     const weight = goal.kind === 'armor' ? weights[goal.id] : undefined
-    const crafted = countCraftedPieces(goal, weight, snapshot)
+    const goalSlots = goal.kind === 'armor' ? slots?.[goal.id] : undefined
     result[goal.id] = goal.materials.map((material) => {
-      const required = scaledTarget(material.check.perSet, crafted, piecesTotal(goal))
+      const required = remainingNeed(material.check.perSet, goal, weight, snapshot, goalSlots)
       const pool = pools.get(material.id) ?? new Map<string, number>()
       pools.set(material.id, pool)
 
@@ -91,4 +93,16 @@ export function allocateShared(
   }
 
   return result
+}
+
+/** Gives every goal the full owned stock, as if it were the only goal; shared stock is counted once per goal. */
+export function allocateEach(
+  goals: readonly LegendaryGoal[],
+  snapshot: ProgressSnapshot | null,
+  weights: Readonly<Record<ArmorSetId, Weight>>,
+  slots?: TrackedSlots
+): Allocation {
+  return Object.fromEntries(
+    goals.map((goal) => [goal.id, allocateShared([goal], snapshot, weights, goal.id, slots)[goal.id] ?? []])
+  )
 }

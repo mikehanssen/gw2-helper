@@ -9,6 +9,7 @@ import { createSafeStorageCipher } from '@main/accounts/secret-cipher.ts'
 import { createFileAchievementCatalogRepository } from '@main/achievements/achievement-catalog-repository.ts'
 import { createAchievementService } from '@main/achievements/achievement-service.ts'
 import { createFileTrackedAchievementsRepository } from '@main/achievements/tracked-achievements-repository.ts'
+import { createFileChecklistRepository } from '@main/dashboard/checklist-repository.ts'
 import { createFileDashboardPreferencesRepository } from '@main/dashboard/dashboard-preferences-repository.ts'
 import { createDailyFractalsService } from '@main/fractals/daily-fractals-service.ts'
 import { withAccountResponseCache } from '@main/gw2/account-response-cache.ts'
@@ -20,12 +21,15 @@ import { registerAccountHandlers } from '@main/ipc/register-account-handlers.ts'
 import { registerAchievementHandlers } from '@main/ipc/register-achievement-handlers.ts'
 import { registerDashboardHandlers } from '@main/ipc/register-dashboard-handlers.ts'
 import { registerFractalsHandlers } from '@main/ipc/register-fractals-handlers.ts'
+import { registerChecklistHandlers } from '@main/ipc/register-checklist-handlers.ts'
+import { registerProvisionerHandlers } from '@main/ipc/register-provisioner-handlers.ts'
 import { registerRaidsHandlers } from '@main/ipc/register-raids-handlers.ts'
 import { registerKillproofHandlers } from '@main/ipc/register-killproof-handlers.ts'
 import { registerNotesHandlers } from '@main/ipc/register-notes-handlers.ts'
 import { registerCharacterHandlers } from '@main/ipc/register-character-handlers.ts'
 import { registerInventoryHandlers } from '@main/ipc/register-inventory-handlers.ts'
 import { registerWalletHandlers } from '@main/ipc/register-wallet-handlers.ts'
+import { registerMinisHandlers } from '@main/ipc/register-minis-handlers.ts'
 import { registerMaterialsHandlers } from '@main/ipc/register-materials-handlers.ts'
 import { registerLegendaryArmoryHandlers } from '@main/ipc/register-legendary-armory-handlers.ts'
 import { registerBankHandlers } from '@main/ipc/register-bank-handlers.ts'
@@ -40,10 +44,14 @@ import { createProgressService } from '@main/legendary/progress-service.ts'
 import { createFileTrackerStateRepository } from '@main/legendary/tracker-state-repository.ts'
 import { logger } from '@main/logger.ts'
 import { createWalletService } from '@main/wallet/wallet-service.ts'
+import { createMinisService } from '@main/minis/minis-service.ts'
+import { fetchGemStoreMiniItemIds } from '@main/minis/gem-store-minis.ts'
+import { fetchMiniAcquisitionData } from '@main/minis/mini-acquisitions.ts'
 import { createFileNotesRepository } from '@main/notes/notes-repository.ts'
 import { createCharactersService } from '@main/characters/characters-service.ts'
 import { createCharacterGameData } from '@main/characters/game-data.ts'
 import { createFileMapCompletionRepository } from '@main/characters/map-completion-repository.ts'
+import { createProvisionerTokensService } from '@main/provisioner/provisioner-tokens-service.ts'
 import { createWeeklyRaidsService } from '@main/raids/weekly-raids-service.ts'
 import { createKillproofService } from '@main/killproof/killproof-service.ts'
 import { createMaterialStorageService } from '@main/materials/material-storage-service.ts'
@@ -67,6 +75,7 @@ const ACHIEVEMENT_CATALOG_FILE_NAME = 'achievement-catalog.json'
 const TRACKED_ACHIEVEMENTS_FILE_NAME = 'tracked-achievements.json'
 const NOTES_FILE_NAME = 'notes.json'
 const MAP_COMPLETION_FILE_NAME = 'map-completion.json'
+const CHECKLISTS_FILE_NAME = 'dashboard-checklists.json'
 const APP_SETTINGS_FILE_NAME = 'app-settings.json'
 const WINDOW_SIZE = { width: 1100, height: 720, minWidth: 820, minHeight: 560 }
 /** Only these origins (or the release pages, for update notes) may be opened in the user's browser from the app. */
@@ -145,6 +154,7 @@ app.whenReady().then(() => {
   const trackedAchievements = createFileTrackedAchievementsRepository(join(userDataPath, TRACKED_ACHIEVEMENTS_FILE_NAME))
   const notesRepository = createFileNotesRepository(join(userDataPath, NOTES_FILE_NAME))
   const mapCompletionRepository = createFileMapCompletionRepository(join(userDataPath, MAP_COMPLETION_FILE_NAME))
+  const checklistRepository = createFileChecklistRepository(join(userDataPath, CHECKLISTS_FILE_NAME))
   const accountService = createAccountService({
     repository: createFileAccountRepository(join(userDataPath, ACCOUNTS_FILE_NAME)),
     gw2Client,
@@ -152,6 +162,7 @@ app.whenReady().then(() => {
     onRemoved: async (accountId) => {
       progressService.clear(accountId)
       walletService.clear(accountId)
+      minisService.clear(accountId)
       wizardsVaultService.clear(accountId)
       dailyFractalsService.clear(accountId)
       weeklyRaidsService.clear(accountId)
@@ -165,6 +176,7 @@ app.whenReady().then(() => {
       await trackedAchievements.delete(accountId)
       await notesRepository.delete(accountId)
       await mapCompletionRepository.delete(accountId)
+      await checklistRepository.delete(accountId)
     }
   })
   const progressService = createProgressService({
@@ -174,9 +186,16 @@ app.whenReady().then(() => {
   })
   const priceService = createPriceService({ gw2Client })
   const walletService = createWalletService({ gw2Client, getApiKey: accountService.getApiKey })
+  const minisService = createMinisService({
+    gw2Client,
+    getApiKey: accountService.getApiKey,
+    getGemStoreItemIds: () => fetchGemStoreMiniItemIds(),
+    getAcquisitionData: () => fetchMiniAcquisitionData()
+  })
   const wizardsVaultService = createWizardsVaultService({ gw2Client, getApiKey: accountService.getApiKey })
   const dailyFractalsService = createDailyFractalsService({ gw2Client, getApiKey: accountService.getApiKey })
   const weeklyRaidsService = createWeeklyRaidsService({ gw2Client, getApiKey: accountService.getApiKey })
+  const provisionerTokensService = createProvisionerTokensService({ gw2Client })
   const itemDetails = createFileItemDetailsRepository(join(userDataPath, ITEM_DETAILS_FILE_NAME))
   const inventoryService = createInventoryService({
     gw2Client,
@@ -220,12 +239,15 @@ app.whenReady().then(() => {
   registerWikiHandlers(() => wikiPanel, wikiContentService, isTrustedSender)
   registerInventoryHandlers(inventoryService, isTrustedSender)
   registerWalletHandlers(walletService, isTrustedSender)
+  registerMinisHandlers(minisService, isTrustedSender)
   registerMaterialsHandlers(materialStorageService, isTrustedSender)
   registerLegendaryArmoryHandlers(legendaryArmoryService, isTrustedSender)
   registerBankHandlers(bankService, isTrustedSender)
   registerWizardsVaultHandlers(wizardsVaultService, isTrustedSender)
   registerFractalsHandlers(dailyFractalsService, isTrustedSender)
   registerRaidsHandlers(weeklyRaidsService, isTrustedSender)
+  registerProvisionerHandlers(provisionerTokensService, isTrustedSender)
+  registerChecklistHandlers({ accountService, checklistRepository }, isTrustedSender)
   registerKillproofHandlers(killproofService, isTrustedSender)
   registerDashboardHandlers({ accountService, preferencesRepository: dashboardPreferences }, isTrustedSender)
   registerNotesHandlers({ accountService, notesRepository }, isTrustedSender)

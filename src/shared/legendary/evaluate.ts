@@ -1,5 +1,5 @@
-import type { Check, LegendaryGoal, ProgressSnapshot, Source, Step, Weight } from '@shared/legendary/tracker-types.ts'
-import { CRAFTING_DISCIPLINE_BY_WEIGHT, PIECES_PER_SET } from '@shared/legendary/tracker-types.ts'
+import type { Check, LegendaryGoal, ProgressSnapshot, Slot, Source, Step, Weight } from '@shared/legendary/tracker-types.ts'
+import { CRAFTING_DISCIPLINE_BY_WEIGHT, PIECES_PER_SET, SLOTS } from '@shared/legendary/tracker-types.ts'
 
 export type StepStatus = 'done' | 'in-progress' | 'todo' | 'info'
 
@@ -17,6 +17,8 @@ export interface EvaluationContext {
   goal: LegendaryGoal
   /** Selected armor weight; trinkets have none. */
   weight?: Weight
+  /** Tracked armor slots; all six when omitted. */
+  slots?: readonly Slot[]
   /** Null while loading or after a failed sync; API checks then read as "todo". */
   snapshot: ProgressSnapshot | null
   manual: ReadonlySet<string>
@@ -47,31 +49,54 @@ export function sumSources(sources: readonly Source[], counts: Readonly<Record<s
   return sources.reduce((total, source) => total + (counts[String(source.id)] ?? 0) * source.units, 0)
 }
 
-/** Pieces a goal produces: six armor pieces, or the single trinket. */
-export function piecesTotal(goal: LegendaryGoal): number {
+/** Pieces a full goal produces: six armor pieces, or the single trinket. Material `perSet` amounts cover this many. */
+export function piecesPerGoal(goal: LegendaryGoal): number {
   return goal.kind === 'armor' ? PIECES_PER_SET : 1
 }
 
-/** Finished pieces in the Legendary Armory; armor counts only the selected weight. */
+/** Pieces the player tracks: the selected armor slots (all six by default), or the single trinket. */
+export function piecesTotal(goal: LegendaryGoal, slots: readonly Slot[] = SLOTS): number {
+  return goal.kind === 'armor' ? slots.length : 1
+}
+
+/** Finished pieces in the Legendary Armory; armor counts only tracked slots of the selected weight. */
 export function countCraftedPieces(
   goal: LegendaryGoal,
   weight: Weight | undefined,
-  snapshot: ProgressSnapshot | null
+  snapshot: ProgressSnapshot | null,
+  slots: readonly Slot[] = SLOTS
 ): number {
   const owned = new Set(snapshot?.legendaries ?? [])
   if (goal.kind === 'trinket') return owned.has(goal.itemId) ? 1 : 0
   if (!weight) return 0
-  return Object.values(goal.pieces[weight]).filter((itemId) => owned.has(itemId)).length
+  return slots.filter((slot) => owned.has(goal.pieces[weight][slot])).length
 }
 
-/** The finished legendary is in the Legendary Armory: the trinket, or all six pieces of the selected weight. */
-export function isGoalOwned(goal: LegendaryGoal, weight: Weight | undefined, snapshot: ProgressSnapshot | null): boolean {
-  return countCraftedPieces(goal, weight, snapshot) === piecesTotal(goal)
+/** Every tracked piece is in the Legendary Armory: the trinket, or the tracked slots of the selected weight. */
+export function isGoalOwned(
+  goal: LegendaryGoal,
+  weight: Weight | undefined,
+  snapshot: ProgressSnapshot | null,
+  slots: readonly Slot[] = SLOTS
+): boolean {
+  return countCraftedPieces(goal, weight, snapshot, slots) === piecesTotal(goal, slots)
 }
 
-/** Crafting consumes inputs, so the remaining need shrinks with every finished piece. */
-export function scaledTarget(perSet: number, craftedPieces: number, totalPieces: number = PIECES_PER_SET): number {
-  return Math.ceil((perSet * (totalPieces - craftedPieces)) / totalPieces)
+/** Each piece consumes an equal share of `perSet`, so the need covers only the pieces still to craft. */
+export function scaledTarget(perSet: number, piecesLeft: number, piecesPerSet: number = PIECES_PER_SET): number {
+  return Math.ceil((perSet * piecesLeft) / piecesPerSet)
+}
+
+/** Remaining need for a material across the tracked pieces not yet crafted. */
+export function remainingNeed(
+  perSet: number,
+  goal: LegendaryGoal,
+  weight: Weight | undefined,
+  snapshot: ProgressSnapshot | null,
+  slots: readonly Slot[] = SLOTS
+): number {
+  const piecesLeft = piecesTotal(goal, slots) - countCraftedPieces(goal, weight, snapshot, slots)
+  return scaledTarget(perSet, piecesLeft, piecesPerGoal(goal))
 }
 
 function evaluateAchievements(ids: readonly number[], snapshot: ProgressSnapshot): StepProgress {
@@ -107,12 +132,14 @@ export function evaluateCheck(check: Check, context: Readonly<EvaluationContext>
       return progress(discipline ? (snapshot.crafting[discipline] ?? 0) : 0, check.rating)
     }
     case 'legendary':
-      return progress(countCraftedPieces(context.goal, context.weight, context.snapshot), piecesTotal(context.goal))
+      return progress(
+        countCraftedPieces(context.goal, context.weight, context.snapshot, context.slots),
+        piecesTotal(context.goal, context.slots)
+      )
     case 'amount': {
       const current =
         sumSources(check.items, snapshot.items) + sumSources(check.currencies, snapshot.currencies)
-      const crafted = countCraftedPieces(context.goal, context.weight, context.snapshot)
-      return progress(current, scaledTarget(check.perSet, crafted, piecesTotal(context.goal)))
+      return progress(current, remainingNeed(check.perSet, context.goal, context.weight, context.snapshot, context.slots))
     }
   }
 }

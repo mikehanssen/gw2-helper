@@ -9,12 +9,15 @@ import type { BankContents } from '@shared/bank.ts'
 import type { CharacterDetail, CharacterOverview, StoryJournal } from '@shared/characters.ts'
 import type { DailyFractals } from '@shared/fractals.ts'
 import type { WeeklyRaids } from '@shared/raids.ts'
+import type { ProvisionerTokens } from '@shared/provisioner-tokens.ts'
 import type { KillproofProfile } from '@shared/killproof.ts'
 import type { DashboardPreferences, DashboardWidgetId } from '@shared/dashboard.ts'
+import type { ChecklistId, ChecklistProgress } from '@shared/dashboard-checklists.ts'
 import type { InventoryIndex } from '@shared/inventory.ts'
 import type { LegendaryArmory } from '@shared/legendary-armory.ts'
 import type { MaterialStorage } from '@shared/materials.ts'
 import type { HistoryEntry } from '@shared/legendary/eta/rates.ts'
+import type { MiniOverview } from '@shared/minis.ts'
 import type { WalletOverview } from '@shared/wallet.ts'
 import type { WizardsVaultOverview } from '@shared/wizards-vault.ts'
 import type {
@@ -22,6 +25,7 @@ import type {
   EtaSettings,
   GoalId,
   ProgressSnapshot,
+  Slot,
   TrackerState,
   Weight
 } from '@shared/legendary/tracker-types.ts'
@@ -43,6 +47,7 @@ export const IPC_CHANNELS = {
   trackerState: 'tracker:state',
   trackerSetManual: 'tracker:setManual',
   trackerSetWeight: 'tracker:setWeight',
+  trackerSetSlots: 'tracker:setSlots',
   trackerSetPriority: 'tracker:setPriority',
   trackerSetEtaSettings: 'tracker:setEtaSettings',
   trackerHistory: 'tracker:history',
@@ -59,15 +64,19 @@ export const IPC_CHANNELS = {
   wikiState: 'wiki:state',
   inventoryIndex: 'inventory:index',
   walletOverview: 'wallet:overview',
+  minisOverview: 'minis:overview',
   materialStorage: 'materials:storage',
   legendaryArmory: 'legendaryArmory:get',
   bankContents: 'bank:contents',
   wizardsVaultOverview: 'wizardsVault:overview',
   fractalsDaily: 'fractals:daily',
   raidsWeekly: 'raids:weekly',
+  provisionerTokens: 'provisioner:tokens',
   killproofProfile: 'killproof:profile',
   dashboardPreferences: 'dashboard:preferences',
   dashboardSetWidgetVisible: 'dashboard:setWidgetVisible',
+  dashboardChecklist: 'dashboard:checklist',
+  dashboardSetChecklistItemDone: 'dashboard:setChecklistItemDone',
   achievementsCatalog: 'achievements:catalog',
   achievementsProgress: 'achievements:progress',
   achievementsObjectiveNames: 'achievements:objectiveNames',
@@ -107,6 +116,7 @@ export interface GwHelperApi {
     getState: (accountId: string) => Promise<IpcResult<TrackerState>>
     setManual: (input: { accountId: string; stepId: string; isDone: boolean }) => Promise<IpcResult<TrackerState>>
     setWeight: (input: { accountId: string; setId: ArmorSetId; weight: Weight }) => Promise<IpcResult<TrackerState>>
+    setSlots: (input: { accountId: string; setId: ArmorSetId; slots: readonly Slot[] }) => Promise<IpcResult<TrackerState>>
     setPriority: (input: { accountId: string; goalId: GoalId }) => Promise<IpcResult<TrackerState>>
     setEtaSettings: (input: { accountId: string; settings: EtaSettings }) => Promise<IpcResult<TrackerState>>
     getHistory: (accountId: string) => Promise<IpcResult<HistoryEntry[]>>
@@ -120,6 +130,10 @@ export interface GwHelperApi {
   wallet: {
     /** All currencies with the account's balances; cached for 5 minutes unless `force`. */
     getOverview: (input: { accountId: string; force: boolean }) => Promise<IpcResult<WalletOverview>>
+  }
+  minis: {
+    /** Every miniature with the account's unlock state; cached for 5 minutes unless `force`. */
+    getOverview: (input: { accountId: string; force: boolean }) => Promise<IpcResult<MiniOverview>>
   }
   materials: {
     /** Current material storage grouped by category, including empty slots. */
@@ -145,6 +159,10 @@ export interface GwHelperApi {
     /** Every raid wing with this week's clears; cached for 5 minutes (never past weekly reset) unless `force`. */
     getWeekly: (input: { accountId: string; force: boolean }) => Promise<IpcResult<WeeklyRaids>>
   }
+  provisioner: {
+    /** Each weekly Faction Provisioner tab's cheapest token by instant-buy price; cached for 15 minutes unless `force`. */
+    getTokens: (input: { force: boolean }) => Promise<IpcResult<ProvisionerTokens>>
+  }
   /** Third-party: the account's public killproof.me profile, looked up by account name. */
   killproof: {
     /** Kill proofs, tokens, coffers and titles; cached for 10 minutes unless `force`. */
@@ -158,6 +176,14 @@ export interface GwHelperApi {
       widgetId: DashboardWidgetId
       isVisible: boolean
     }) => Promise<IpcResult<DashboardPreferences>>
+    /** Hand-ticked widget items, saved per account; cleared when the checklist's purchase limit resets. */
+    getChecklist: (input: { accountId: string; checklistId: ChecklistId }) => Promise<IpcResult<ChecklistProgress>>
+    setChecklistItemDone: (input: {
+      accountId: string
+      checklistId: ChecklistId
+      item: string
+      isDone: boolean
+    }) => Promise<IpcResult<ChecklistProgress>>
   }
   achievements: {
     /** Every group, category and definition; cached on disk for 24h unless `force`. */

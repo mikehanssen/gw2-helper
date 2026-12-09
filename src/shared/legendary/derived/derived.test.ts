@@ -80,6 +80,24 @@ describe('pieceSlots', () => {
     expect(slots[1]).toMatchObject({ slot: 'shoulders', partsOwned: 2 })
   })
 
+  it('test_pieceSlots_untrackedSlots_getNoGifts', () => {
+    const snapshot = buildSnapshot({ items: { [String(ITEM.giftOfExpertise)]: 1 } })
+
+    const slots = pieceSlots(OBSIDIAN_SET, 'heavy', snapshot, ['coat'])
+
+    expect(slots[0]).toMatchObject({ slot: 'helm', status: 'untracked', isTracked: false, partsOwned: 0 })
+    expect(slots[2]).toMatchObject({ slot: 'coat', isTracked: true, partsOwned: 1 })
+  })
+
+  it('test_pieceSlots_untrackedButCrafted_staysInArmory', () => {
+    const snapshot = buildSnapshot({ legendaries: [OBSIDIAN_SET.pieces.heavy.helm] })
+
+    expect(pieceSlots(OBSIDIAN_SET, 'heavy', snapshot, ['coat'])[0]).toMatchObject({
+      status: 'in-armory',
+      isTracked: false
+    })
+  })
+
   it('test_pieceSlots_noSnapshot_allNeedGifts', () => {
     expect(pieceSlots(OBSIDIAN_SET, 'light', null).every((slot) => slot.partsOwned === 0)).toBe(true)
   })

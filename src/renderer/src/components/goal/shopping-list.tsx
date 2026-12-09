@@ -25,7 +25,10 @@ const GROUP_TITLES: Readonly<Record<MaterialGroup, string>> = {
 
 interface ShoppingListProps {
   goalId: GoalId
+  /** Stock split between goals, used by the "All goals" view so nothing is counted twice. */
   allocation: Allocation
+  /** This goal against the full owned stock. */
+  goalAllocation: Allocation
   /** e.g. "4 pieces left"; omitted when the goal has no countable pieces. */
   remainingLabel?: string
   prices: Readonly<Record<string, number>>
@@ -40,10 +43,19 @@ function tpCost(row: ShoppingRow, prices: ShoppingListProps['prices']): number |
   return price === undefined ? null : price * row.missing
 }
 
-export function ShoppingList({ goalId, allocation, remainingLabel, prices }: Readonly<ShoppingListProps>) {
+export function ShoppingList({
+  goalId,
+  allocation,
+  goalAllocation,
+  remainingLabel,
+  prices
+}: Readonly<ShoppingListProps>) {
   const [view, setView] = useState<View>('missing')
   const [isPriced, setIsPriced] = useState(false)
-  const groups = shoppingList(allocation, view === 'every-goal' ? 'all' : goalId, view === 'all' ? 'all' : 'missing')
+  const isEveryGoal = view === 'every-goal'
+  const groups = isEveryGoal
+    ? shoppingList(allocation, 'all', 'missing')
+    : shoppingList(goalAllocation, goalId, view === 'all' ? 'all' : 'missing')
   const missingRows = groups.flatMap((group) => group.rows).filter((row) => row.missing > 0)
   const total = missingRows.reduce((sum, row) => sum + (tpCost(row, prices) ?? 0), 0)
 
@@ -87,6 +99,11 @@ export function ShoppingList({ goalId, allocation, remainingLabel, prices }: Rea
 
       <div className="shopping-foot">
         <p className="muted small">Counts include materials already inside crafted gifts.</p>
+        <p className="muted small">
+          {isEveryGoal
+            ? 'Stock shared by several goals is split between them, priority goal first.'
+            : 'Shows everything you own, even stock other goals also need.'}
+        </p>
         {isPriced && <p className="shopping-total">Missing tradables: {formatGold(total)} at instant-buy prices</p>}
         <button type="button" className="btn btn--secondary shopping-price" onClick={() => setIsPriced((current) => !current)}>
           {isPriced ? 'Hide TP prices' : 'Price missing items on the TP'}

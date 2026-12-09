@@ -10,6 +10,7 @@ export type Route =
   | { name: 'legendary-trinkets' }
   | { name: 'dragon-response-missions' }
   | { name: 'wallet' }
+  | { name: 'minis' }
   | { name: 'materials' }
   | { name: 'legendary-armory' }
   | { name: 'bank' }
