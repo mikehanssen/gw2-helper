@@ -27,11 +27,11 @@ describe('parseGoalVisibility', () => {
   })
 
   it('test_parseGoalVisibility_validValue_returnsIt', () => {
-    expect(parseGoalVisibility('{"armor":false,"trinket":true}')).toEqual({ armor: false, trinket: true })
+    expect(parseGoalVisibility('{"armor":false,"trinket":true}')).toEqual({ armor: false, trinket: true, mount: true })
   })
 
   it('test_parseGoalVisibility_partialOrInvalidKinds_fillsDefaults', () => {
-    expect(parseGoalVisibility('{"trinket":false,"armor":"no"}')).toEqual({ armor: true, trinket: false })
+    expect(parseGoalVisibility('{"trinket":false,"armor":"no"}')).toEqual({ armor: true, trinket: false, mount: true })
   })
 
   it('test_parseGoalVisibility_malformedJson_defaultsToAllVisible', () => {
@@ -43,8 +43,8 @@ describe('parseGoalVisibility', () => {
 describe('stored goal visibility', () => {
   it('test_storeGoalVisibility_thenRead_roundTrips', () => {
     stubStorage()
-    storeGoalVisibility({ armor: true, trinket: false })
-    expect(readStoredGoalVisibility()).toEqual({ armor: true, trinket: false })
+    storeGoalVisibility({ armor: true, trinket: false, mount: true })
+    expect(readStoredGoalVisibility()).toEqual({ armor: true, trinket: false, mount: true })
   })
 
   it('test_readStoredGoalVisibility_storageThrows_defaultsToAllVisible', () => {

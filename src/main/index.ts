@@ -1,8 +1,17 @@
 import { join } from 'node:path'
 import { IPC_CHANNELS } from '@shared/ipc.ts'
+import { DPS_REPORT_ORIGIN } from '@shared/combat-logs.ts'
 import { KILLPROOF_ORIGIN } from '@shared/killproof.ts'
 import { RELEASES_URL_PREFIX } from '@shared/updates.ts'
-import { app, BrowserWindow, shell } from 'electron'
+import { app, BrowserWindow, dialog, shell } from 'electron'
+import { createArcdpsService } from '@main/arcdps/arcdps-service.ts'
+import { createFileArcdpsSettingsRepository } from '@main/arcdps/arcdps-settings-repository.ts'
+import { createGameProcessProbe } from '@main/arcdps/game-process.ts'
+import { locateGw2Dir } from '@main/arcdps/gw2-locator.ts'
+import { createFileCombatLogRepository } from '@main/combat-logs/combat-log-repository.ts'
+import { createCombatLogService } from '@main/combat-logs/combat-log-service.ts'
+import { createDpsReportClient } from '@main/combat-logs/dps-report-client.ts'
+import { createLogWatcher } from '@main/combat-logs/log-watcher.ts'
 import { createFileAccountRepository } from '@main/accounts/account-repository.ts'
 import { createAccountService } from '@main/accounts/account-service.ts'
 import { createSafeStorageCipher } from '@main/accounts/secret-cipher.ts'
@@ -19,6 +28,7 @@ import { createInventoryService } from '@main/inventory/inventory-service.ts'
 import { createFileItemDetailsRepository } from '@main/inventory/item-details-repository.ts'
 import { registerAccountHandlers } from '@main/ipc/register-account-handlers.ts'
 import { registerAchievementHandlers } from '@main/ipc/register-achievement-handlers.ts'
+import { registerArcdpsHandlers } from '@main/ipc/register-arcdps-handlers.ts'
 import { registerDashboardHandlers } from '@main/ipc/register-dashboard-handlers.ts'
 import { registerFractalsHandlers } from '@main/ipc/register-fractals-handlers.ts'
 import { registerChecklistHandlers } from '@main/ipc/register-checklist-handlers.ts'
@@ -44,6 +54,8 @@ import { createProgressService } from '@main/legendary/progress-service.ts'
 import { createFileTrackerStateRepository } from '@main/legendary/tracker-state-repository.ts'
 import { logger } from '@main/logger.ts'
 import { createWalletService } from '@main/wallet/wallet-service.ts'
+import { createFileWalletSessionRepository } from '@main/wallet/wallet-session-repository.ts'
+import { createWalletSessionService } from '@main/wallet/wallet-session-service.ts'
 import { createMinisService } from '@main/minis/minis-service.ts'
 import { fetchGemStoreMiniItemIds } from '@main/minis/gem-store-minis.ts'
 import { fetchMiniAcquisitionData } from '@main/minis/mini-acquisitions.ts'
@@ -77,12 +89,16 @@ const NOTES_FILE_NAME = 'notes.json'
 const MAP_COMPLETION_FILE_NAME = 'map-completion.json'
 const CHECKLISTS_FILE_NAME = 'dashboard-checklists.json'
 const APP_SETTINGS_FILE_NAME = 'app-settings.json'
+const WALLET_SESSIONS_FILE_NAME = 'wallet-sessions.json'
+const ARCDPS_SETTINGS_FILE_NAME = 'arcdps-settings.json'
+const COMBAT_LOGS_FILE_NAME = 'combat-logs.json'
 const WINDOW_SIZE = { width: 1100, height: 720, minWidth: 820, minHeight: 560 }
 /** Only these origins (or the release pages, for update notes) may be opened in the user's browser from the app. */
 const EXTERNAL_LINK_ALLOWLIST = [
   'https://account.arena.net',
   'https://wiki.guildwars2.com',
   KILLPROOF_ORIGIN,
+  DPS_REPORT_ORIGIN,
   RELEASES_URL_PREFIX.replace(/\/$/, '')
 ]
 
@@ -143,6 +159,71 @@ function createMainWindow(): BrowserWindow {
   return window
 }
 
+function broadcast(channel: string, payload?: unknown): void {
+  for (const window of BrowserWindow.getAllWindows()) {
+    if (!window.isDestroyed()) window.webContents.send(channel, payload)
+  }
+}
+
+async function chooseDirectory(title: string): Promise<string | null> {
+  const parent = BrowserWindow.getFocusedWindow()
+  const options: Electron.OpenDialogOptions = { title, properties: ['openDirectory'] }
+  const result = parent ? await dialog.showOpenDialog(parent, options) : await dialog.showOpenDialog(options)
+  return result.canceled ? null : (result.filePaths[0] ?? null)
+}
+
+interface ArcdpsWiring {
+  userDataPath: string
+  userAgent: string
+  isTrustedSender: ReturnType<typeof createSenderValidator>
+}
+
+/** arcdps settings, the combat log folder watcher and dps.report uploads (app-wide, not per account). */
+function registerArcdps({ userDataPath, userAgent, isTrustedSender }: Readonly<ArcdpsWiring>) {
+  const settings = createFileArcdpsSettingsRepository(join(userDataPath, ARCDPS_SETTINGS_FILE_NAME))
+  const arcdpsService = createArcdpsService({
+    settings,
+    locateGw2Dir: () =>
+      locateGw2Dir({ platform: process.platform, homeDir: app.getPath('home'), env: process.env }),
+    isGameRunning: createGameProcessProbe(process.platform),
+    documentsDir: app.getPath('documents')
+  })
+  const notifyChanged = () => broadcast(IPC_CHANNELS.combatLogsChanged)
+  const logWatcher = createLogWatcher({
+    onLogReady: (path) => void combatLogService.handleLogReady(path),
+    onChange: () => {
+      combatLogService.invalidate()
+      notifyChanged()
+    }
+  })
+  const combatLogService = createCombatLogService({
+    getLogDir: arcdpsService.getLogDir,
+    settings,
+    repository: createFileCombatLogRepository(join(userDataPath, COMBAT_LOGS_FILE_NAME)),
+    client: createDpsReportClient({ userAgent }),
+    cipher: createSafeStorageCipher(),
+    onChanged: notifyChanged,
+    onLogDir: logWatcher.setDir
+  })
+  registerArcdpsHandlers(
+    {
+      arcdpsService,
+      combatLogService,
+      chooseDirectory,
+      onFoldersChanged: () => {
+        combatLogService.invalidate()
+        notifyChanged()
+      }
+    },
+    isTrustedSender
+  )
+  // Watch from launch so auto-upload works without opening the page first.
+  void arcdpsService.getLogDir().then(logWatcher.setDir).catch((error: unknown) => {
+    logger.warn('Could not resolve the combat log folder', error)
+  })
+  return { logWatcher }
+}
+
 app.whenReady().then(() => {
   if (DEV_ICON_PATH) app.dock?.setIcon(DEV_ICON_PATH)
   const userDataPath = app.getPath('userData')
@@ -155,6 +236,7 @@ app.whenReady().then(() => {
   const notesRepository = createFileNotesRepository(join(userDataPath, NOTES_FILE_NAME))
   const mapCompletionRepository = createFileMapCompletionRepository(join(userDataPath, MAP_COMPLETION_FILE_NAME))
   const checklistRepository = createFileChecklistRepository(join(userDataPath, CHECKLISTS_FILE_NAME))
+  const walletSessionRepository = createFileWalletSessionRepository(join(userDataPath, WALLET_SESSIONS_FILE_NAME))
   const accountService = createAccountService({
     repository: createFileAccountRepository(join(userDataPath, ACCOUNTS_FILE_NAME)),
     gw2Client,
@@ -177,6 +259,7 @@ app.whenReady().then(() => {
       await notesRepository.delete(accountId)
       await mapCompletionRepository.delete(accountId)
       await checklistRepository.delete(accountId)
+      await walletSessionRepository.delete(accountId)
     }
   })
   const progressService = createProgressService({
@@ -186,6 +269,7 @@ app.whenReady().then(() => {
   })
   const priceService = createPriceService({ gw2Client })
   const walletService = createWalletService({ gw2Client, getApiKey: accountService.getApiKey })
+  const walletSessionService = createWalletSessionService({ walletService, repository: walletSessionRepository })
   const minisService = createMinisService({
     gw2Client,
     getApiKey: accountService.getApiKey,
@@ -238,7 +322,7 @@ app.whenReady().then(() => {
   const wikiContentService = createWikiContentService({ userAgent })
   registerWikiHandlers(() => wikiPanel, wikiContentService, isTrustedSender)
   registerInventoryHandlers(inventoryService, isTrustedSender)
-  registerWalletHandlers(walletService, isTrustedSender)
+  registerWalletHandlers({ accountService, walletService, walletSessionService }, isTrustedSender)
   registerMinisHandlers(minisService, isTrustedSender)
   registerMaterialsHandlers(materialStorageService, isTrustedSender)
   registerLegendaryArmoryHandlers(legendaryArmoryService, isTrustedSender)
@@ -278,7 +362,11 @@ app.whenReady().then(() => {
     }
   })
   registerUpdateHandlers(updateService, isTrustedSender)
-  app.on('before-quit', () => updateService.stop())
+  const { logWatcher } = registerArcdps({ userDataPath, userAgent, isTrustedSender })
+  app.on('before-quit', () => {
+    updateService.stop()
+    logWatcher.stop()
+  })
   createMainWindow()
   void updateService.start()
 

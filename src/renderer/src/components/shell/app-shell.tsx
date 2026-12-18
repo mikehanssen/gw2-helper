@@ -8,6 +8,7 @@ import { AchievementsPage } from '@renderer/pages/achievements-page.tsx'
 import { BankPage } from '@renderer/pages/bank-page.tsx'
 import { CharacterDetailPage } from '@renderer/pages/character-detail-page.tsx'
 import { CharactersPage } from '@renderer/pages/characters-page.tsx'
+import { CombatLogsPage } from '@renderer/pages/combat-logs-page.tsx'
 import { DragonResponseMissionsPage } from '@renderer/pages/dragon-response-missions-page.tsx'
 import { EventTimersPage } from '@renderer/pages/event-timers-page.tsx'
 import { GoalPage } from '@renderer/pages/goal-page.tsx'
@@ -21,6 +22,7 @@ import { SettingsPage } from '@renderer/pages/settings-page.tsx'
 import { WalletPage } from '@renderer/pages/wallet-page.tsx'
 import { useSession } from '@renderer/session/session-context.tsx'
 import { SyncProvider } from '@renderer/sync/sync-context.tsx'
+import { WalletSessionProvider } from '@renderer/wallet-session/wallet-session-context.tsx'
 import { WikiProvider } from '@renderer/wiki/wiki-context.tsx'
 
 function CurrentPage() {
@@ -47,6 +49,8 @@ function CurrentPage() {
       return <LegendaryArmoryPage />
     case 'killproof':
       return <KillproofPage />
+    case 'combat-logs':
+      return <CombatLogsPage key={route.uploadId ?? 'list'} uploadId={route.uploadId} />
     case 'bank':
       return <BankPage />
     case 'characters':
@@ -77,16 +81,18 @@ export function AppShell() {
       <NavigationProvider>
         <AchievementsProvider accountId={activeAccount.id}>
           <NotesProvider accountId={activeAccount.id}>
-            <WikiProvider>
-              <div className="app-shell">
-                <Sidebar />
-                <main className="app-main">
-                  <TopBar />
-                  <CurrentPage />
-                </main>
-                <WikiPanel />
-              </div>
-            </WikiProvider>
+            <WalletSessionProvider accountId={activeAccount.id}>
+              <WikiProvider>
+                <div className="app-shell">
+                  <Sidebar />
+                  <main className="app-main">
+                    <TopBar />
+                    <CurrentPage />
+                  </main>
+                  <WikiPanel />
+                </div>
+              </WikiProvider>
+            </WalletSessionProvider>
           </NotesProvider>
         </AchievementsProvider>
       </NavigationProvider>

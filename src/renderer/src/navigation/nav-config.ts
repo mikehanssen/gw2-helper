@@ -1,7 +1,24 @@
-import { Backpack, BadgeCheck, Cat, Coins, Flame, Gem, House, Shield, Sparkles, Timer, Trophy, Users, Vault } from 'lucide-react'
+import {
+  Backpack,
+  BadgeCheck,
+  Cat,
+  Coins,
+  Flame,
+  Gem,
+  House,
+  Shield,
+  Sparkles,
+  Swords,
+  Timer,
+  Trophy,
+  Turtle,
+  Users,
+  Vault
+} from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import type { GoalKind } from '@renderer/navigation/goal-visibility.ts'
 import type { Route } from '@renderer/navigation/routes.ts'
+import { MOUNT_GOALS } from '@shared/legendary/mounts/index.ts'
 import { LEGENDARY_SETS } from '@shared/legendary/sets/index.ts'
 import { LEGENDARY_TRINKETS } from '@shared/legendary/trinkets/index.ts'
 import type { LegendaryGoal } from '@shared/legendary/tracker-types.ts'
@@ -39,6 +56,7 @@ function goalNavItem(goal: LegendaryGoal): NavItemConfig {
 }
 
 const legendaryArmorChildren: NavItemConfig[] = LEGENDARY_SETS.map(goalNavItem)
+const mountChildren: NavItemConfig[] = MOUNT_GOALS.map(goalNavItem)
 export const LEGENDARY_TRINKET_NAV_ITEMS: readonly NavItemConfig[] = LEGENDARY_TRINKETS.map(goalNavItem)
 
 /** Sidebar structure. A new page or goal is one entry here (goal children come from the set definitions). */
@@ -73,6 +91,16 @@ export const NAV_GROUPS: readonly NavGroupConfig[] = [
         status: 'ready'
       },
       {
+        id: 'mounts',
+        label: 'Mounts',
+        icon: Turtle,
+        goalKind: 'mount',
+        route: mountChildren[0]?.route,
+        status: 'ready',
+        badge: String(mountChildren.length),
+        children: mountChildren
+      },
+      {
         id: 'dragon-response-missions',
         label: 'Dragon Response Mission',
         icon: Flame,
@@ -103,6 +131,9 @@ export const NAV_GROUPS: readonly NavGroupConfig[] = [
   {
     id: 'third-party',
     label: 'Third-party',
-    items: [{ id: 'killproof', label: 'killproof.me', icon: BadgeCheck, route: { name: 'killproof' }, status: 'ready' }]
+    items: [
+      { id: 'killproof', label: 'killproof.me', icon: BadgeCheck, route: { name: 'killproof' }, status: 'ready' },
+      { id: 'combat-logs', label: 'Combat logs', icon: Swords, route: { name: 'combat-logs' }, status: 'ready' }
+    ]
   }
 ]

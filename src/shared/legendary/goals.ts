@@ -1,10 +1,11 @@
+import { MOUNT_GOALS } from '@shared/legendary/mounts/index.ts'
 import { LEGENDARY_SETS } from '@shared/legendary/sets/index.ts'
 import { LEGENDARY_TRINKETS } from '@shared/legendary/trinkets/index.ts'
 import type { Check, GoalId, LegendaryGoal, PiecePart } from '@shared/legendary/tracker-types.ts'
 import { WEIGHTS } from '@shared/legendary/tracker-types.ts'
 
-/** Armor sets first, then trinkets; also the order in which non-priority goals receive shared stock. */
-export const LEGENDARY_GOALS: readonly LegendaryGoal[] = [...LEGENDARY_SETS, ...LEGENDARY_TRINKETS]
+/** Armor sets, trinkets, then mounts; also the order in which non-priority goals receive shared stock. */
+export const LEGENDARY_GOALS: readonly LegendaryGoal[] = [...LEGENDARY_SETS, ...LEGENDARY_TRINKETS, ...MOUNT_GOALS]
 
 export function findGoal(goalId: GoalId): LegendaryGoal {
   const goal = LEGENDARY_GOALS.find((candidate) => candidate.id === goalId)
@@ -25,16 +26,34 @@ function pieceRecipeItemIds(part: PiecePart): number[] {
     : part.variants.map((variant) => variant.itemId)
 }
 
-/** Item IDs that make up the finished legendary (armor parts or trinket components). */
+/** Item IDs that make up the finished legendary (armor parts or trinket components); mounts have none. */
 function recipeItemIds(goal: LegendaryGoal): number[] {
-  return goal.kind === 'armor'
-    ? goal.pieceRecipe.flatMap(pieceRecipeItemIds)
-    : goal.components.flatMap((component) => component.itemIds)
+  switch (goal.kind) {
+    case 'armor':
+      return goal.pieceRecipe.flatMap(pieceRecipeItemIds)
+    case 'trinket':
+      return goal.components.flatMap((component) => component.itemIds)
+    case 'mount':
+      return []
+  }
 }
 
-/** Finished legendary item IDs as listed in the Legendary Armory. */
+/** Finished legendary item IDs as listed in the Legendary Armory; mounts are not in it. */
 function finishedItemIds(goal: LegendaryGoal): number[] {
-  return goal.kind === 'armor' ? WEIGHTS.flatMap((weight) => Object.values(goal.pieces[weight])) : [goal.itemId]
+  switch (goal.kind) {
+    case 'armor':
+      return WEIGHTS.flatMap((weight) => Object.values(goal.pieces[weight]))
+    case 'trinket':
+      return [goal.itemId]
+    case 'mount':
+      return []
+  }
+}
+
+/** Achievements read outside step checks: mount unlocks and the collections that consume materials. */
+function goalAchievementIds(goal: LegendaryGoal): number[] {
+  const consumers = goal.materials.flatMap((material) => (material.consumedBy ? [material.consumedBy.achievementId] : []))
+  return goal.kind === 'mount' ? [goal.unlockAchievementId, ...consumers] : consumers
 }
 
 export interface TrackedIds {
@@ -75,7 +94,11 @@ export function collectTrackedIds(goals: readonly LegendaryGoal[] = LEGENDARY_GO
       ...goals.flatMap(recipeItemIds)
     ]),
     currencies: new Set(ofKind('amount').flatMap((check) => check.currencies.map((source) => source.id))),
-    achievements: new Set(ofKind('achievement').flatMap((check) => check.ids)),
+    achievements: new Set([
+      ...ofKind('achievement').flatMap((check) => check.ids),
+      ...ofKind('achievement-bit').map((check) => check.id),
+      ...goals.flatMap(goalAchievementIds)
+    ]),
     masteries: new Set(ofKind('mastery').map((check) => check.masteryId)),
     recipes: new Set(ofKind('recipe').flatMap((check) => check.ids)),
     legendaries: new Set(goals.flatMap(finishedItemIds))

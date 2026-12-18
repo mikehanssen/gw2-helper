@@ -1,9 +1,10 @@
-import { remainingNeed } from '@shared/legendary/evaluate.ts'
+import { isAchievementBitDone, remainingNeed } from '@shared/legendary/evaluate.ts'
 import type {
   ArmorSetId,
   GoalId,
   LegendaryGoal,
   MaterialGroup,
+  MaterialTarget,
   ProgressSnapshot,
   Source,
   TrackedSlots,
@@ -48,6 +49,14 @@ function keyedSources(
   return [...fromItems, ...fromCurrencies].sort((a, b) => b.units - a.units)
 }
 
+/** Share of the need left once the collection bits that use the material are partly done. */
+function openShare(material: Readonly<MaterialTarget>, snapshot: ProgressSnapshot | null): number {
+  if (!material.consumedBy) return 1
+  const { achievementId, bits } = material.consumedBy
+  const openBits = bits.filter((bit) => !isAchievementBitDone(achievementId, bit, snapshot)).length
+  return openBits / bits.length
+}
+
 /**
  * Splits owned stock of shared materials between the goals: priority goal first, then the given order.
  * Pools are kept per material: one Gift of Condensed Might holds Fangs *and* Scales, so it
@@ -68,7 +77,9 @@ export function allocateShared(
     const weight = goal.kind === 'armor' ? weights[goal.id] : undefined
     const goalSlots = goal.kind === 'armor' ? slots?.[goal.id] : undefined
     result[goal.id] = goal.materials.map((material) => {
-      const required = remainingNeed(material.check.perSet, goal, weight, snapshot, goalSlots)
+      const required = Math.ceil(
+        remainingNeed(material.check.perSet, goal, weight, snapshot, goalSlots) * openShare(material, snapshot)
+      )
       const pool = pools.get(material.id) ?? new Map<string, number>()
       pools.set(material.id, pool)
 

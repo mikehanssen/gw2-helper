@@ -4,6 +4,7 @@ import { ItemSearch } from '@renderer/components/search/item-search.tsx'
 import { NextWorldBoss } from '@renderer/components/shell/next-world-boss.tsx'
 import { ResetTimers } from '@renderer/components/shell/reset-timers.tsx'
 import { UpdatePill } from '@renderer/components/shell/update-pill.tsx'
+import { WalletSessionControl } from '@renderer/components/wallet/wallet-session-control.tsx'
 import { syncLabel } from '@renderer/lib/sync-label.ts'
 import { useNow } from '@renderer/lib/use-now.ts'
 import { useNavigation } from '@renderer/navigation/navigation-context.tsx'
@@ -14,7 +15,8 @@ import type { LegendaryGoal } from '@shared/legendary/tracker-types.ts'
 
 const GOAL_CATEGORY: Readonly<Record<LegendaryGoal['kind'], string>> = {
   armor: 'Legendary armor',
-  trinket: 'Legendary trinkets'
+  trinket: 'Legendary trinkets',
+  mount: 'Mounts'
 }
 
 function Breadcrumb({ goal }: Readonly<{ goal: LegendaryGoal }>) {
@@ -66,6 +68,7 @@ export function TopBar() {
       {activeAccount && <ItemSearch key={activeAccount.id} accountId={activeAccount.id} />}
       <div className="top-bar-spacer" />
       <UpdatePill />
+      {activeAccount && <WalletSessionControl accountId={activeAccount.id} />}
       <NextWorldBoss />
       {isGoal ? <span className="top-bar-status">{syncLabel(status, lastSyncedAt, now)}</span> : <ResetTimers />}
       <button type="button" className="btn btn--secondary" onClick={sync} disabled={status === 'loading'}>

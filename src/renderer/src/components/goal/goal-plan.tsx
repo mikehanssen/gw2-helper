@@ -4,7 +4,7 @@ import { useSync } from '@renderer/sync/sync-context.tsx'
 import { nextSteps } from '@shared/legendary/derived/next-steps.ts'
 import type { LegendaryGoal } from '@shared/legendary/tracker-types.ts'
 
-/** The roadmap column shared by armor and trinket goals: next step plus every phase. */
+/** The roadmap column shared by armor, trinket and mount goals: next step plus every phase. */
 export function GoalPlan({ goal }: Readonly<{ goal: LegendaryGoal }>) {
   const { snapshot, goals, isEndpointSynced, sync, setManual } = useSync()
   const { progress } = goals[goal.id]

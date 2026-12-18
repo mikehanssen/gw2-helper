@@ -1,4 +1,6 @@
 import type { AccountSummary } from '@shared/account.ts'
+import type { ArcdpsStatus, CapturedBossLists, FolderKind } from '@shared/arcdps/arcdps-status.ts'
+import type { CombatLogList, CombatLogSettings, EncounterSummary } from '@shared/combat-logs.ts'
 import type {
   AchievementCatalogResponse,
   AchievementProgress,
@@ -19,6 +21,7 @@ import type { MaterialStorage } from '@shared/materials.ts'
 import type { HistoryEntry } from '@shared/legendary/eta/rates.ts'
 import type { MiniOverview } from '@shared/minis.ts'
 import type { WalletOverview } from '@shared/wallet.ts'
+import type { WalletSessionState } from '@shared/wallet-session.ts'
 import type { WizardsVaultOverview } from '@shared/wizards-vault.ts'
 import type {
   ArmorSetId,
@@ -64,6 +67,11 @@ export const IPC_CHANNELS = {
   wikiState: 'wiki:state',
   inventoryIndex: 'inventory:index',
   walletOverview: 'wallet:overview',
+  walletSessions: 'wallet:sessions',
+  walletSessionStart: 'wallet:sessionStart',
+  walletSessionStop: 'wallet:sessionStop',
+  walletSessionDiscard: 'wallet:sessionDiscard',
+  walletSessionRemove: 'wallet:sessionRemove',
   minisOverview: 'minis:overview',
   materialStorage: 'materials:storage',
   legendaryArmory: 'legendaryArmory:get',
@@ -95,7 +103,18 @@ export const IPC_CHANNELS = {
   updatesInstall: 'updates:install',
   updatesSetIncludePrereleases: 'updates:setIncludePrereleases',
   /** Main → renderer push of the update state. */
-  updatesChanged: 'updates:changed'
+  updatesChanged: 'updates:changed',
+  arcdpsStatus: 'arcdps:status',
+  arcdpsChooseFolder: 'arcdps:chooseFolder',
+  arcdpsResetFolder: 'arcdps:resetFolder',
+  arcdpsSetLogging: 'arcdps:setLogging',
+  arcdpsSetBosses: 'arcdps:setBosses',
+  combatLogsList: 'combatLogs:list',
+  combatLogsUpload: 'combatLogs:upload',
+  combatLogsReport: 'combatLogs:report',
+  combatLogsSetSettings: 'combatLogs:setSettings',
+  /** Main → renderer push (no payload): the log list or an upload status changed. */
+  combatLogsChanged: 'combatLogs:changed'
 } as const
 
 /** Completed map IDs per character name. */
@@ -130,6 +149,14 @@ export interface GwHelperApi {
   wallet: {
     /** All currencies with the account's balances; cached for 5 minutes unless `force`. */
     getOverview: (input: { accountId: string; force: boolean }) => Promise<IpcResult<WalletOverview>>
+    /** The running play session (if any) and completed sessions, newest first; saved per account. */
+    getSessions: (accountId: string) => Promise<IpcResult<WalletSessionState>>
+    /** Snapshots the wallet as the session's starting point; a running session is kept as is. */
+    startSession: (accountId: string) => Promise<IpcResult<WalletSessionState>>
+    /** Snapshots the wallet again and stores what changed as a completed session. */
+    stopSession: (accountId: string) => Promise<IpcResult<WalletSessionState>>
+    discardSession: (accountId: string) => Promise<IpcResult<WalletSessionState>>
+    removeSession: (input: { accountId: string; sessionId: string }) => Promise<IpcResult<WalletSessionState>>
   }
   minis: {
     /** Every miniature with the account's unlock state; cached for 5 minutes unless `force`. */
@@ -254,5 +281,27 @@ export interface GwHelperApi {
     setIncludePrereleases: (includePrereleases: boolean) => Promise<IpcResult<UpdateState>>
     /** Returns an unsubscribe function. */
     onState: (listener: (state: UpdateState) => void) => () => void
+  }
+  /** The local Guild Wars 2 install and arcdps's logging settings (app-wide, not per account). */
+  arcdps: {
+    getStatus: () => Promise<IpcResult<ArcdpsStatus>>
+    /** Opens a folder picker; a cancelled picker returns the unchanged status. */
+    chooseFolder: (kind: FolderKind) => Promise<IpcResult<ArcdpsStatus>>
+    /** Back to auto-detection (gw2) or the folder arcdps.ini names (logs). */
+    resetFolder: (kind: FolderKind) => Promise<IpcResult<ArcdpsStatus>>
+    /** Writes arcdps.ini (after a .bak copy); refused while the game runs. */
+    setLogging: (isEnabled: boolean) => Promise<IpcResult<ArcdpsStatus>>
+    setBosses: (input: CapturedBossLists) => Promise<IpcResult<ArcdpsStatus>>
+  }
+  /** arcdps combat logs on disk and their dps.report uploads. */
+  combatLogs: {
+    list: () => Promise<IpcResult<CombatLogList>>
+    /** Queues uploads and returns at once; `onChanged` fires as they progress. */
+    upload: (paths: readonly string[]) => Promise<IpcResult<CombatLogList>>
+    /** Trimmed Elite Insights report for an upload; cached after the first fetch. */
+    getReport: (uploadId: string) => Promise<IpcResult<EncounterSummary>>
+    setSettings: (patch: Partial<CombatLogSettings>) => Promise<IpcResult<CombatLogList>>
+    /** Returns an unsubscribe function. */
+    onChanged: (listener: () => void) => () => void
   }
 }

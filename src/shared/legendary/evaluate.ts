@@ -49,23 +49,24 @@ export function sumSources(sources: readonly Source[], counts: Readonly<Record<s
   return sources.reduce((total, source) => total + (counts[String(source.id)] ?? 0) * source.units, 0)
 }
 
-/** Pieces a full goal produces: six armor pieces, or the single trinket. Material `perSet` amounts cover this many. */
+/** Pieces a full goal produces: six armor pieces, or the single trinket or mount. Material `perSet` amounts cover this many. */
 export function piecesPerGoal(goal: LegendaryGoal): number {
   return goal.kind === 'armor' ? PIECES_PER_SET : 1
 }
 
-/** Pieces the player tracks: the selected armor slots (all six by default), or the single trinket. */
+/** Pieces the player tracks: the selected armor slots (all six by default), or the single trinket or mount. */
 export function piecesTotal(goal: LegendaryGoal, slots: readonly Slot[] = SLOTS): number {
   return goal.kind === 'armor' ? slots.length : 1
 }
 
-/** Finished pieces in the Legendary Armory; armor counts only tracked slots of the selected weight. */
+/** Finished pieces in the Legendary Armory (mounts: unlocked); armor counts only tracked slots of the selected weight. */
 export function countCraftedPieces(
   goal: LegendaryGoal,
   weight: Weight | undefined,
   snapshot: ProgressSnapshot | null,
   slots: readonly Slot[] = SLOTS
 ): number {
+  if (goal.kind === 'mount') return snapshot?.achievements[String(goal.unlockAchievementId)]?.done ? 1 : 0
   const owned = new Set(snapshot?.legendaries ?? [])
   if (goal.kind === 'trinket') return owned.has(goal.itemId) ? 1 : 0
   if (!weight) return 0
@@ -110,6 +111,18 @@ function evaluateAchievements(ids: readonly number[], snapshot: ProgressSnapshot
   return progress(doneCount, ids.length)
 }
 
+/** Done when the achievement is or the bit is reported. */
+export function isAchievementBitDone(id: number, bit: number, snapshot: ProgressSnapshot | null): boolean {
+  const entry = snapshot?.achievements[String(id)]
+  return entry !== undefined && (entry.done || entry.bits.includes(bit))
+}
+
+/** Chain bits complete in order, so `current` moving past a bit also marks it done. */
+function isChainBitDone(id: number, bit: number, snapshot: ProgressSnapshot | null): boolean {
+  const current = snapshot?.achievements[String(id)]?.current ?? 0
+  return isAchievementBitDone(id, bit, snapshot) || current > bit
+}
+
 export function evaluateCheck(check: Check, context: Readonly<EvaluationContext>): StepProgress {
   const snapshot = context.snapshot ?? EMPTY_SNAPSHOT
   switch (check.kind) {
@@ -120,6 +133,8 @@ export function evaluateCheck(check: Check, context: Readonly<EvaluationContext>
       return { ...flag(false), isManual: true }
     case 'achievement':
       return evaluateAchievements(check.ids, snapshot)
+    case 'achievement-bit':
+      return flag(isChainBitDone(check.id, check.bit, context.snapshot))
     case 'mastery': {
       const level = snapshot.masteries[String(check.masteryId)]
       // Levels are 0-based; report them 1-based so "5 / 5" reads naturally.

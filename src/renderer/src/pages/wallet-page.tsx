@@ -4,6 +4,7 @@ import { LoadError } from '@renderer/components/ui/load-error.tsx'
 import { RefreshButton } from '@renderer/components/ui/refresh-button.tsx'
 import { SegmentedControl } from '@renderer/components/ui/segmented-control.tsx'
 import { Skeleton } from '@renderer/components/ui/skeleton.tsx'
+import { WalletSessionHistory } from '@renderer/components/wallet/wallet-session-history.tsx'
 import { WikiLink } from '@renderer/components/wiki/wiki-link.tsx'
 import { relativeTime } from '@renderer/lib/account-format.ts'
 import { formatGold } from '@renderer/lib/format.ts'
@@ -96,6 +97,8 @@ function WalletView({ accountId }: Readonly<{ accountId: string }>) {
           ))}
         </section>
       )}
+
+      <WalletSessionHistory />
 
       <div className="wallet-toolbar">
         <FilterField id="wallet-search" label="Filter currencies" value={query} onChange={setQuery} className="wallet-search" />

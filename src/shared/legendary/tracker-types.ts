@@ -13,7 +13,8 @@ export const TRINKET_IDS = [
   'stella-radians',
   'strife-unending'
 ] as const
-export const GOAL_IDS = [...ARMOR_SET_IDS, ...TRINKET_IDS] as const
+export const MOUNT_IDS = ['siege-turtle'] as const
+export const GOAL_IDS = [...ARMOR_SET_IDS, ...TRINKET_IDS, ...MOUNT_IDS] as const
 export const WEIGHTS = ['light', 'medium', 'heavy'] as const
 export const SLOTS = ['helm', 'shoulders', 'coat', 'gloves', 'leggings', 'boots'] as const
 export const PIECES_PER_SET = SLOTS.length
@@ -30,6 +31,7 @@ export const trackedSlotsSchema = z
 
 export type ArmorSetId = z.infer<typeof armorSetIdSchema>
 export type TrinketId = (typeof TRINKET_IDS)[number]
+export type MountId = (typeof MOUNT_IDS)[number]
 export type GoalId = z.infer<typeof goalIdSchema>
 export type Weight = z.infer<typeof weightSchema>
 export type Slot = z.infer<typeof slotSchema>
@@ -50,6 +52,8 @@ export type Check =
   | { kind: 'info' }
   /** Done when every listed achievement is done; a single achievement also reports current/max. */
   | { kind: 'achievement'; ids: readonly number[] }
+  /** One bit of a chain achievement whose bits complete in order, so it is also done once `current` passes it. */
+  | { kind: 'achievement-bit'; id: number; bit: number }
   /** `level` is the 0-based index into /v2/masteries levels. */
   | { kind: 'mastery'; masteryId: number; level: number }
   /** Done when any listed recipe is learned. */
@@ -111,6 +115,8 @@ export interface MaterialTarget {
   /** Where it comes from, e.g. "Trading Post" or "Map currency". */
   source: string
   check: Extract<Check, { kind: 'amount' }>
+  /** Collection bits that each use an equal share of this material; a done bit needs no more of its share. */
+  consumedBy?: { achievementId: number; bits: readonly number[] }
 }
 
 export type SlotItems = Readonly<Record<Weight, Readonly<Record<Slot, number>>>>
@@ -159,7 +165,14 @@ export interface LegendaryTrinket extends GoalBase {
   components: readonly TrinketComponent[]
 }
 
-export type LegendaryGoal = LegendarySet | LegendaryTrinket
+export interface MountGoal extends GoalBase {
+  kind: 'mount'
+  id: MountId
+  /** Achievement that grants the mount; the goal is owned once it is done. */
+  unlockAchievementId: number
+}
+
+export type LegendaryGoal = LegendarySet | LegendaryTrinket | MountGoal
 
 const countsSchema = z.record(z.string(), z.number().int().nonnegative())
 

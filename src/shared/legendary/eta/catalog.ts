@@ -1,4 +1,5 @@
 import { ITEM } from '@shared/legendary/gw2-ids.ts'
+import { SIEGE_TURTLE_ITEM } from '@shared/legendary/mounts/mount-ids.ts'
 import {
   ENDLESS_SUMMER_ITEM,
   SHARED_ITEM,
@@ -122,6 +123,19 @@ const TRINKET_RESOURCES: readonly EtaResource[] = [
   farm('grandmaster-mark-shard', 'Grandmaster Mark Shard', 5)
 ]
 
+/** Ingredients the Siege Turtle collections trade in with Fidget, all on the Trading Post. */
+const MOUNT_RESOURCES: readonly EtaResource[] = [
+  tradable('kale-leaf', 'Kale Leaf', SIEGE_TURTLE_ITEM.kaleLeaf),
+  tradable('carrot', 'Carrot', SIEGE_TURTLE_ITEM.carrot),
+  tradable('head-of-lettuce', 'Head of Lettuce', SIEGE_TURTLE_ITEM.headOfLettuce),
+  tradable('strawberry', 'Strawberry', SIEGE_TURTLE_ITEM.strawberry),
+  tradable('fine-fish-fillet', 'Fine Fish Fillet', SIEGE_TURTLE_ITEM.fineFishFillet),
+  tradable('fabulous-fish-fillet', 'Fabulous Fish Fillet', SIEGE_TURTLE_ITEM.fabulousFishFillet),
+  tradable('flavorful-fish-fillet', 'Flavorful Fish Fillet', SIEGE_TURTLE_ITEM.flavorfulFishFillet),
+  tradable('fantastic-fish-fillet', 'Fantastic Fish Fillet', SIEGE_TURTLE_ITEM.fantasticFishFillet),
+  tradable('unidentified-dye', 'Unidentified Dye', SIEGE_TURTLE_ITEM.unidentifiedDye)
+]
+
 /** Legendary Insight weekly maximum since the 2026-02-03 raid update (44 encounters + 28 bounties + 6 quickplay). */
 export const LEGENDARY_INSIGHTS_PER_WEEK = 78
 
@@ -181,7 +195,8 @@ export const ETA_RESOURCES: readonly EtaResource[] = [
   farm('mastery-xp', 'Astral Ward mastery XP', 300_000),
   farm('collection-item', 'Collection items (non-raid)', 2),
   { id: 'raid-collection', label: 'Envoy Armor I raid drops', gate: { kind: 'weeklyBoss' }, isEstimatedDefault: false },
-  ...TRINKET_RESOURCES
+  ...TRINKET_RESOURCES,
+  ...MOUNT_RESOURCES
 ]
 
 /** Item IDs whose Trading Post price the estimator needs. */

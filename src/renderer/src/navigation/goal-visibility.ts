@@ -3,10 +3,10 @@ import type { LegendaryGoal } from '@shared/legendary/tracker-types.ts'
 export type GoalKind = LegendaryGoal['kind']
 export type GoalVisibility = Readonly<Record<GoalKind, boolean>>
 
-export const GOAL_KINDS: readonly GoalKind[] = ['armor', 'trinket']
+export const GOAL_KINDS: readonly GoalKind[] = ['armor', 'trinket', 'mount']
 
 const GOAL_VISIBILITY_STORAGE_KEY = 'gw-helper.goal-visibility'
-export const DEFAULT_GOAL_VISIBILITY: GoalVisibility = { armor: true, trinket: true }
+export const DEFAULT_GOAL_VISIBILITY: GoalVisibility = { armor: true, trinket: true, mount: true }
 
 /** Keeps the defaults for any kind that is missing or not a boolean, so new kinds start visible. */
 export function parseGoalVisibility(raw: string | null): GoalVisibility {

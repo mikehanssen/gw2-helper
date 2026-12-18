@@ -1,0 +1,348 @@
+/* Shared: warning badge (wipes, ignored bosses); gold reads as "attention" without implying an error. */
+.badge--warn {
+  background: var(--surface-2);
+  color: var(--gold);
+}
+
+/* Settings → arcdps */
+.arcdps-section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.arcdps-card {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.arcdps-folder {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.arcdps-folder-text {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.arcdps-path {
+  overflow-wrap: anywhere;
+  font-size: 13px;
+}
+
+.arcdps-folder-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.arcdps-checks {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.arcdps-check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--text-muted);
+}
+
+.arcdps-check--ok {
+  color: var(--text);
+}
+
+.arcdps-check--ok svg {
+  color: var(--done);
+}
+
+.arcdps-warning {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  color: var(--gold);
+}
+
+/* Boss list editor */
+.boss-editor {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.boss-editor-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.boss-editor-filter {
+  flex: 1;
+  min-width: 200px;
+}
+
+.boss-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.boss-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.boss-row {
+  display: grid;
+  grid-template-columns: 1fr auto 110px;
+  align-items: center;
+  gap: 12px;
+  padding: 6px 0;
+  border-top: 1px solid var(--divider);
+}
+
+.boss-row .badge {
+  justify-self: end;
+}
+
+.boss-row-label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  cursor: pointer;
+}
+
+.boss-row-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.boss-row-id {
+  font-variant-numeric: tabular-nums;
+}
+
+.boss-add-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 10px;
+  padding-top: 12px;
+  border-top: 1px solid var(--divider);
+}
+
+.boss-add-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: 160px;
+}
+
+.boss-add-field--grow {
+  flex: 1;
+  min-width: 180px;
+}
+
+.boss-add-error {
+  flex-basis: 100%;
+  margin: 0;
+}
+
+.boss-editor-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+.boss-editor-actions p {
+  flex: 1;
+  min-width: 220px;
+  margin: 0;
+}
+
+/* Combat logs page */
+.combat-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.combat-settings,
+.combat-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.combat-settings p {
+  margin: 0;
+}
+
+.combat-log-dir {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.combat-log-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.combat-log-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.combat-log-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto 64px auto;
+  align-items: center;
+  gap: 14px;
+  padding: 10px 16px;
+}
+
+.combat-log-main {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.combat-log-boss {
+  overflow: hidden;
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.combat-log-meta {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.combat-log-error {
+  grid-column: 1 / -1;
+  order: 10;
+}
+
+/* Combat report */
+.combat-back {
+  align-self: flex-start;
+}
+
+.combat-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 10px;
+}
+
+.combat-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.combat-stat-value {
+  font-family: var(--font-display);
+  font-size: 22px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.combat-stat-value--kill {
+  color: var(--done);
+}
+
+.combat-table-wrap {
+  overflow-x: auto;
+}
+
+.combat-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.combat-table th,
+.combat-table td {
+  padding: 8px 14px;
+  text-align: left;
+  font-weight: 500;
+}
+
+.combat-table thead th {
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.combat-table tbody tr {
+  border-top: 1px solid var(--divider);
+}
+
+.combat-table .numeric {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.combat-table td.numeric {
+  position: relative;
+}
+
+.combat-player {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.combat-sort {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.combat-table th[aria-sort='descending'] .combat-sort {
+  color: var(--text);
+  text-decoration: underline;
+}
+
+.combat-dps-bar {
+  position: absolute;
+  inset: 6px auto 6px 0;
+  border-radius: var(--radius-sm);
+  background: var(--accent-soft);
+}
+
+.combat-dps-value {
+  position: relative;
+}

@@ -114,3 +114,129 @@
   font-size: 12px;
   color: var(--text-muted);
 }
+
+/* Play sessions */
+.wallet-session-control {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.wallet-session-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: var(--radius-pill);
+  background: var(--now);
+  animation: wallet-session-pulse 1.6s ease-in-out infinite;
+}
+
+@keyframes wallet-session-pulse {
+  50% {
+    opacity: 0.35;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wallet-session-dot {
+    animation: none;
+  }
+}
+
+.wallet-session-error {
+  color: var(--danger);
+}
+
+.wallet-session-dialog {
+  width: min(520px, calc(100vw - 32px));
+  max-width: none;
+}
+
+.wallet-session-dialog-body {
+  max-height: min(420px, 60vh);
+  margin-top: 16px;
+  overflow-y: auto;
+}
+
+.wallet-change-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.wallet-change {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 32px;
+}
+
+.wallet-change-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.wallet-change-total {
+  white-space: nowrap;
+}
+
+.wallet-change-delta {
+  min-width: 90px;
+  font-weight: 600;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.wallet-change-delta--gain {
+  color: var(--done);
+}
+
+.wallet-change-delta--loss {
+  color: var(--danger);
+}
+
+.wallet-sessions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.wallet-session-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.wallet-session-card {
+  padding: 12px 16px;
+}
+
+.wallet-session-card summary {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  cursor: pointer;
+}
+
+.wallet-session-card details[open] summary {
+  margin-bottom: 10px;
+}
+
+.wallet-session-label {
+  font-weight: 600;
+}
+
+.wallet-session-card-actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 8px;
+}

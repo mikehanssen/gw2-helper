@@ -8,9 +8,18 @@ import { SegmentedControl } from '@renderer/components/ui/segmented-control.tsx'
 import { useSync } from '@renderer/sync/sync-context.tsx'
 import { pieceSlots } from '@shared/legendary/derived/piece-slots.ts'
 import { trinketComponents } from '@shared/legendary/derived/trinket-components.ts'
+import { isGoalOwned } from '@shared/legendary/evaluate.ts'
 import { findGoal } from '@shared/legendary/goals.ts'
 import { SLOTS } from '@shared/legendary/tracker-types.ts'
-import type { GoalId, LegendarySet, LegendaryTrinket, Slot, TrinketType, Weight } from '@shared/legendary/tracker-types.ts'
+import type {
+  GoalId,
+  LegendarySet,
+  LegendaryTrinket,
+  MountGoal,
+  Slot,
+  TrinketType,
+  Weight
+} from '@shared/legendary/tracker-types.ts'
 
 const WEIGHT_OPTIONS: readonly { value: Weight; label: string }[] = [
   { value: 'light', label: 'Light' },
@@ -134,7 +143,45 @@ function TrinketGoalView({ trinket }: Readonly<{ trinket: LegendaryTrinket }>) {
   )
 }
 
+function MountGoalView({ mount }: Readonly<{ mount: MountGoal }>) {
+  const { snapshot, allocation, goalAllocation, prices } = useSync()
+  const isUnlocked = isGoalOwned(mount, undefined, snapshot)
+
+  return (
+    <div className="page">
+      <header className="page-header">
+        <div className="page-header-text">
+          <h1 className="page-title">{mount.title}</h1>
+          <p className="muted">{mount.description}</p>
+        </div>
+        <div className="header-chips">
+          <span className="chip chip--muted">Mount</span>
+          <span className="chip chip--muted">{mount.expansion}</span>
+          {isUnlocked && <span className="badge badge--done">Unlocked</span>}
+        </div>
+      </header>
+
+      <p className="muted">{mount.summary}</p>
+
+      <div className="goal-columns">
+        <GoalPlan goal={mount} />
+        <aside className="goal-aside">
+          <TimeRemainingCard goalId={mount.id} />
+          <ShoppingList goalId={mount.id} allocation={allocation} goalAllocation={goalAllocation} prices={prices} />
+        </aside>
+      </div>
+    </div>
+  )
+}
+
 export function GoalPage({ goalId }: Readonly<{ goalId: GoalId }>) {
   const goal = findGoal(goalId)
-  return goal.kind === 'armor' ? <ArmorGoalView set={goal} /> : <TrinketGoalView trinket={goal} />
+  switch (goal.kind) {
+    case 'armor':
+      return <ArmorGoalView set={goal} />
+    case 'trinket':
+      return <TrinketGoalView trinket={goal} />
+    case 'mount':
+      return <MountGoalView mount={goal} />
+  }
 }

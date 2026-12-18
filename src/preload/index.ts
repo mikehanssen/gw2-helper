@@ -27,7 +27,12 @@ const api: GwHelperApi = {
     getIndex: (input) => ipcRenderer.invoke(IPC_CHANNELS.inventoryIndex, input)
   },
   wallet: {
-    getOverview: (input) => ipcRenderer.invoke(IPC_CHANNELS.walletOverview, input)
+    getOverview: (input) => ipcRenderer.invoke(IPC_CHANNELS.walletOverview, input),
+    getSessions: (accountId) => ipcRenderer.invoke(IPC_CHANNELS.walletSessions, accountId),
+    startSession: (accountId) => ipcRenderer.invoke(IPC_CHANNELS.walletSessionStart, accountId),
+    stopSession: (accountId) => ipcRenderer.invoke(IPC_CHANNELS.walletSessionStop, accountId),
+    discardSession: (accountId) => ipcRenderer.invoke(IPC_CHANNELS.walletSessionDiscard, accountId),
+    removeSession: (input) => ipcRenderer.invoke(IPC_CHANNELS.walletSessionRemove, input)
   },
   minis: {
     getOverview: (input) => ipcRenderer.invoke(IPC_CHANNELS.minisOverview, input)
@@ -107,6 +112,24 @@ const api: GwHelperApi = {
       const handler = (_event: Electron.IpcRendererEvent, state: UpdateState) => listener(state)
       ipcRenderer.on(IPC_CHANNELS.updatesChanged, handler)
       return () => ipcRenderer.removeListener(IPC_CHANNELS.updatesChanged, handler)
+    }
+  },
+  arcdps: {
+    getStatus: () => ipcRenderer.invoke(IPC_CHANNELS.arcdpsStatus),
+    chooseFolder: (kind) => ipcRenderer.invoke(IPC_CHANNELS.arcdpsChooseFolder, kind),
+    resetFolder: (kind) => ipcRenderer.invoke(IPC_CHANNELS.arcdpsResetFolder, kind),
+    setLogging: (isEnabled) => ipcRenderer.invoke(IPC_CHANNELS.arcdpsSetLogging, isEnabled),
+    setBosses: (input) => ipcRenderer.invoke(IPC_CHANNELS.arcdpsSetBosses, input)
+  },
+  combatLogs: {
+    list: () => ipcRenderer.invoke(IPC_CHANNELS.combatLogsList),
+    upload: (paths) => ipcRenderer.invoke(IPC_CHANNELS.combatLogsUpload, paths),
+    getReport: (uploadId) => ipcRenderer.invoke(IPC_CHANNELS.combatLogsReport, uploadId),
+    setSettings: (patch) => ipcRenderer.invoke(IPC_CHANNELS.combatLogsSetSettings, patch),
+    onChanged: (listener) => {
+      const handler = () => listener()
+      ipcRenderer.on(IPC_CHANNELS.combatLogsChanged, handler)
+      return () => ipcRenderer.removeListener(IPC_CHANNELS.combatLogsChanged, handler)
     }
   }
 }

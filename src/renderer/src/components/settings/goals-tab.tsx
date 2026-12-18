@@ -3,7 +3,8 @@ import type { GoalKind } from '@renderer/navigation/goal-visibility.ts'
 
 const GOAL_KIND_OPTIONS: readonly { kind: GoalKind; label: string }[] = [
   { kind: 'armor', label: 'Track legendary armor' },
-  { kind: 'trinket', label: 'Track legendary trinkets' }
+  { kind: 'trinket', label: 'Track legendary trinkets' },
+  { kind: 'mount', label: 'Track mounts' }
 ]
 
 export function GoalsTab() {
@@ -11,7 +12,7 @@ export function GoalsTab() {
   return (
     <section aria-labelledby="goal-tracking" className="settings-section">
       <h2 id="goal-tracking" className="section-label">
-        Legendary tracking
+        Goal tracking
       </h2>
       <div className="card card--padded goal-settings-card">
         {GOAL_KIND_OPTIONS.map(({ kind, label }) => (

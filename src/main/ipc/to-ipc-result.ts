@@ -1,7 +1,11 @@
 import type { IpcResult } from '@shared/ipc.ts'
 import { AccountNotFoundError } from '@main/accounts/account-repository.ts'
 import { AccountError } from '@main/accounts/account-service.ts'
+import { ArcdpsError } from '@main/arcdps/arcdps-service.ts'
 import { CharacterNotFoundError } from '@main/characters/characters-service.ts'
+import { CombatLogError } from '@main/combat-logs/combat-log-service.ts'
+import { DpsReportError } from '@main/combat-logs/dps-report-client.ts'
+import { EncounterSummaryError } from '@main/combat-logs/encounter-summary.ts'
 import { Gw2ApiError } from '@main/gw2/gw2-client.ts'
 import { logger } from '@main/logger.ts'
 import { UpdateError } from '@main/updates/github-release-checker.ts'
@@ -18,6 +22,9 @@ function toUserMessage(error: unknown): string {
   // Our own messages, written for the user; upstream wiki text is never passed through.
   if (error instanceof WikiContentError) return error.message
   if (error instanceof UpdateError) return error.message
+  if (error instanceof ArcdpsError || error instanceof CombatLogError) return error.message
+  // Our own messages; dps.report's error text is never passed through.
+  if (error instanceof DpsReportError || error instanceof EncounterSummaryError) return error.message
   if (error instanceof Gw2ApiError) {
     if (error.status !== null && KEY_REJECTED_STATUSES.includes(error.status)) {
       return 'The Guild Wars 2 API rejected this key. It may have been deleted or mistyped.'
