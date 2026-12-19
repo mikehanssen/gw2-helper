@@ -3,6 +3,7 @@
  * (/v2/items, /v2/currencies, /v2/achievements, /v2/masteries, /v2/recipes) on 2026-12-04.
  * Shared armor IDs (Mystic Clover, Ecto, T6 materials, Spirit Shard) stay in `gw2-ids.ts`.
  */
+import { ITEM } from '@shared/legendary/gw2-ids.ts'
 
 export const TRINKET_ITEM = {
   aurora: 81908,
@@ -54,7 +55,7 @@ export const SHARED_ITEM = {
   empyrealFragment: 46735,
   dragoniteOre: 46733,
   globOfDarkMatter: 46681,
-  giftOfResearch: 97655
+  giftOfResearch: ITEM.giftOfResearch
 } as const
 
 export const AURORA_ITEM = {

@@ -2,6 +2,7 @@ import { z } from 'zod'
 
 /** Coin is stored in copper and shown as gold/silver/copper. */
 export const COIN_CURRENCY_ID = 1
+export const COPPER_PER_GOLD = 10_000
 
 export const walletCurrencySchema = z.object({
   id: z.number().int(),

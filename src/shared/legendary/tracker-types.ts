@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import { idCountsSchema } from '@shared/schemas.ts'
+import { COPPER_PER_GOLD } from '@shared/wallet.ts'
 import { ETA_RESOURCE_IDS } from '@shared/legendary/eta/catalog.ts'
 
 export const ARMOR_SET_IDS = ['obsidian', 'perfected-envoy'] as const
@@ -203,7 +204,6 @@ export const progressSnapshotSchema = z.object({
 
 export type ProgressSnapshot = z.infer<typeof progressSnapshotSchema>
 
-const COPPER_PER_GOLD = 10_000
 export const MAX_PLAY_HOURS_PER_WEEK = 168
 
 export const DEFAULT_ETA_SETTINGS = {

@@ -40,7 +40,7 @@ Gate for each item: `npm test` and `npm run typecheck` exit 0. There is no lint 
 - [ ] 6
 - [x] DONE 7 (a49ef34)
 - [x] DONE 8 (ff4d88d)
-- [x] DONE 9 (PENDING9): renderer STATUS_OPTIONS and SegmentedOption type not done
+- [x] DONE 9 (3da9974): renderer STATUS_OPTIONS and SegmentedOption type not done
 - [ ] 10
 - [ ] 11
 - [ ] 12
@@ -51,7 +51,7 @@ Gate for each item: `npm test` and `npm run typecheck` exit 0. There is no lint 
 - [x] DONE 17 (11478e1): onRemoved loops and broadcast reuse only; dataFile, accountDeps and findAccountOrThrow not done
 - [ ] 18
 - [ ] 19
-- [ ] 20
+- [x] DONE 20 (PENDING20): giftOfResearch, COPPER_PER_GOLD, runestone, weeklyCap, goal-order test; armor-set key and widget-id typing not done
 - [ ] SKIPPED D1: changes IPC channel strings and touches the preload sandbox (public API change, high risk)
 - [ ] SKIPPED D2: merging the files moves 9 test files and rewrites them, which the no-test-churn constraint forbids
 - [ ] SKIPPED D3: changes search matching results (behaviour change)

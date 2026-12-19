@@ -1,4 +1,5 @@
 import { ITEM } from '@shared/legendary/gw2-ids.ts'
+import { COPPER_PER_GOLD } from '@shared/wallet.ts'
 import { SIEGE_TURTLE_ITEM } from '@shared/legendary/mounts/mount-ids.ts'
 import {
   ENDLESS_SUMMER_ITEM,
@@ -49,7 +50,7 @@ function weeklyCap(id: string, label: string, perWeek: number, isEstimatedDefaul
 }
 
 /** Icy and Mystic Runestones cost 1 gold each at their vendors. */
-const RUNESTONE_COPPER = 10_000
+const RUNESTONE_COPPER = COPPER_PER_GOLD
 /** Thermocatalytic Reagents: 1,496 copper per 10 at master craftsmen. */
 const THERMOCATALYTIC_COPPER = 150
 /** Skirmish Claim Tickets from a full week of Diamond pips; placement tickets come on top. */
@@ -157,18 +158,8 @@ export const ASTRAL_WARD_LEVEL_XP: readonly number[] = [508_000, 1_016_000, 1_52
  * Farm rates are placeholders; observed rates and user overrides replace them.
  */
 export const ETA_RESOURCES: readonly EtaResource[] = [
-  {
-    id: 'legendary-insight',
-    label: 'Legendary Insight',
-    gate: { kind: 'weeklyCap', perWeek: LEGENDARY_INSIGHTS_PER_WEEK },
-    isEstimatedDefault: false
-  },
-  {
-    id: 'provisioner-token',
-    label: 'Provisioner Token',
-    gate: { kind: 'weeklyCap', perWeek: 50 },
-    isEstimatedDefault: true
-  },
+  weeklyCap('legendary-insight', 'Legendary Insight', LEGENDARY_INSIGHTS_PER_WEEK, false),
+  weeklyCap('provisioner-token', 'Provisioner Token', 50, true),
   { id: 'mystic-clover', label: 'Mystic Clover', gate: { kind: 'forge' }, isEstimatedDefault: false },
   tradable('glob-of-ectoplasm', 'Glob of Ectoplasm', ITEM.globOfEctoplasm),
   tradable('vicious-fang', 'Vicious Fang', ITEM.viciousFang),
