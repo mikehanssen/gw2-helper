@@ -238,14 +238,19 @@ function authorizedGet<T>(fetchImpl: typeof fetch, path: string, apiKey: string,
   return get(fetchImpl, path, apiKey, schema)
 }
 
-/** Bulk endpoints answer 404 "all ids provided are invalid" instead of an empty list (206 when only some are). */
-async function getPage<T>(fetchImpl: typeof fetch, path: string, page: readonly number[], schema: z.ZodType<T[]>): Promise<T[]> {
+/** Bulk-ID endpoints answer 404 "all ids provided are invalid" where an empty list is meant. */
+async function emptyOn404<T>(request: Promise<T[]>): Promise<T[]> {
   try {
-    return await get(fetchImpl, `${path}?ids=${page.join(',')}`, null, schema)
+    return await request
   } catch (error) {
     if (error instanceof Gw2ApiError && error.status === 404) return []
     throw error
   }
+}
+
+/** Bulk endpoints answer 404 "all ids provided are invalid" instead of an empty list (206 when only some are). */
+async function getPage<T>(fetchImpl: typeof fetch, path: string, page: readonly number[], schema: z.ZodType<T[]>): Promise<T[]> {
+  return emptyOn404(get(fetchImpl, `${path}?ids=${page.join(',')}`, null, schema))
 }
 
 /** Fetches a public bulk endpoint in pages of `BULK_PAGE_SIZE` IDs; no request when `ids` is empty. */
@@ -280,23 +285,17 @@ async function getAccountAchievementsByIds(
   ids: readonly number[]
 ): Promise<AccountAchievement[]> {
   if (ids.length === 0) return []
-  try {
-    return await authorizedGet(fetchImpl, `/account/achievements?ids=${ids.join(',')}`, apiKey, accountAchievementsSchema)
-  } catch (error) {
-    if (error instanceof Gw2ApiError && error.status === 404) return []
-    throw error
-  }
+  return emptyOn404(
+    authorizedGet(fetchImpl, `/account/achievements?ids=${ids.join(',')}`, apiKey, accountAchievementsSchema)
+  )
 }
 
 /** Answer IDs are strings (`7-54`), so they can't go through the numeric `getPaged`; a character has at most ~6. */
 async function getBackstoryAnswers(fetchImpl: typeof fetch, ids: readonly string[]): Promise<BackstoryAnswer[]> {
   if (ids.length === 0) return []
-  try {
-    return await get(fetchImpl, `/backstory/answers?ids=${ids.map(encodeURIComponent).join(',')}`, null, backstoryAnswersSchema)
-  } catch (error) {
-    if (error instanceof Gw2ApiError && error.status === 404) return []
-    throw error
-  }
+  return emptyOn404(
+    get(fetchImpl, `/backstory/answers?ids=${ids.map(encodeURIComponent).join(',')}`, null, backstoryAnswersSchema)
+  )
 }
 
 export function createGw2Client(fetchImpl: typeof fetch = fetch): Gw2Client {
