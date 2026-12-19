@@ -1,5 +1,3 @@
-import { mkdtemp, rm } from 'node:fs/promises'
-import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { PERSONAL_STORY_SEASON_ID } from '@shared/story-journal.ts'
@@ -14,7 +12,9 @@ import {
   buildBagSlot,
   buildEquipmentItem,
   buildGw2Character,
-  buildGw2Client
+  buildGw2Client,
+  createTempDirectory,
+  removeTempDirectory
 } from '@main/test-fixtures.ts'
 
 const COAT = 48079
@@ -139,12 +139,12 @@ describe('createCharactersService', () => {
   let now: Date
 
   beforeEach(async () => {
-    directory = await mkdtemp(join(tmpdir(), 'gw-helper-test-'))
+    directory = await createTempDirectory()
     now = new Date('2026-12-02T12:00:00Z')
   })
 
   afterEach(async () => {
-    await rm(directory, { recursive: true, force: true })
+    await removeTempDirectory(directory)
   })
 
   function buildService(gw2Client: Gw2Client) {

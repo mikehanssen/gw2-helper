@@ -1,8 +1,7 @@
+import type { z } from 'zod'
 import type { GearAttributes } from '@shared/character-attributes.ts'
-
-const SECONDS_PER_MINUTE = 60
-const SECONDS_PER_HOUR = 3600
-const MS_PER_DAY = 24 * 60 * 60 * 1000
+import type { itemRefSchema } from '@shared/schemas.ts'
+import { MS_PER_DAY, SECONDS_PER_HOUR, SECONDS_PER_MINUTE } from '@shared/time.ts'
 
 /** Sections of the character detail page, in navigation order. */
 export const CHARACTER_SECTIONS = ['equipment', 'build', 'inventory', 'story', 'map-completion'] as const
@@ -12,12 +11,7 @@ export const CHARACTER_SORT_KEYS = ['playtime', 'level', 'name', 'last-login', '
 export type CharacterSortKey = (typeof CHARACTER_SORT_KEYS)[number]
 
 /** Item name, icon and rarity as shown on a tile. */
-export interface ItemRef {
-  itemId: number
-  name: string
-  icon: string | null
-  rarity: string | null
-}
+export type ItemRef = z.infer<typeof itemRefSchema>
 
 export interface NamedIconRef {
   id: number

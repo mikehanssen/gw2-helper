@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { indexCatalog } from '@shared/achievements.ts'
 import type { Achievement, AchievementProgressEntry, CatalogIndex } from '@shared/achievements.ts'
+import { buildAchievement as buildFixtureAchievement, buildEntry } from '@shared/achievement-test-fixtures.ts'
 import {
   DRM_COMPLETION_IDS,
   DRM_INSTANCES,
@@ -12,24 +13,7 @@ import {
 const GENDARRAN = DRM_INSTANCES.find((instance) => instance.id === 'gendarran-fields')!
 
 function buildAchievement(overrides: Partial<Achievement> = {}): Achievement {
-  return {
-    id: 1,
-    name: 'Achievement',
-    icon: null,
-    description: '',
-    requirement: '',
-    lockedText: '',
-    flags: [],
-    tiers: [{ count: 1, points: 1 }],
-    bits: [],
-    rewards: [],
-    pointCap: null,
-    ...overrides
-  }
-}
-
-function buildEntry(overrides: Partial<AchievementProgressEntry> = {}): AchievementProgressEntry {
-  return { id: 1, current: null, max: null, isDone: false, bits: [], repeated: 0, isUnlocked: true, ...overrides }
+  return buildFixtureAchievement({ tiers: [{ count: 1, points: 1 }], ...overrides })
 }
 
 function buildIndex(achievements: readonly Achievement[]): CatalogIndex {

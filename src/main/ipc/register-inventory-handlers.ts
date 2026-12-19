@@ -1,6 +1,6 @@
 import { IPC_CHANNELS } from '@shared/ipc.ts'
+import { handleAccountRead } from '@main/ipc/account-handlers.ts'
 import { createHandlerRegistrar } from '@main/ipc/create-handler-registrar.ts'
-import { accountReadInputSchema } from '@main/ipc/input-schemas.ts'
 import type { SenderValidator } from '@main/ipc/trusted-sender.ts'
 import type { InventoryCleanupService } from '@main/inventory/inventory-cleanup-service.ts'
 import type { InventoryService } from '@main/inventory/inventory-service.ts'
@@ -16,13 +16,11 @@ export function registerInventoryHandlers(
 ): void {
   const handle = createHandlerRegistrar(isTrustedSender)
 
-  handle(IPC_CHANNELS.inventoryIndex, 'inventory index', (input) => {
-    const { accountId, force } = accountReadInputSchema.parse(input)
-    return inventoryService.getIndex(accountId, { force })
-  })
+  handleAccountRead(handle, IPC_CHANNELS.inventoryIndex, 'inventory index', (accountId, options) =>
+    inventoryService.getIndex(accountId, options)
+  )
 
-  handle(IPC_CHANNELS.inventoryCleanup, 'inventory cleanup', (input) => {
-    const { accountId, force } = accountReadInputSchema.parse(input)
-    return inventoryCleanupService.getPlan(accountId, { force })
-  })
+  handleAccountRead(handle, IPC_CHANNELS.inventoryCleanup, 'inventory cleanup', (accountId, options) =>
+    inventoryCleanupService.getPlan(accountId, options)
+  )
 }

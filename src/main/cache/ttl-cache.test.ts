@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
-import { createTtlCache } from '@main/cache/ttl-cache.ts'
+import { createTtlCache, createTtlValue } from '@main/cache/ttl-cache.ts'
 
 function clock(start: string) {
   let current = new Date(start)
@@ -82,5 +82,20 @@ describe('createTtlCache', () => {
     await cache.getOrLoad('a', async () => 'A')
     expect(await cache.getOrLoad('b', async () => 'B')).toBe('B')
     expect(await cache.getOrLoad('a', async () => 'other')).toBe('A')
+  })
+})
+
+describe('createTtlValue', () => {
+  it('caches_one_value_until_it_expires_or_is_forced', async () => {
+    let clock = 0
+    const value = createTtlValue<number>({ ttlMs: 10, now: () => new Date(clock) })
+    let loads = 0
+    const load = async () => ++loads
+
+    expect(await value.getOrLoad(load)).toBe(1)
+    expect(await value.getOrLoad(load)).toBe(1)
+    expect(await value.getOrLoad(load, { force: true })).toBe(2)
+    clock = 20
+    expect(await value.getOrLoad(load)).toBe(3)
   })
 })

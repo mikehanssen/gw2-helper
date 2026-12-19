@@ -1,9 +1,10 @@
 import { z } from 'zod'
+import { idCountsSchema } from '@shared/schemas.ts'
 import { sumSources } from '@shared/legendary/evaluate.ts'
 import { MS_PER_DAY } from '@shared/legendary/eta/reset.ts'
 import type { LegendaryGoal, Source } from '@shared/legendary/tracker-types.ts'
 
-const countsSchema = z.record(z.string(), z.number().int().nonnegative())
+const countsSchema = idCountsSchema
 
 /** One stored sync per UTC day, reduced to what rate calculation needs. */
 export const historyEntrySchema = z.object({

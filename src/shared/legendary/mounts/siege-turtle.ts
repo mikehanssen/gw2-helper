@@ -1,4 +1,4 @@
-import { MANUAL, currencyAmount, itemAmount } from '@shared/legendary/check-builders.ts'
+import { achievementCheck, currencyAmount, itemAmount, MANUAL } from '@shared/legendary/check-builders.ts'
 import {
   SIEGE_TURTLE_ACHIEVEMENT as ACH,
   SIEGE_TURTLE_ITEM as ITEM,
@@ -180,7 +180,7 @@ export const SIEGE_TURTLE: MountGoal = {
           id: 'siege-turtle.starting-small.collection',
           label: 'Turtle Unlock: Starting Small',
           detail: 'Raw ingredients only, no cooking: 250 Kale, 150 Carrots, 250 Lettuce, 250 Strawberries.',
-          check: { kind: 'achievement', ids: [ACH.startingSmall] },
+          check: achievementCheck(ACH.startingSmall),
           wikiPath: 'Turtle_Unlock:_Starting_Small',
           subSteps: STARTING_SMALL_ITEMS
         },
@@ -195,7 +195,7 @@ export const SIEGE_TURTLE: MountGoal = {
           id: 'siege-turtle.getting-stronger.collection',
           label: 'Turtle Unlock: Getting Stronger',
           detail: 'Needs Fishing unlocked. Every fillet is also on the Trading Post.',
-          check: { kind: 'achievement', ids: [ACH.gettingStronger] },
+          check: achievementCheck(ACH.gettingStronger),
           wikiPath: 'Turtle_Unlock:_Getting_Stronger',
           subSteps: GETTING_STRONGER_ITEMS
         },
@@ -210,7 +210,7 @@ export const SIEGE_TURTLE: MountGoal = {
           id: 'siege-turtle.suiting-up.collection',
           label: 'Turtle Unlock: Suiting Up',
           detail: 'Events, heart vendors and a raid across Cantha; the two plans cost 32 gold and 14,000 Karma in total.',
-          check: { kind: 'achievement', ids: [ACH.suitingUp] },
+          check: achievementCheck(ACH.suitingUp),
           wikiPath: 'Turtle_Unlock:_Suiting_Up',
           subSteps: SUITING_UP_ITEMS,
           etaResource: 'collection-item'
@@ -219,7 +219,7 @@ export const SIEGE_TURTLE: MountGoal = {
           id: 'siege-turtle.suiting-up.unlock',
           label: 'Talk to Rota to receive your turtle',
           detail: 'Completes Stomping Around and unlocks the Siege Turtle mastery line.',
-          check: { kind: 'achievement', ids: [ACH.stompingAround] },
+          check: achievementCheck(ACH.stompingAround),
           wikiPath: 'Stomping_Around'
         }
       ]

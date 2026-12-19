@@ -1,8 +1,10 @@
-import { INFO, MANUAL, currencyAmount, itemAmount } from '@shared/legendary/check-builders.ts'
+import { achievementCheck, currencyAmount, INFO, itemAmount, MANUAL } from '@shared/legendary/check-builders.ts'
 import { ACHIEVEMENT, CURRENCY, ITEM, REFINED_ENVOY_BY_WEIGHT } from '@shared/legendary/gw2-ids.ts'
 import { ENVOY_ARMOR_I_ITEMS, ENVOY_ARMOR_II_ITEMS } from '@shared/legendary/sets/envoy-collections.ts'
 import { SLOTS } from '@shared/legendary/tracker-types.ts'
 import type { LegendarySet, MaterialTarget } from '@shared/legendary/tracker-types.ts'
+import { setT6Materials } from '@shared/legendary/materials/t6.ts'
+import { material } from '@shared/legendary/materials/registry.ts'
 
 const PACT_CURRENCY_SOURCES = [
   [ITEM.giftOfThePact, 250],
@@ -29,30 +31,12 @@ const MATERIALS: readonly MaterialTarget[] = [
     source: 'Raids',
     check: currencyAmount(150, CURRENCY.legendaryInsight, [[ITEM.giftOfProwess, 25]])
   },
-  {
-    id: 'mystic-clover',
-    label: 'Mystic Clover',
-    group: 'crafting',
-    source: 'Mystic Forge',
-    check: itemAmount(90, [[ITEM.mysticClover], [ITEM.giftOfProsperity, 15]])
-  },
-  {
-    id: 'obsidian-shard',
-    label: 'Obsidian Shard',
-    group: 'crafting',
-    source: 'Karma vendors',
-    check: itemAmount(300, [[ITEM.obsidianShard], [ITEM.giftOfProwess, 50]])
-  },
-  {
-    id: 'spirit-shard',
-    label: 'Spirit Shard',
-    group: 'wallet',
-    source: 'Wallet',
-    check: currencyAmount(300, CURRENCY.spiritShard, [
-      [ITEM.eldritchScroll, 50],
-      [ITEM.giftOfProwess, 50]
-    ])
-  },
+  material('mystic-clover', itemAmount(90, [[ITEM.mysticClover], [ITEM.giftOfProsperity, 15]])),
+  material('obsidian-shard', itemAmount(300, [[ITEM.obsidianShard], [ITEM.giftOfProwess, 50]])),
+  material('spirit-shard', currencyAmount(300, CURRENCY.spiritShard, [
+    [ITEM.eldritchScroll, 50],
+    [ITEM.giftOfProwess, 50]
+  ])),
   {
     id: 'provisioner-token',
     label: 'Provisioner Token',
@@ -105,62 +89,7 @@ const MATERIALS: readonly MaterialTarget[] = [
     source: 'Tangled Depths',
     check: itemAmount(30, [[ITEM.chakEgg], [ITEM.giftOfDedication, 5]])
   },
-  {
-    id: 'vicious-fang',
-    label: 'Vicious Fang',
-    group: 'tier6',
-    source: 'Trading Post',
-    check: itemAmount(T6_PER_SET, [[ITEM.viciousFang], ...MIGHT_T6_SOURCES])
-  },
-  {
-    id: 'armored-scale',
-    label: 'Armored Scale',
-    group: 'tier6',
-    source: 'Trading Post',
-    check: itemAmount(T6_PER_SET, [[ITEM.armoredScale], ...MIGHT_T6_SOURCES])
-  },
-  {
-    id: 'vicious-claw',
-    label: 'Vicious Claw',
-    group: 'tier6',
-    source: 'Trading Post',
-    check: itemAmount(T6_PER_SET, [[ITEM.viciousClaw], ...MIGHT_T6_SOURCES])
-  },
-  {
-    id: 'ancient-bone',
-    label: 'Ancient Bone',
-    group: 'tier6',
-    source: 'Trading Post',
-    check: itemAmount(T6_PER_SET, [[ITEM.ancientBone], ...MIGHT_T6_SOURCES])
-  },
-  {
-    id: 'vial-of-powerful-blood',
-    label: 'Vial of Powerful Blood',
-    group: 'tier6',
-    source: 'Trading Post',
-    check: itemAmount(T6_PER_SET, [[ITEM.vialOfPowerfulBlood], ...MAGIC_T6_SOURCES])
-  },
-  {
-    id: 'powerful-venom-sac',
-    label: 'Powerful Venom Sac',
-    group: 'tier6',
-    source: 'Trading Post',
-    check: itemAmount(T6_PER_SET, [[ITEM.powerfulVenomSac], ...MAGIC_T6_SOURCES])
-  },
-  {
-    id: 'elaborate-totem',
-    label: 'Elaborate Totem',
-    group: 'tier6',
-    source: 'Trading Post',
-    check: itemAmount(T6_PER_SET, [[ITEM.elaborateTotem], ...MAGIC_T6_SOURCES])
-  },
-  {
-    id: 'pile-of-crystalline-dust',
-    label: 'Pile of Crystalline Dust',
-    group: 'tier6',
-    source: 'Trading Post',
-    check: itemAmount(T6_PER_SET, [[ITEM.pileOfCrystallineDust], ...MAGIC_T6_SOURCES])
-  }
+  ...setT6Materials(T6_PER_SET, { might: MIGHT_T6_SOURCES, magic: MAGIC_T6_SOURCES })
 ]
 
 export const PERFECTED_ENVOY_SET: LegendarySet = {
@@ -200,7 +129,7 @@ export const PERFECTED_ENVOY_SET: LegendarySet = {
           id: 'perfected-envoy.envoy-i.collection',
           label: 'Collect the 18 Envoy Armor I items',
           detail: 'Most drop from specific raid boss chests only while the collection is active.',
-          check: { kind: 'achievement', ids: [ACHIEVEMENT.envoyArmorI] },
+          check: achievementCheck(ACHIEVEMENT.envoyArmorI),
           wikiPath: 'Envoy_Armor_I:_Experimental_Armor',
           subSteps: ENVOY_ARMOR_I_ITEMS,
           etaResource: 'raid-collection'
@@ -222,7 +151,7 @@ export const PERFECTED_ENVOY_SET: LegendarySet = {
           label: 'Collect the 14 aspected magical energy items',
           detail:
             "Unlocks after Envoy Armor I: talk to the Lion's Arch crafter for your discipline (Muireall, Giita or Hamil).",
-          check: { kind: 'achievement', ids: [ACHIEVEMENT.envoyArmorII] },
+          check: achievementCheck(ACHIEVEMENT.envoyArmorII),
           wikiPath: 'Envoy_Armor_II:_Refined_Armor',
           subSteps: ENVOY_ARMOR_II_ITEMS,
           etaResource: 'collection-item'
@@ -318,7 +247,7 @@ export const PERFECTED_ENVOY_SET: LegendarySet = {
           id: 'perfected-envoy.forge.legendary-armorer',
           label: 'Achievement: Legendary Armorer',
           detail: 'Tracks the 18 unique Perfected Envoy skins.',
-          check: { kind: 'achievement', ids: [ACHIEVEMENT.legendaryArmorer] }
+          check: achievementCheck(ACHIEVEMENT.legendaryArmorer)
         }
       ]
     }

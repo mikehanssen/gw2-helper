@@ -13,7 +13,7 @@ import { createCombatLogService } from '@main/combat-logs/combat-log-service.ts'
 import { createDpsReportClient } from '@main/combat-logs/dps-report-client.ts'
 import { createLogWatcher } from '@main/combat-logs/log-watcher.ts'
 import { createFileAccountRepository } from '@main/accounts/account-repository.ts'
-import { createAccountService } from '@main/accounts/account-service.ts'
+import { createAccountService, ACCOUNT_NOT_FOUND_MESSAGE } from '@main/accounts/account-service.ts'
 import { createSafeStorageCipher } from '@main/accounts/secret-cipher.ts'
 import { createFileAchievementCatalogRepository } from '@main/achievements/achievement-catalog-repository.ts'
 import { createAchievementService } from '@main/achievements/achievement-service.ts'
@@ -247,25 +247,31 @@ app.whenReady().then(() => {
     gw2Client,
     cipher: createSafeStorageCipher(),
     onRemoved: async (accountId) => {
-      progressService.clear(accountId)
-      walletService.clear(accountId)
-      minisService.clear(accountId)
-      wizardsVaultService.clear(accountId)
-      dailyFractalsService.clear(accountId)
-      weeklyRaidsService.clear(accountId)
-      killproofService.clear(accountId)
-      achievementService.clear(accountId)
-      masteryPointsService.clear(accountId)
-      charactersService.clear(accountId)
-      await trackerStateRepository.delete(accountId)
-      await historyRepository.delete(accountId)
-      await inventoryCache.delete(accountId)
-      await dashboardPreferences.delete(accountId)
-      await trackedAchievements.delete(accountId)
-      await notesRepository.delete(accountId)
-      await mapCompletionRepository.delete(accountId)
-      await checklistRepository.delete(accountId)
-      await walletSessionRepository.delete(accountId)
+      const caches = [
+        progressService,
+        walletService,
+        minisService,
+        wizardsVaultService,
+        dailyFractalsService,
+        weeklyRaidsService,
+        killproofService,
+        achievementService,
+        masteryPointsService,
+        charactersService
+      ]
+      for (const cache of caches) cache.clear(accountId)
+      const stores = [
+        trackerStateRepository,
+        historyRepository,
+        inventoryCache,
+        dashboardPreferences,
+        trackedAchievements,
+        notesRepository,
+        mapCompletionRepository,
+        checklistRepository,
+        walletSessionRepository
+      ]
+      for (const store of stores) await store.delete(accountId)
     }
   })
   const progressService = createProgressService({
@@ -337,7 +343,7 @@ app.whenReady().then(() => {
     userAgent,
     getAccountName: async (accountId) => {
       const account = (await accountService.list()).find((summary) => summary.id === accountId)
-      if (!account) throw new Error('Account not found.')
+      if (!account) throw new Error(ACCOUNT_NOT_FOUND_MESSAGE)
       return account.name
     }
   })
@@ -378,11 +384,7 @@ app.whenReady().then(() => {
     }),
     settingsRepository: createFileAppSettingsRepository(join(userDataPath, APP_SETTINGS_FILE_NAME)),
     currentVersion: app.getVersion(),
-    onState: (state) => {
-      for (const window of BrowserWindow.getAllWindows()) {
-        if (!window.isDestroyed()) window.webContents.send(IPC_CHANNELS.updatesChanged, state)
-      }
-    }
+    onState: (state) => broadcast(IPC_CHANNELS.updatesChanged, state)
   })
   registerUpdateHandlers(updateService, isTrustedSender)
   const { logWatcher } = registerArcdps({ userDataPath, userAgent, isTrustedSender })

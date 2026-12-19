@@ -1,7 +1,7 @@
-import { MANUAL, currencyAmount, itemAmount } from '@shared/legendary/check-builders.ts'
+import { achievementCheck, currencyAmount, itemAmount, MANUAL } from '@shared/legendary/check-builders.ts'
 import { ITEM } from '@shared/legendary/gw2-ids.ts'
 import {
-  forgeStep,
+  craftPhase,
   itemMaterial,
   mysticTributeMaterials,
   mysticTributePhase,
@@ -18,6 +18,7 @@ import {
 } from '@shared/legendary/trinkets/trinket-ids.ts'
 import { GLIMMERING_RESIN_WEAPON_COLLECTOR_ITEMS } from '@shared/legendary/trinkets/stella-radians-collections.ts'
 import type { LegendaryTrinket, MaterialTarget } from '@shared/legendary/tracker-types.ts'
+import { material } from '@shared/legendary/materials/registry.ts'
 
 const GALDRA: Containers = [[SR.giftOfGaldra]]
 const RESEARCH: Containers = [[SHARED_ITEM.giftOfResearch], ...GALDRA]
@@ -81,16 +82,10 @@ const MATERIALS: readonly MaterialTarget[] = [
       ...scaled(RESEARCH, 2500)
     ])
   },
-  {
-    id: 'karma',
-    label: 'Karma',
-    group: 'wallet',
-    source: 'Wallet',
-    check: currencyAmount(SEER_RUNESTONES * 35_000, TRINKET_CURRENCY.karma, [
-      [SR.seerRunestone, 35_000],
-      ...scaled(SHADOWSTONES, SEER_RUNESTONES * 35_000)
-    ])
-  },
+  material('karma', currencyAmount(SEER_RUNESTONES * 35_000, TRINKET_CURRENCY.karma, [
+    [SR.seerRunestone, 35_000],
+    ...scaled(SHADOWSTONES, SEER_RUNESTONES * 35_000)
+  ])),
   itemMaterial({
     id: 'thermocatalytic-reagent',
     label: 'Thermocatalytic Reagent',
@@ -145,7 +140,7 @@ export const STELLA_RADIANS: LegendaryTrinket = {
           id: 'stella-radians.galdra.mastery',
           label: "Eternity's Garden Mastery",
           detail: '36 map achievements; tier 4 rewards the Preserved Eidolon Hide.',
-          check: { kind: 'achievement', ids: [TRINKET_ACHIEVEMENT.eternitysGardenMastery] },
+          check: achievementCheck(TRINKET_ACHIEVEMENT.eternitysGardenMastery),
           wikiPath: "Eternity's_Garden_Mastery"
         },
         {
@@ -194,7 +189,7 @@ export const STELLA_RADIANS: LegendaryTrinket = {
           id: 'stella-radians.shadowstones.resin',
           label: 'Glimmering Resin Weapon Collector',
           detail: 'Unlock all 17 Glimmering Resin weapon skins → Gift of Restoration.',
-          check: { kind: 'achievement', ids: [TRINKET_ACHIEVEMENT.glimmeringResinWeaponCollector] },
+          check: achievementCheck(TRINKET_ACHIEVEMENT.glimmeringResinWeaponCollector),
           wikiPath: 'Glimmering_Resin_Weapon_Collector',
           subSteps: GLIMMERING_RESIN_WEAPON_COLLECTOR_ITEMS,
           etaResource: 'collection-item'
@@ -228,11 +223,7 @@ export const STELLA_RADIANS: LegendaryTrinket = {
       ]
     },
     mysticTributePhase('stella-radians'),
-    {
-      id: 'craft',
-      title: 'Craft',
-      steps: [forgeStep('stella-radians', 'Forge Stella Radians in the Mystic Forge', 'Stella_Radians')]
-    }
+    craftPhase('stella-radians', 'Stella Radians')
   ],
   materials: MATERIALS
 }

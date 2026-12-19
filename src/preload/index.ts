@@ -4,6 +4,18 @@ import type { GwHelperApi } from '@shared/ipc.ts'
 import type { UpdateState } from '@shared/updates.ts'
 import type { WikiState } from '@shared/wiki.ts'
 
+/**
+ * Subscribes to a main-process push channel. Only the payload crosses the bridge, never the IPC event
+ * (it exposes `sender`).
+ */
+function subscribe<T>(channel: string): (listener: (payload: T) => void) => () => void {
+  return (listener) => {
+    const handler = (_event: Electron.IpcRendererEvent, payload: T) => listener(payload)
+    ipcRenderer.on(channel, handler)
+    return () => ipcRenderer.removeListener(channel, handler)
+  }
+}
+
 const api: GwHelperApi = {
   platform: process.platform,
   accounts: {
@@ -99,12 +111,7 @@ const api: GwHelperApi = {
     openInBrowser: () => ipcRenderer.invoke(IPC_CHANNELS.wikiOpenInBrowser),
     getArticle: (wikiPath) => ipcRenderer.invoke(IPC_CHANNELS.wikiArticle, wikiPath),
     search: (query) => ipcRenderer.invoke(IPC_CHANNELS.wikiSearch, query),
-    onState: (listener) => {
-      // Only the state object crosses the bridge, never the IPC event (it exposes `sender`).
-      const handler = (_event: Electron.IpcRendererEvent, state: WikiState) => listener(state)
-      ipcRenderer.on(IPC_CHANNELS.wikiState, handler)
-      return () => ipcRenderer.removeListener(IPC_CHANNELS.wikiState, handler)
-    }
+    onState: subscribe<WikiState>(IPC_CHANNELS.wikiState)
   },
   updates: {
     getState: () => ipcRenderer.invoke(IPC_CHANNELS.updatesState),
@@ -113,11 +120,7 @@ const api: GwHelperApi = {
     install: () => ipcRenderer.invoke(IPC_CHANNELS.updatesInstall),
     setIncludePrereleases: (includePrereleases) =>
       ipcRenderer.invoke(IPC_CHANNELS.updatesSetIncludePrereleases, includePrereleases),
-    onState: (listener) => {
-      const handler = (_event: Electron.IpcRendererEvent, state: UpdateState) => listener(state)
-      ipcRenderer.on(IPC_CHANNELS.updatesChanged, handler)
-      return () => ipcRenderer.removeListener(IPC_CHANNELS.updatesChanged, handler)
-    }
+    onState: subscribe<UpdateState>(IPC_CHANNELS.updatesChanged)
   },
   arcdps: {
     getStatus: () => ipcRenderer.invoke(IPC_CHANNELS.arcdpsStatus),
@@ -131,11 +134,7 @@ const api: GwHelperApi = {
     upload: (paths) => ipcRenderer.invoke(IPC_CHANNELS.combatLogsUpload, paths),
     getReport: (uploadId) => ipcRenderer.invoke(IPC_CHANNELS.combatLogsReport, uploadId),
     setSettings: (patch) => ipcRenderer.invoke(IPC_CHANNELS.combatLogsSetSettings, patch),
-    onChanged: (listener) => {
-      const handler = () => listener()
-      ipcRenderer.on(IPC_CHANNELS.combatLogsChanged, handler)
-      return () => ipcRenderer.removeListener(IPC_CHANNELS.combatLogsChanged, handler)
-    }
+    onChanged: subscribe<void>(IPC_CHANNELS.combatLogsChanged)
   }
 }
 

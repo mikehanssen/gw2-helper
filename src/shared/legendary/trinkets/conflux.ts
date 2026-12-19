@@ -1,7 +1,7 @@
 import { currencyAmount, itemAmount } from '@shared/legendary/check-builders.ts'
 import { CURRENCY } from '@shared/legendary/gw2-ids.ts'
 import {
-  forgeStep,
+  craftPhase,
   giftOfTheMistsSteps,
   icyRunestoneMaterial,
   icyRunestonesStep,
@@ -17,6 +17,7 @@ import {
   TRINKET_ITEM
 } from '@shared/legendary/trinkets/trinket-ids.ts'
 import type { LegendaryTrinket, MaterialTarget } from '@shared/legendary/tracker-types.ts'
+import { material } from '@shared/legendary/materials/registry.ts'
 
 const WORLD: Containers = [[CONFLUX_ITEM.giftOfTheWorld]]
 const COMMENDATION: Containers = [[CONFLUX_ITEM.warCommendation], ...WORLD]
@@ -85,44 +86,26 @@ const MATERIALS: readonly MaterialTarget[] = [
       [CONFLUX_ITEM.giftOfTheWorld, 750]
     ])
   },
-  {
-    id: 'shard-of-glory',
-    label: 'Shard of Glory',
-    group: 'crafting',
-    source: 'PvP reward tracks',
-    check: itemAmount(250, [
-      [SHARED_ITEM.shardOfGlory],
-      [SHARED_ITEM.giftOfGlory, 250],
-      [SHARED_ITEM.giftOfTheMists, 250],
-      [CONFLUX_ITEM.giftOfTheWorld, 250]
-    ])
-  },
-  {
-    id: 'gift-of-battle',
-    label: 'Gift of Battle',
-    group: 'crafting',
-    source: 'WvW reward track',
-    check: itemAmount(5, [
-      [SHARED_ITEM.giftOfBattle],
-      [SHARED_ITEM.giftOfTheMists],
-      [CONFLUX_ITEM.giftOfTheWorld],
-      [CONFLUX_ITEM.giftOfConquering, 4]
-    ])
-  },
-  {
-    id: 'spirit-shard',
-    label: 'Spirit Shard',
-    group: 'wallet',
-    source: 'Wallet',
-    // Glob of Condensed Spirit Energy 100 + two Augur's Stones at 20.
-    check: currencyAmount(140, CURRENCY.spiritShard, [
-      [SHARED_ITEM.globOfCondensedSpiritEnergy, 100],
-      [CONFLUX_ITEM.giftOfWarDedication, 100],
-      [CONFLUX_ITEM.giftOfTheWorld, 100],
-      [SHARED_ITEM.visionCrystal, 20],
-      [CONFLUX_ITEM.giftOfConquering, 40]
-    ])
-  }
+  material('shard-of-glory', itemAmount(250, [
+    [SHARED_ITEM.shardOfGlory],
+    [SHARED_ITEM.giftOfGlory, 250],
+    [SHARED_ITEM.giftOfTheMists, 250],
+    [CONFLUX_ITEM.giftOfTheWorld, 250]
+  ])),
+  material('gift-of-battle', itemAmount(5, [
+    [SHARED_ITEM.giftOfBattle],
+    [SHARED_ITEM.giftOfTheMists],
+    [CONFLUX_ITEM.giftOfTheWorld],
+    [CONFLUX_ITEM.giftOfConquering, 4]
+  ])),
+  // Glob of Condensed Spirit Energy 100 + two Augur's Stones at 20.
+  material('spirit-shard', currencyAmount(140, CURRENCY.spiritShard, [
+    [SHARED_ITEM.globOfCondensedSpiritEnergy, 100],
+    [CONFLUX_ITEM.giftOfWarDedication, 100],
+    [CONFLUX_ITEM.giftOfTheWorld, 100],
+    [SHARED_ITEM.visionCrystal, 20],
+    [CONFLUX_ITEM.giftOfConquering, 40]
+  ]))
 ]
 
 export const CONFLUX: LegendaryTrinket = {
@@ -259,7 +242,7 @@ export const CONFLUX: LegendaryTrinket = {
       ]
     },
     mysticTributePhase('conflux'),
-    { id: 'craft', title: 'Craft', steps: [forgeStep('conflux', 'Forge Conflux in the Mystic Forge', 'Conflux')] }
+    craftPhase('conflux', 'Conflux')
   ],
   materials: MATERIALS
 }

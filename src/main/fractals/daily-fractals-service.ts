@@ -1,11 +1,11 @@
 import { DAILY_FRACTALS_CATEGORY_ID, groupDailyFractals } from '@shared/fractals.ts'
 import type { DailyAchievement, DailyFractals } from '@shared/fractals.ts'
 import { nextDailyReset } from '@shared/legendary/eta/reset.ts'
-import { createTtlCache } from '@main/cache/ttl-cache.ts'
+import { createTtlCache, createTtlValue } from '@main/cache/ttl-cache.ts'
 import type { Gw2Client } from '@main/gw2/gw2-client.ts'
+import { ACCOUNT_DATA_TTL_MS } from '@main/cache/ttl-presets.ts'
 
-/** The API itself caches account endpoints for about this long. */
-const DEFAULT_PROGRESS_TTL_MS = 5 * 60 * 1000
+const DEFAULT_PROGRESS_TTL_MS = ACCOUNT_DATA_TTL_MS
 
 export interface DailyFractalsService {
   /** Today's daily fractals with the account's completion. `force` bypasses the progress cache. */
@@ -27,12 +27,12 @@ export function createDailyFractalsService({
   now = () => new Date()
 }: Readonly<DailyFractalsServiceDeps>): DailyFractalsService {
   // The day's list is the same for every account and only changes at daily reset.
-  const todays = createTtlCache<'all', DailyAchievement[]>({ ttlMs: Infinity, now, notAfter: nextDailyReset })
+  const todays = createTtlValue<DailyAchievement[]>({ ttlMs: Infinity, now, notAfter: nextDailyReset })
   // Never serve yesterday's fractals after reset, even inside the TTL.
   const dailies = createTtlCache<string, DailyFractals>({ ttlMs: progressTtlMs, now, notAfter: nextDailyReset })
 
   function getTodaysAchievements(): Promise<DailyAchievement[]> {
-    return todays.getOrLoad('all', async () => {
+    return todays.getOrLoad(async () => {
       const category = await gw2Client.getAchievementCategory(DAILY_FRACTALS_CATEGORY_ID)
       return gw2Client.getAchievements(category.achievements)
     })

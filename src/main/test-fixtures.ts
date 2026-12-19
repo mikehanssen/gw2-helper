@@ -1,3 +1,6 @@
+import { mkdtemp, rm } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
 import type { StoredAccount } from '@main/accounts/account-repository.ts'
 import type { SecretCipher } from '@main/accounts/secret-cipher.ts'
 import { REQUIRED_PERMISSIONS } from '@main/gw2/api-key.ts'
@@ -139,4 +142,13 @@ export function buildGw2Client(overrides: Partial<Gw2Client> = {}): Gw2Client {
     getGuild: async (guildId) => ({ id: guildId, name: 'Test Guild', tag: 'TEST' }),
     ...overrides
   }
+}
+
+/** A fresh directory under the OS temp dir for file-store tests; pair with `removeTempDirectory` in `afterEach`. */
+export function createTempDirectory(): Promise<string> {
+  return mkdtemp(join(tmpdir(), 'gw-helper-test-'))
+}
+
+export function removeTempDirectory(directory: string): Promise<void> {
+  return rm(directory, { recursive: true, force: true })
 }

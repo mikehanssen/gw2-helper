@@ -4,6 +4,8 @@ import type { SecretCipher } from '@main/accounts/secret-cipher.ts'
 import { apiKeySchema, findMissingPermissions } from '@main/gw2/api-key.ts'
 import type { Gw2Client } from '@main/gw2/gw2-client.ts'
 
+export const ACCOUNT_NOT_FOUND_MESSAGE = 'Account not found.'
+
 export class AccountError extends Error {
   constructor(message: string) {
     super(message)
@@ -49,7 +51,7 @@ export function createAccountService({
 }: Readonly<AccountServiceDeps>): AccountService {
   async function getStored(accountId: string): Promise<StoredAccount> {
     const stored = await repository.findById(accountId)
-    if (!stored) throw new AccountError('Account not found.')
+    if (!stored) throw new AccountError(ACCOUNT_NOT_FOUND_MESSAGE)
     return stored
   }
 
@@ -88,7 +90,7 @@ export function createAccountService({
 
     remove: async (accountId) => {
       const deleted = await repository.delete(accountId)
-      if (!deleted) throw new AccountError('Account not found.')
+      if (!deleted) throw new AccountError(ACCOUNT_NOT_FOUND_MESSAGE)
       await onRemoved(accountId)
     },
 

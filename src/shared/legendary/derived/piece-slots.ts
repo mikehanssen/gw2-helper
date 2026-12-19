@@ -1,5 +1,6 @@
 import type { LegendarySet, ProgressSnapshot, Slot, Weight } from '@shared/legendary/tracker-types.ts'
 import { SLOTS } from '@shared/legendary/tracker-types.ts'
+import { ownedItemCount } from '@shared/legendary/snapshot-access.ts'
 
 export type PieceStatus = 'in-armory' | 'ready' | 'gifts' | 'untracked'
 
@@ -24,7 +25,7 @@ export function pieceSlots(
   snapshot: ProgressSnapshot | null,
   tracked: readonly Slot[] = SLOTS
 ): PieceSlot[] {
-  const owned = (itemId: number) => snapshot?.items[String(itemId)] ?? 0
+  const owned = (itemId: number) => ownedItemCount(snapshot, itemId)
   const inArmory = new Set(snapshot?.legendaries ?? [])
   const partsTotal = set.pieceRecipe.length
   const isCrafted = (slot: Slot) => inArmory.has(set.pieces[weight][slot])

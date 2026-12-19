@@ -1,5 +1,3 @@
-import { mkdtemp, rm } from 'node:fs/promises'
-import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import type { IpcMainInvokeEvent } from 'electron'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -12,15 +10,16 @@ import { createPriceService } from '@main/legendary/price-service.ts'
 import { createFileProgressHistoryRepository } from '@main/legendary/progress-history-repository.ts'
 import { createProgressService } from '@main/legendary/progress-service.ts'
 import { createFileTrackerStateRepository } from '@main/legendary/tracker-state-repository.ts'
-import { VALID_API_KEY, buildGw2Client, fakeCipher } from '@main/test-fixtures.ts'
+import {
+  VALID_API_KEY,
+  buildGw2Client,
+  createTempDirectory,
+  fakeCipher,
+  removeTempDirectory
+} from '@main/test-fixtures.ts'
+import { ipcHandlers as handlers } from '@main/test-ipc.ts'
 
-type Handler = (event: IpcMainInvokeEvent, input: unknown) => Promise<IpcResult<unknown>>
-
-const handlers = vi.hoisted(() => new Map<string, Handler>())
-
-vi.mock('electron', () => ({
-  ipcMain: { handle: (channel: string, handler: Handler) => handlers.set(channel, handler) }
-}))
+vi.mock('electron', async () => (await import('@main/test-ipc.ts')).electronMock)
 
 const TRUSTED_EVENT = {} as IpcMainInvokeEvent
 const MANUAL_STEP_ID = 'obsidian.access.soto'
@@ -33,7 +32,7 @@ describe('registerTrackerHandlers', () => {
   beforeEach(async () => {
     handlers.clear()
     isTrusted = true
-    directory = await mkdtemp(join(tmpdir(), 'gw-helper-test-'))
+    directory = await createTempDirectory()
     const gw2Client = buildGw2Client({
       getPrices: async () => [{ id: 19721, buys: { unit_price: 1700 }, sells: { unit_price: 1800 } }]
     })
@@ -61,7 +60,7 @@ describe('registerTrackerHandlers', () => {
   })
 
   afterEach(async () => {
-    await rm(directory, { recursive: true, force: true })
+    await removeTempDirectory(directory)
   })
 
   function invoke(channel: string, input: unknown): Promise<IpcResult<unknown>> {

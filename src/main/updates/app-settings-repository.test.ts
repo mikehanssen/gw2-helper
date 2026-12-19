@@ -1,21 +1,21 @@
-import { mkdtemp, rm, stat, writeFile } from 'node:fs/promises'
-import { tmpdir } from 'node:os'
+import { stat, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { DEFAULT_APP_SETTINGS } from '@shared/updates.ts'
 import { createFileAppSettingsRepository } from '@main/updates/app-settings-repository.ts'
+import { createTempDirectory, removeTempDirectory } from '@main/test-fixtures.ts'
 
 describe('createFileAppSettingsRepository', () => {
   let directory: string
   let filePath: string
 
   beforeEach(async () => {
-    directory = await mkdtemp(join(tmpdir(), 'gw-helper-test-'))
+    directory = await createTempDirectory()
     filePath = join(directory, 'app-settings.json')
   })
 
   afterEach(async () => {
-    await rm(directory, { recursive: true, force: true })
+    await removeTempDirectory(directory)
   })
 
   it('test_find_missingFile_returnsDefaults', async () => {

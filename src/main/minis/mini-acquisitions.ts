@@ -1,6 +1,7 @@
 import { z } from 'zod'
 import type { CostPart } from '@shared/minis.ts'
 import { askAll } from '@main/wiki/semantic-ask.ts'
+import { chunk } from '@shared/collections.ts'
 
 /** Current (non-historical) vendor listings that sell a miniature. */
 const VENDOR_QUERY =
@@ -110,10 +111,6 @@ async function fetchForgeRecipes(
     return ingredients.length === 0 ? [] : [{ itemId, ingredients }]
   })
   return { recipes, idsByName }
-}
-
-function chunk<T>(values: readonly T[], size: number): T[][] {
-  return Array.from({ length: Math.ceil(values.length / size) }, (_, index) => values.slice(index * size, (index + 1) * size))
 }
 
 /** Several items can share a name (e.g. account-bound and tradable variants), so a name maps to every ID. */

@@ -1,4 +1,4 @@
-import { currencyAmount, itemAmount } from '@shared/legendary/check-builders.ts'
+import { achievementCheck, currencyAmount, itemAmount } from '@shared/legendary/check-builders.ts'
 import { ITEM } from '@shared/legendary/gw2-ids.ts'
 import {
   condensedT6Materials,
@@ -22,6 +22,7 @@ import {
   MISTS_RESEARCH_STRIFE_UNENDING_ITEMS
 } from '@shared/legendary/trinkets/strife-unending-collections.ts'
 import type { LegendaryTrinket, MaterialTarget } from '@shared/legendary/tracker-types.ts'
+import { material } from '@shared/legendary/materials/registry.ts'
 
 const WARRIOR: Containers = [[SU.giftOfTheMistWarrior]]
 const MISTWALKER: Containers = [[SU.giftOfTheMistwalker]]
@@ -33,26 +34,14 @@ const INFUSION: Containers = [...MISTWALKER_INFUSION_IDS.map((id) => [id] as con
 
 const MATERIALS: readonly MaterialTarget[] = [
   ...condensedT6Materials(WAR_PROSPERITY_COUNT, PROSPERITY),
-  {
-    id: 'mystic-clover',
-    label: 'Mystic Clover',
-    group: 'crafting',
-    source: 'Mystic Forge',
-    check: itemAmount(15 * WAR_PROSPERITY_COUNT, [[ITEM.mysticClover], ...scaled(PROSPERITY, 15)])
-  },
-  {
-    id: 'gift-of-battle',
-    label: 'Gift of Battle',
-    group: 'crafting',
-    source: 'WvW reward track',
-    // Three in the Gifts of War Prosperity, two in the Gifts of the Mists.
-    check: itemAmount(5, [
-      [SHARED_ITEM.giftOfBattle],
-      [SHARED_ITEM.giftOfTheMists],
-      ...PROSPERITY,
-      ...scaled(MISTWALKER, 2)
-    ])
-  },
+  material('mystic-clover', itemAmount(15 * WAR_PROSPERITY_COUNT, [[ITEM.mysticClover], ...scaled(PROSPERITY, 15)])),
+  // Three in the Gifts of War Prosperity, two in the Gifts of the Mists.
+  material('gift-of-battle', itemAmount(5, [
+    [SHARED_ITEM.giftOfBattle],
+    [SHARED_ITEM.giftOfTheMists],
+    ...PROSPERITY,
+    ...scaled(MISTWALKER, 2)
+  ])),
   ...giftOfTheMistsMaterials(2, scaled(MISTWALKER, 2)),
   {
     id: 'wvw-skirmish-claim-ticket',
@@ -117,7 +106,7 @@ export const STRIFE_UNENDING: LegendaryTrinket = {
           id: 'strife-unending.research.places',
           label: 'Mists Research',
           detail: 'Speak to Dugan and investigate seven places of power in WvW.',
-          check: { kind: 'achievement', ids: [TRINKET_ACHIEVEMENT.mistsResearch] },
+          check: achievementCheck(TRINKET_ACHIEVEMENT.mistsResearch),
           wikiPath: 'Mists_Research',
           subSteps: MISTS_RESEARCH_ITEMS,
           etaResource: 'collection-item'
@@ -135,7 +124,7 @@ export const STRIFE_UNENDING: LegendaryTrinket = {
           id: 'strife-unending.research.collection',
           label: 'Mists Research: Strife Unending',
           detail: 'With the infusion equipped: 100 kills, the Warclaw spirits and three keep captures → Gift of the Warclaw.',
-          check: { kind: 'achievement', ids: [TRINKET_ACHIEVEMENT.mistsResearchStrifeUnending] },
+          check: achievementCheck(TRINKET_ACHIEVEMENT.mistsResearchStrifeUnending),
           wikiPath: 'Mists_Research:_Strife_Unending',
           subSteps: MISTS_RESEARCH_STRIFE_UNENDING_ITEMS,
           etaResource: 'collection-item'

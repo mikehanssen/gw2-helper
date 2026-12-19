@@ -1,6 +1,6 @@
 import type { IpcResult } from '@shared/ipc.ts'
 import { AccountNotFoundError } from '@main/accounts/account-repository.ts'
-import { AccountError } from '@main/accounts/account-service.ts'
+import { AccountError, ACCOUNT_NOT_FOUND_MESSAGE } from '@main/accounts/account-service.ts'
 import { ArcdpsError } from '@main/arcdps/arcdps-service.ts'
 import { CharacterNotFoundError } from '@main/characters/characters-service.ts'
 import { CombatLogError } from '@main/combat-logs/combat-log-service.ts'
@@ -17,7 +17,7 @@ const GENERIC_ERROR_MESSAGE = 'Something went wrong. Please try again.'
 
 function toUserMessage(error: unknown): string {
   if (error instanceof AccountError) return error.message
-  if (error instanceof AccountNotFoundError) return 'Account not found.'
+  if (error instanceof AccountNotFoundError) return ACCOUNT_NOT_FOUND_MESSAGE
   if (error instanceof CharacterNotFoundError) return error.message
   // Our own messages, written for the user; upstream wiki text is never passed through.
   if (error instanceof WikiContentError) return error.message

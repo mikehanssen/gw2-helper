@@ -23,3 +23,7 @@ export function currencyAmount(
 ): AmountCheck {
   return { kind: 'amount', perSet, items: toSources(items), currencies: [{ id: currencyId, units: 1 }] }
 }
+
+export function achievementCheck(...ids: number[]): Check {
+  return { kind: 'achievement', ids }
+}

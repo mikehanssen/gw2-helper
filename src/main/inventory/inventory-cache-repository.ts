@@ -1,6 +1,7 @@
 import { z } from 'zod'
 import { inventoryIndexSchema } from '@shared/inventory.ts'
 import type { InventoryIndex } from '@shared/inventory.ts'
+import { deleteAccountEntry } from '@main/storage/account-value-repository.ts'
 import { createJsonFileStore } from '@main/storage/json-file-store.ts'
 
 const STORE_VERSION = 1
@@ -33,11 +34,6 @@ export function createFileInventoryCacheRepository(filePath: string): InventoryC
         await save({ ...file, accounts: { ...file.accounts, [accountId]: index } })
       }),
 
-    delete: (accountId) =>
-      store.exclusive(async (file, save) => {
-        if (!(accountId in file.accounts)) return
-        const { [accountId]: _removed, ...remaining } = file.accounts
-        await save({ ...file, accounts: remaining })
-      })
+    delete: (accountId) => deleteAccountEntry(store, accountId)
   }
 }

@@ -1,4 +1,4 @@
-import { INFO, MANUAL, currencyAmount, itemAmount } from '@shared/legendary/check-builders.ts'
+import { achievementCheck, currencyAmount, INFO, itemAmount, MANUAL } from '@shared/legendary/check-builders.ts'
 import {
   ACHIEVEMENT,
   AMALGAMATED_RIFT_ESSENCE_RECIPE,
@@ -22,6 +22,8 @@ import {
 } from '@shared/legendary/sets/obsidian-collections.ts'
 import { SLOTS } from '@shared/legendary/tracker-types.ts'
 import type { LegendarySet, MaterialTarget, Step, SubStep } from '@shared/legendary/tracker-types.ts'
+import { setT6Materials } from '@shared/legendary/materials/t6.ts'
+import { material } from '@shared/legendary/materials/registry.ts'
 
 /** Each Arcanum collection: three armor skins for the slot plus the Lifeblood of a Kryptis boss. */
 function arcanumStep(
@@ -35,7 +37,7 @@ function arcanumStep(
     id: `obsidian.precursors.arcanum-${key}`,
     label: `Arcanum collection: ${name} (${slot})`,
     detail: 'Unlock the Astral Ward, Rift Hunter and Oneiros-Spun skins for this slot, then defeat the boss.',
-    check: { kind: 'achievement', ids: [achievementId] },
+    check: achievementCheck(achievementId),
     wikiPath: name.replace(' ', '_'),
     subSteps,
     etaResource: 'collection-item'
@@ -61,17 +63,11 @@ const MAGIC_T6_SOURCES = [
 const T6_PER_SET = 300
 
 const MATERIALS: readonly MaterialTarget[] = [
-  {
-    id: 'mystic-clover',
-    label: 'Mystic Clover',
-    group: 'crafting',
-    source: 'Mystic Forge',
-    check: itemAmount(54, [
-      [ITEM.mysticClover],
-      [ITEM.giftOfMagicalProsperity, 9],
-      [ITEM.giftOfMightyProsperity, 9]
-    ])
-  },
+  material('mystic-clover', itemAmount(54, [
+    [ITEM.mysticClover],
+    [ITEM.giftOfMagicalProsperity, 9],
+    [ITEM.giftOfMightyProsperity, 9]
+  ])),
   {
     id: 'amalgamated-rift-essence',
     label: 'Amalgamated Rift Essence',
@@ -90,23 +86,11 @@ const MATERIALS: readonly MaterialTarget[] = [
       [ITEM.giftOfExpertise, 600]
     ])
   },
-  {
-    id: 'obsidian-shard',
-    label: 'Obsidian Shard',
-    group: 'crafting',
-    source: 'Karma vendors',
-    check: itemAmount(300, [[ITEM.obsidianShard], [ITEM.giftOfExpertise, 50]])
-  },
-  {
-    id: 'spirit-shard',
-    label: 'Spirit Shard',
-    group: 'wallet',
-    source: 'Wallet',
-    check: currencyAmount(300, CURRENCY.spiritShard, [
-      [ITEM.eldritchScroll, 50],
-      [ITEM.giftOfExpertise, 50]
-    ])
-  },
+  material('obsidian-shard', itemAmount(300, [[ITEM.obsidianShard], [ITEM.giftOfExpertise, 50]])),
+  material('spirit-shard', currencyAmount(300, CURRENCY.spiritShard, [
+    [ITEM.eldritchScroll, 50],
+    [ITEM.giftOfExpertise, 50]
+  ])),
   {
     id: 'provisioner-token',
     label: 'Provisioner Token',
@@ -146,62 +130,7 @@ const MATERIALS: readonly MaterialTarget[] = [
     source: 'Inner Nayos',
     check: currencyAmount(1500, CURRENCY.calcifiedGasp, PERSISTENCE_SOURCES)
   },
-  {
-    id: 'vicious-fang',
-    label: 'Vicious Fang',
-    group: 'tier6',
-    source: 'Trading Post',
-    check: itemAmount(T6_PER_SET, [[ITEM.viciousFang], ...MIGHT_T6_SOURCES])
-  },
-  {
-    id: 'armored-scale',
-    label: 'Armored Scale',
-    group: 'tier6',
-    source: 'Trading Post',
-    check: itemAmount(T6_PER_SET, [[ITEM.armoredScale], ...MIGHT_T6_SOURCES])
-  },
-  {
-    id: 'vicious-claw',
-    label: 'Vicious Claw',
-    group: 'tier6',
-    source: 'Trading Post',
-    check: itemAmount(T6_PER_SET, [[ITEM.viciousClaw], ...MIGHT_T6_SOURCES])
-  },
-  {
-    id: 'ancient-bone',
-    label: 'Ancient Bone',
-    group: 'tier6',
-    source: 'Trading Post',
-    check: itemAmount(T6_PER_SET, [[ITEM.ancientBone], ...MIGHT_T6_SOURCES])
-  },
-  {
-    id: 'vial-of-powerful-blood',
-    label: 'Vial of Powerful Blood',
-    group: 'tier6',
-    source: 'Trading Post',
-    check: itemAmount(T6_PER_SET, [[ITEM.vialOfPowerfulBlood], ...MAGIC_T6_SOURCES])
-  },
-  {
-    id: 'powerful-venom-sac',
-    label: 'Powerful Venom Sac',
-    group: 'tier6',
-    source: 'Trading Post',
-    check: itemAmount(T6_PER_SET, [[ITEM.powerfulVenomSac], ...MAGIC_T6_SOURCES])
-  },
-  {
-    id: 'elaborate-totem',
-    label: 'Elaborate Totem',
-    group: 'tier6',
-    source: 'Trading Post',
-    check: itemAmount(T6_PER_SET, [[ITEM.elaborateTotem], ...MAGIC_T6_SOURCES])
-  },
-  {
-    id: 'pile-of-crystalline-dust',
-    label: 'Pile of Crystalline Dust',
-    group: 'tier6',
-    source: 'Trading Post',
-    check: itemAmount(T6_PER_SET, [[ITEM.pileOfCrystallineDust], ...MAGIC_T6_SOURCES])
-  }
+  ...setT6Materials(T6_PER_SET, { might: MIGHT_T6_SOURCES, magic: MAGIC_T6_SOURCES })
 ]
 
 export const OBSIDIAN_SET: LegendarySet = {
@@ -266,7 +195,7 @@ export const OBSIDIAN_SET: LegendarySet = {
           id: 'obsidian.collection.astral-gifts',
           label: 'Work through A Legendary Path: Astral Gifts',
           detail: 'Doubles as a checklist. Items count once each, but you need one of most per piece.',
-          check: { kind: 'achievement', ids: [ACHIEVEMENT.legendaryPathAstralGifts] },
+          check: achievementCheck(ACHIEVEMENT.legendaryPathAstralGifts),
           wikiPath: 'A_Legendary_Path:_Astral_Gifts',
           subSteps: ASTRAL_GIFTS_ITEMS
         }
@@ -427,7 +356,7 @@ export const OBSIDIAN_SET: LegendarySet = {
           id: 'obsidian.craft.quality-armor',
           label: "Achievement: That's Quality Armor",
           detail: 'Tracks all 18 Obsidian skins across weights.',
-          check: { kind: 'achievement', ids: [ACHIEVEMENT.thatsQualityArmor] },
+          check: achievementCheck(ACHIEVEMENT.thatsQualityArmor),
           subSteps: QUALITY_ARMOR_SKINS
         },
         {

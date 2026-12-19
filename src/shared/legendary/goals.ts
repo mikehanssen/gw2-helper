@@ -3,6 +3,7 @@ import { LEGENDARY_SETS } from '@shared/legendary/sets/index.ts'
 import { LEGENDARY_TRINKETS } from '@shared/legendary/trinkets/index.ts'
 import type { Check, GoalId, LegendaryGoal, PiecePart } from '@shared/legendary/tracker-types.ts'
 import { WEIGHTS } from '@shared/legendary/tracker-types.ts'
+import { goalSteps } from '@shared/legendary/snapshot-access.ts'
 
 /** Armor sets, trinkets, then mounts; also the order in which non-priority goals receive shared stock. */
 export const LEGENDARY_GOALS: readonly LegendaryGoal[] = [...LEGENDARY_SETS, ...LEGENDARY_TRINKETS, ...MOUNT_GOALS]
@@ -13,7 +14,7 @@ export function findGoal(goalId: GoalId): LegendaryGoal {
   return goal
 }
 
-const ALL_STEPS = LEGENDARY_GOALS.flatMap((goal) => goal.phases.flatMap((phase) => phase.steps))
+const ALL_STEPS = LEGENDARY_GOALS.flatMap(goalSteps)
 
 /** Step IDs the user may toggle by hand: manual steps plus API steps that can be skipped. IPC rejects any other key. */
 export const MANUAL_STEP_IDS: ReadonlySet<string> = new Set(

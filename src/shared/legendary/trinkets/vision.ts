@@ -1,7 +1,7 @@
-import { MANUAL, currencyAmount, itemAmount } from '@shared/legendary/check-builders.ts'
+import { achievementCheck, currencyAmount, itemAmount, MANUAL } from '@shared/legendary/check-builders.ts'
 import {
   bloodstoneShardStep,
-  forgeStep,
+  craftPhase,
   giftOfEnergySteps,
   giftOfTheMistsMaterials,
   giftOfTheMistsSteps,
@@ -46,7 +46,7 @@ function visionsCollection(key: string, map: string, achievementId: number, subS
     id: `vision.awakening.${key}`,
     label: `Visions of ${map}`,
     detail: 'Seven items; the "Vision of Enemies" one needs a Memory Essence Encapsulator held during the map meta.',
-    check: { kind: 'achievement', ids: [achievementId] },
+    check: achievementCheck(achievementId),
     wikiPath: `Visions_of_${map.replace(/ /g, '_')}`,
     subSteps,
     etaResource: 'collection-item'
@@ -155,7 +155,7 @@ export const VISION: LegendaryTrinket = {
         {
           id: 'vision.access.skyscale',
           label: 'Riding Skyscales',
-          check: { kind: 'achievement', ids: [TRINKET_ACHIEVEMENT.ridingSkyscales] },
+          check: achievementCheck(TRINKET_ACHIEVEMENT.ridingSkyscales),
           wikiPath: 'Riding_Skyscales',
           subSteps: RIDING_SKYSCALES_ITEMS
         },
@@ -202,7 +202,7 @@ export const VISION: LegendaryTrinket = {
           id: 'vision.awakening.collection',
           label: 'Vision I: Awakening',
           detail: 'Complete the six collections above → Shattered Gift of Prescience.',
-          check: { kind: 'achievement', ids: [TRINKET_ACHIEVEMENT.visionAwakening] },
+          check: achievementCheck(TRINKET_ACHIEVEMENT.visionAwakening),
           wikiPath: 'Vision_I:_Awakening',
           subSteps: VISION_I_AWAKENING_ITEMS
         }
@@ -216,7 +216,7 @@ export const VISION: LegendaryTrinket = {
           id: 'vision.farsight.collection',
           label: 'Vision II: Farsight',
           detail: '/kneel for 15 seconds at 20 of the 24 LWS4 mastery insights → Glimpse.',
-          check: { kind: 'achievement', ids: [TRINKET_ACHIEVEMENT.visionFarsight] },
+          check: achievementCheck(TRINKET_ACHIEVEMENT.visionFarsight),
           wikiPath: 'Vision_II:_Farsight',
           etaResource: 'collection-item',
           collectionSize: 20
@@ -273,7 +273,7 @@ export const VISION: LegendaryTrinket = {
       ]
     },
     mysticTributePhase('vision'),
-    { id: 'craft', title: 'Craft', steps: [forgeStep('vision', 'Forge Vision in the Mystic Forge', 'Vision')] }
+    craftPhase('vision', 'Vision')
   ],
   materials: MATERIALS
 }

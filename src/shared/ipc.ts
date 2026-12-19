@@ -1,4 +1,5 @@
 import type { AccountSummary } from '@shared/account.ts'
+import type { AccountReadInput } from '@shared/ipc-inputs.ts'
 import type { ArcdpsStatus, CapturedBossLists, FolderKind } from '@shared/arcdps/arcdps-status.ts'
 import type { CombatLogList, CombatLogSettings, EncounterSummary } from '@shared/combat-logs.ts'
 import type {
@@ -136,7 +137,7 @@ export interface GwHelperApi {
     login: (accountId: string) => Promise<IpcResult<AccountSummary>>
   }
   tracker: {
-    getSnapshot: (input: { accountId: string; force: boolean }) => Promise<IpcResult<ProgressSnapshot>>
+    getSnapshot: (input: AccountReadInput) => Promise<IpcResult<ProgressSnapshot>>
     getState: (accountId: string) => Promise<IpcResult<TrackerState>>
     setManual: (input: { accountId: string; stepId: string; isDone: boolean }) => Promise<IpcResult<TrackerState>>
     setWeight: (input: { accountId: string; setId: ArmorSetId; weight: Weight }) => Promise<IpcResult<TrackerState>>
@@ -149,19 +150,19 @@ export interface GwHelperApi {
   }
   inventory: {
     /** Cached item index across characters, bank, shared slots and material storage; rebuilt when 15+ minutes old. */
-    getIndex: (input: { accountId: string; force: boolean }) => Promise<IpcResult<InventoryIndex>>
+    getIndex: (input: AccountReadInput) => Promise<IpcResult<InventoryIndex>>
     /** Sell, salvage and use-up suggestions built on the inventory index and current Trading Post prices. */
-    getCleanupPlan: (input: { accountId: string; force: boolean }) => Promise<IpcResult<CleanupPlan>>
+    getCleanupPlan: (input: AccountReadInput) => Promise<IpcResult<CleanupPlan>>
   }
   wallet: {
     /** All currencies with the account's balances; cached for 5 minutes unless `force`. */
-    getOverview: (input: { accountId: string; force: boolean }) => Promise<IpcResult<WalletOverview>>
+    getOverview: (input: AccountReadInput) => Promise<IpcResult<WalletOverview>>
     /** The running play session (if any) and completed sessions, newest first; saved per account. */
     getSessions: (accountId: string) => Promise<IpcResult<WalletSessionState>>
     /** Snapshots the wallet and items as the session's starting point; a running session is kept as is. */
     startSession: (accountId: string) => Promise<IpcResult<WalletSessionState>>
     /** Wallet and item changes since the running session started; cached unless `force`. */
-    getSessionPreview: (input: { accountId: string; force: boolean }) => Promise<IpcResult<WalletSessionPreview>>
+    getSessionPreview: (input: AccountReadInput) => Promise<IpcResult<WalletSessionPreview>>
     /** Snapshots the wallet and items again and stores what changed as a completed session. */
     stopSession: (accountId: string) => Promise<IpcResult<WalletSessionState>>
     discardSession: (accountId: string) => Promise<IpcResult<WalletSessionState>>
@@ -169,7 +170,7 @@ export interface GwHelperApi {
   }
   minis: {
     /** Every miniature with the account's unlock state; cached for 5 minutes unless `force`. */
-    getOverview: (input: { accountId: string; force: boolean }) => Promise<IpcResult<MiniOverview>>
+    getOverview: (input: AccountReadInput) => Promise<IpcResult<MiniOverview>>
   }
   materials: {
     /** Current material storage grouped by category, including empty slots. */
@@ -181,7 +182,7 @@ export interface GwHelperApi {
   }
   masteryPoints: {
     /** Every mastery point by region with the account's unlock state; cached for 5 minutes unless `force`. */
-    getOverview: (input: { accountId: string; force: boolean }) => Promise<IpcResult<MasteryPointsOverview>>
+    getOverview: (input: AccountReadInput) => Promise<IpcResult<MasteryPointsOverview>>
   }
   bank: {
     /** Current bank contents split into 30-slot tabs, including empty slots. */
@@ -189,15 +190,15 @@ export interface GwHelperApi {
   }
   wizardsVault: {
     /** Daily, weekly and special objectives; cached for 5 minutes unless `force`. */
-    getOverview: (input: { accountId: string; force: boolean }) => Promise<IpcResult<WizardsVaultOverview>>
+    getOverview: (input: AccountReadInput) => Promise<IpcResult<WizardsVaultOverview>>
   }
   fractals: {
     /** Today's daily fractals with completion; cached for 5 minutes (never past daily reset) unless `force`. */
-    getDaily: (input: { accountId: string; force: boolean }) => Promise<IpcResult<DailyFractals>>
+    getDaily: (input: AccountReadInput) => Promise<IpcResult<DailyFractals>>
   }
   raids: {
     /** Every raid wing with this week's clears; cached for 5 minutes (never past weekly reset) unless `force`. */
-    getWeekly: (input: { accountId: string; force: boolean }) => Promise<IpcResult<WeeklyRaids>>
+    getWeekly: (input: AccountReadInput) => Promise<IpcResult<WeeklyRaids>>
   }
   provisioner: {
     /** Each weekly Faction Provisioner tab's cheapest token by instant-buy price; cached for 15 minutes unless `force`. */
@@ -206,7 +207,7 @@ export interface GwHelperApi {
   /** Third-party: the account's public killproof.me profile, looked up by account name. */
   killproof: {
     /** Kill proofs, tokens, coffers and titles; cached for 10 minutes unless `force`. */
-    getProfile: (input: { accountId: string; force: boolean }) => Promise<IpcResult<KillproofProfile>>
+    getProfile: (input: AccountReadInput) => Promise<IpcResult<KillproofProfile>>
   }
   /** Which home dashboard widgets are shown, saved per account. */
   dashboard: {
@@ -229,7 +230,7 @@ export interface GwHelperApi {
     /** Every group, category and definition; cached on disk for 24h unless `force`. */
     getCatalog: (input: { force: boolean }) => Promise<IpcResult<AchievementCatalogResponse>>
     /** The account's progress and daily/monthly AP; cached for 5 minutes unless `force`. */
-    getProgress: (input: { accountId: string; force: boolean }) => Promise<IpcResult<AchievementProgress>>
+    getProgress: (input: AccountReadInput) => Promise<IpcResult<AchievementProgress>>
     /** Item, skin and mini names for an achievement's objectives, keyed by bit index. */
     getObjectiveNames: (achievementId: number) => Promise<IpcResult<ObjectiveNames>>
     /** Achievements the account tracks on the dashboard and in the sidebar, in tracking order. */
@@ -242,7 +243,7 @@ export interface GwHelperApi {
   }
   characters: {
     /** Every character with overview statistics; cached for 5 minutes unless `force`. */
-    getOverview: (input: { accountId: string; force: boolean }) => Promise<IpcResult<CharacterOverview>>
+    getOverview: (input: AccountReadInput) => Promise<IpcResult<CharacterOverview>>
     getDetail: (input: {
       accountId: string
       characterName: string

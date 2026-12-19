@@ -6,14 +6,9 @@ import type { UpdateState } from '@shared/updates.ts'
 import { registerUpdateHandlers } from '@main/ipc/register-update-handlers.ts'
 import { UpdateError } from '@main/updates/github-release-checker.ts'
 import type { UpdateService } from '@main/updates/update-service.ts'
+import { ipcHandlers as handlers } from '@main/test-ipc.ts'
 
-type Handler = (event: IpcMainInvokeEvent, input: unknown) => Promise<IpcResult<unknown>>
-
-const handlers = vi.hoisted(() => new Map<string, Handler>())
-
-vi.mock('electron', () => ({
-  ipcMain: { handle: (channel: string, handler: Handler) => handlers.set(channel, handler) }
-}))
+vi.mock('electron', async () => (await import('@main/test-ipc.ts')).electronMock)
 
 const STATE: UpdateState = {
   status: 'up-to-date',

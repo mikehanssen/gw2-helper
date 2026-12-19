@@ -5,9 +5,9 @@ import type { AccountService } from '@main/accounts/account-service.ts'
 import { AccountError } from '@main/accounts/account-service.ts'
 import type { AchievementService } from '@main/achievements/achievement-service.ts'
 import type { TrackedAchievementsRepository } from '@main/achievements/tracked-achievements-repository.ts'
-import { assertAccountExists } from '@main/ipc/assert-account-exists.ts'
+import { handleAccountId, handleAccountRead, handleAccountWrite } from '@main/ipc/account-handlers.ts'
 import { createHandlerRegistrar } from '@main/ipc/create-handler-registrar.ts'
-import { accountIdInputSchema, accountReadInputSchema } from '@main/ipc/input-schemas.ts'
+import { accountIdInputSchema } from '@main/ipc/input-schemas.ts'
 import type { SenderValidator } from '@main/ipc/trusted-sender.ts'
 
 const achievementIdSchema = z.number().int().positive()
@@ -34,28 +34,32 @@ export function registerAchievementHandlers(
     achievementService.getCatalog({ force: catalogInputSchema.parse(input).force })
   )
 
-  handle(IPC_CHANNELS.achievementsProgress, 'achievement progress', (input) => {
-    const { accountId, force } = accountReadInputSchema.parse(input)
-    return achievementService.getProgress(accountId, { force })
-  })
+  handleAccountRead(handle, IPC_CHANNELS.achievementsProgress, 'achievement progress', (accountId, options) =>
+    achievementService.getProgress(accountId, options)
+  )
 
   handle(IPC_CHANNELS.achievementsObjectiveNames, 'achievement objective names', (input) =>
     achievementService.getObjectiveNames(achievementIdSchema.parse(input))
   )
 
-  handle(IPC_CHANNELS.achievementsTracked, 'tracked achievements', (input) =>
-    trackedRepository.findByAccountId(accountIdInputSchema.parse(input))
+  handleAccountId(handle, IPC_CHANNELS.achievementsTracked, 'tracked achievements', (accountId) =>
+    trackedRepository.findByAccountId(accountId)
   )
 
-  handle(IPC_CHANNELS.achievementsSetTracked, 'set achievement tracked', async (input) => {
-    const { accountId, achievementId, isTracked } = setTrackedInputSchema.parse(input)
-    await assertAccountExists(accountService, accountId)
-    return trackedRepository.update(accountId, (tracked) => {
-      const next = withTracking(tracked, achievementId, isTracked)
-      if (next.trackedIds.length > MAX_TRACKED_ACHIEVEMENTS) {
-        throw new AccountError(`You can track up to ${MAX_TRACKED_ACHIEVEMENTS} achievements.`)
-      }
-      return next
-    })
-  })
+  handleAccountWrite(
+    handle,
+    accountService,
+    IPC_CHANNELS.achievementsSetTracked,
+    'set achievement tracked',
+    setTrackedInputSchema,
+    async ({ accountId, achievementId, isTracked }) => {
+      return trackedRepository.update(accountId, (tracked) => {
+        const next = withTracking(tracked, achievementId, isTracked)
+        if (next.trackedIds.length > MAX_TRACKED_ACHIEVEMENTS) {
+          throw new AccountError(`You can track up to ${MAX_TRACKED_ACHIEVEMENTS} achievements.`)
+        }
+        return next
+      })
+    }
+  )
 }

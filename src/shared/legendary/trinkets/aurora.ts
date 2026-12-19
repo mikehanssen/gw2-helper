@@ -1,7 +1,7 @@
-import { MANUAL, currencyAmount, itemAmount } from '@shared/legendary/check-builders.ts'
+import { achievementCheck, currencyAmount, itemAmount, MANUAL } from '@shared/legendary/check-builders.ts'
 import {
   bloodstoneShardStep,
-  forgeStep,
+  craftPhase,
   giftOfEnergySteps,
   giftOfTheMistsMaterials,
   giftOfTheMistsSteps,
@@ -55,7 +55,7 @@ function collection(
     id: `aurora.awakening.${key}`,
     label,
     detail,
-    check: { kind: 'achievement', ids: [achievementId] },
+    check: achievementCheck(achievementId),
     wikiPath: label.replace(/ /g, '_'),
     etaResource: 'collection-item',
     ...(typeof items === 'number' ? { collectionSize: items } : { subSteps: items })
@@ -236,7 +236,7 @@ export const AURORA: LegendaryTrinket = {
           id: 'aurora.awakening.collection',
           label: 'Aurora: Awakening',
           detail: 'Sentient Seed plus the six Hero items → Gift of Valor.',
-          check: { kind: 'achievement', ids: [TRINKET_ACHIEVEMENT.auroraAwakening] },
+          check: achievementCheck(TRINKET_ACHIEVEMENT.auroraAwakening),
           wikiPath: 'Aurora:_Awakening',
           subSteps: AURORA_AWAKENING_ITEMS
         }
@@ -257,7 +257,7 @@ export const AURORA: LegendaryTrinket = {
           id: 'aurora.empowering.collection',
           label: 'Aurora II: Empowering',
           detail: 'Use 21 mastery insights with an ingot in your inventory → Spark of Sentience.',
-          check: { kind: 'achievement', ids: [TRINKET_ACHIEVEMENT.auroraEmpowering] },
+          check: achievementCheck(TRINKET_ACHIEVEMENT.auroraEmpowering),
           wikiPath: 'Aurora_II:_Empowering',
           subSteps: AURORA_II_EMPOWERING_ITEMS,
           etaResource: 'collection-item'
@@ -315,7 +315,7 @@ export const AURORA: LegendaryTrinket = {
       ]
     },
     mysticTributePhase('aurora'),
-    { id: 'craft', title: 'Craft', steps: [forgeStep('aurora', 'Forge Aurora in the Mystic Forge', 'Aurora')] }
+    craftPhase('aurora', 'Aurora')
   ],
   materials: MATERIALS
 }

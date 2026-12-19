@@ -3,6 +3,7 @@ import { historyEntrySchema } from '@shared/legendary/eta/rates.ts'
 import { collectTrackedIds, trackingKeyOf } from '@shared/legendary/goals.ts'
 import type { HistoryEntry } from '@shared/legendary/eta/rates.ts'
 import type { ProgressSnapshot } from '@shared/legendary/tracker-types.ts'
+import { deleteAccountEntry } from '@main/storage/account-value-repository.ts'
 import { createJsonFileStore } from '@main/storage/json-file-store.ts'
 
 const STORE_VERSION = 1
@@ -52,11 +53,6 @@ export function createFileProgressHistoryRepository(
 
     findByAccountId: (accountId) => store.exclusive(async (file) => [...(file.accounts[accountId] ?? [])]),
 
-    delete: (accountId) =>
-      store.exclusive(async (file, save) => {
-        if (!(accountId in file.accounts)) return
-        const { [accountId]: _removed, ...remaining } = file.accounts
-        await save({ ...file, accounts: remaining })
-      })
+    delete: (accountId) => deleteAccountEntry(store, accountId)
   }
 }

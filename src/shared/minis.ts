@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { matchesUnlockStatus } from '@shared/collections.ts'
 
 /**
  * How a miniature is obtained. A mini that is both sold for gems and tradable counts as `gold`,
@@ -82,9 +83,7 @@ const COMPARATORS: Readonly<Record<MiniSort, (a: Miniature, b: Miniature) => num
 }
 
 function matchesStatus(mini: Miniature, status: MiniStatusFilter): boolean {
-  if (status === 'unlocked') return mini.isUnlocked
-  if (status === 'locked') return !mini.isUnlocked
-  return true
+  return matchesUnlockStatus(mini.isUnlocked, status)
 }
 
 /** Name search (case-insensitive), unlocked/locked filter, then the chosen order. */

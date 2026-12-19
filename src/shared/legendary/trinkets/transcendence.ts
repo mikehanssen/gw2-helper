@@ -1,7 +1,7 @@
 import { currencyAmount, itemAmount } from '@shared/legendary/check-builders.ts'
 import { CURRENCY } from '@shared/legendary/gw2-ids.ts'
 import {
-  forgeStep,
+  craftPhase,
   giftOfTheMistsSteps,
   itemMaterial,
   mysticTributeMaterials,
@@ -16,6 +16,7 @@ import {
   TRINKET_ITEM
 } from '@shared/legendary/trinkets/trinket-ids.ts'
 import type { LegendaryTrinket, MaterialTarget } from '@shared/legendary/tracker-types.ts'
+import { material } from '@shared/legendary/materials/registry.ts'
 
 const CHAMPION: Containers = [[TRANSCENDENCE_ITEM.giftOfTheChampion]]
 const SALT: Containers = [[TRANSCENDENCE_ITEM.saltForgedMistDiamond], ...CHAMPION]
@@ -23,25 +24,19 @@ const SKIRMISHING: Containers = [[TRANSCENDENCE_ITEM.giftOfSkirmishing]]
 
 const MATERIALS: readonly MaterialTarget[] = [
   ...mysticTributeMaterials(),
-  {
-    id: 'shard-of-glory',
-    label: 'Shard of Glory',
-    group: 'crafting',
-    source: 'PvP reward tracks',
-    // Essences 250, Mist Diamond 250, Mist-Enhanced Orichalcum 250, Jar 1,000, Skirmishing 250, Gift of Glory 250.
-    check: itemAmount(2250, [
-      [SHARED_ITEM.shardOfGlory],
-      [SHARED_ITEM.giftOfGlory, 250],
-      [SHARED_ITEM.giftOfTheMists, 250],
-      [TRANSCENDENCE_ITEM.vialOfSalt, 250],
-      [TRANSCENDENCE_ITEM.mistDiamond, 250],
-      [TRANSCENDENCE_ITEM.mistEnhancedOrichalcum, 250],
-      [TRANSCENDENCE_ITEM.saltForgedMistDiamond, 750],
-      [TRANSCENDENCE_ITEM.giftOfCompetitiveDedication, 1000],
-      [TRANSCENDENCE_ITEM.giftOfTheChampion, 2000],
-      [TRANSCENDENCE_ITEM.giftOfSkirmishing, 250]
-    ])
-  },
+  // Essences 250, Mist Diamond 250, Mist-Enhanced Orichalcum 250, Jar 1,000, Skirmishing 250, Gift of Glory 250.
+  material('shard-of-glory', itemAmount(2250, [
+    [SHARED_ITEM.shardOfGlory],
+    [SHARED_ITEM.giftOfGlory, 250],
+    [SHARED_ITEM.giftOfTheMists, 250],
+    [TRANSCENDENCE_ITEM.vialOfSalt, 250],
+    [TRANSCENDENCE_ITEM.mistDiamond, 250],
+    [TRANSCENDENCE_ITEM.mistEnhancedOrichalcum, 250],
+    [TRANSCENDENCE_ITEM.saltForgedMistDiamond, 750],
+    [TRANSCENDENCE_ITEM.giftOfCompetitiveDedication, 1000],
+    [TRANSCENDENCE_ITEM.giftOfTheChampion, 2000],
+    [TRANSCENDENCE_ITEM.giftOfSkirmishing, 250]
+  ])),
   {
     id: 'ascended-shard-of-glory',
     label: 'Ascended Shards of Glory',
@@ -111,27 +106,15 @@ const MATERIALS: readonly MaterialTarget[] = [
     amount: 4,
     containers: [TRANSCENDENCE_ITEM.perfectMistCore, TRANSCENDENCE_ITEM.giftOfSkirmishing]
   }),
-  {
-    id: 'gift-of-battle',
-    label: 'Gift of Battle',
-    group: 'crafting',
-    source: 'WvW reward track',
-    check: itemAmount(1, [[SHARED_ITEM.giftOfBattle], [SHARED_ITEM.giftOfTheMists], ...CHAMPION])
-  },
-  {
-    id: 'spirit-shard',
-    label: 'Spirit Shard',
-    group: 'wallet',
-    source: 'Wallet',
-    // Glob of Condensed Spirit Energy 100 + two Augur's Stones at 20.
-    check: currencyAmount(140, CURRENCY.spiritShard, [
-      [SHARED_ITEM.globOfCondensedSpiritEnergy, 100],
-      [TRANSCENDENCE_ITEM.giftOfCompetitiveDedication, 100],
-      [TRANSCENDENCE_ITEM.giftOfTheChampion, 100],
-      [SHARED_ITEM.visionCrystal, 20],
-      [TRANSCENDENCE_ITEM.giftOfSkirmishing, 40]
-    ])
-  }
+  material('gift-of-battle', itemAmount(1, [[SHARED_ITEM.giftOfBattle], [SHARED_ITEM.giftOfTheMists], ...CHAMPION])),
+  // Glob of Condensed Spirit Energy 100 + two Augur's Stones at 20.
+  material('spirit-shard', currencyAmount(140, CURRENCY.spiritShard, [
+    [SHARED_ITEM.globOfCondensedSpiritEnergy, 100],
+    [TRANSCENDENCE_ITEM.giftOfCompetitiveDedication, 100],
+    [TRANSCENDENCE_ITEM.giftOfTheChampion, 100],
+    [SHARED_ITEM.visionCrystal, 20],
+    [TRANSCENDENCE_ITEM.giftOfSkirmishing, 40]
+  ]))
 ]
 
 export const TRANSCENDENCE: LegendaryTrinket = {
@@ -274,11 +257,7 @@ export const TRANSCENDENCE: LegendaryTrinket = {
       ]
     },
     mysticTributePhase('transcendence'),
-    {
-      id: 'craft',
-      title: 'Craft',
-      steps: [forgeStep('transcendence', 'Forge Transcendence in the Mystic Forge', 'Transcendence')]
-    }
+    craftPhase('transcendence', 'Transcendence')
   ],
   materials: MATERIALS
 }

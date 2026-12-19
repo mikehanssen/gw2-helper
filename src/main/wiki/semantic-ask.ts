@@ -1,8 +1,9 @@
 import { z } from 'zod'
 import { WIKI_ORIGIN } from '@shared/wiki.ts'
-import { DEFAULT_USER_AGENT } from '@main/wiki/wiki-content-service.ts'
+import { DEFAULT_REQUEST_TIMEOUT_MS, DEFAULT_USER_AGENT } from '@main/http/defaults.ts'
+import { fetchJson } from '@main/http/fetch-json.ts'
 
-const DEFAULT_TIMEOUT_MS = 10_000
+const DEFAULT_TIMEOUT_MS = DEFAULT_REQUEST_TIMEOUT_MS
 /** Semantic MediaWiki's maximum page size. */
 const PAGE_SIZE = 500
 /** Guards against a wiki that keeps answering with a continue offset. */
@@ -43,18 +44,13 @@ export function buildAskUrl(query: string, offset: number): string {
   return `${WIKI_ORIGIN}/api.php?${params.toString()}`
 }
 
-async function fetchJson(fetchImpl: typeof fetch, url: string, timeoutMs: number): Promise<unknown> {
-  let response: Response
-  try {
-    response = await fetchImpl(url, {
-      headers: { 'User-Agent': DEFAULT_USER_AGENT },
-      signal: AbortSignal.timeout(timeoutMs)
-    })
-  } catch {
-    throw new WikiAskError('Could not reach the Guild Wars 2 wiki.')
-  }
-  if (!response.ok) throw new WikiAskError(`The wiki returned an error (HTTP ${response.status}).`)
-  return response.json().catch(() => null)
+function fetchAskJson(fetchImpl: typeof fetch, url: string, timeoutMs: number): Promise<unknown> {
+  return fetchJson(fetchImpl, url, {
+    headers: { 'User-Agent': DEFAULT_USER_AGENT },
+    timeoutMs,
+    networkError: () => new WikiAskError('Could not reach the Guild Wars 2 wiki.'),
+    statusError: (status) => new WikiAskError(`The wiki returned an error (HTTP ${status}).`)
+  })
 }
 
 /**
@@ -71,7 +67,7 @@ export async function askAll<T extends z.ZodType>(
   const results: AskResult<z.infer<T>>[] = []
   let offset: number | undefined = 0
   for (let page = 0; page < MAX_PAGES && offset !== undefined; page++) {
-    const parsed = schema.safeParse(await fetchJson(fetchImpl, buildAskUrl(query, offset), timeoutMs))
+    const parsed = schema.safeParse(await fetchAskJson(fetchImpl, buildAskUrl(query, offset), timeoutMs))
     if (!parsed.success) throw new WikiAskError('Unexpected response from the wiki.')
     const entries = Object.entries(parsed.data.query.results) as [string, { printouts: z.infer<T> }][]
     results.push(...entries.map(([title, result]) => ({ title, printouts: result.printouts })))

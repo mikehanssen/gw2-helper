@@ -1,9 +1,9 @@
-import { MANUAL, currencyAmount, itemAmount } from '@shared/legendary/check-builders.ts'
+import { achievementCheck, currencyAmount, itemAmount, MANUAL } from '@shared/legendary/check-builders.ts'
 import { ITEM } from '@shared/legendary/gw2-ids.ts'
 import {
   bloodstoneShardStep,
   condensedT6Materials,
-  forgeStep,
+  craftPhase,
   itemMaterial,
   scaled,
   spiritShardMaterial
@@ -19,6 +19,7 @@ import {
 } from '@shared/legendary/trinkets/trinket-ids.ts'
 import { RADIANCE_OF_THE_SUN_GOD_ITEMS } from '@shared/legendary/trinkets/endless-summer-collections.ts'
 import type { LegendaryTrinket, MaterialTarget } from '@shared/legendary/tracker-types.ts'
+import { material } from '@shared/legendary/materials/registry.ts'
 
 const RAYS: Containers = [[ES.giftOfRays]]
 const SUN: Containers = [[ES.giftOfTheSun], ...RAYS]
@@ -135,13 +136,7 @@ const MATERIALS: readonly MaterialTarget[] = [
     containers: [ES.giftOfInfusedGems, ES.giftOfRays]
   }),
   spiritShardMaterial(1, GEMS),
-  {
-    id: 'mystic-clover',
-    label: 'Mystic Clover',
-    group: 'crafting',
-    source: 'Mystic Forge',
-    check: itemAmount(10, [[ITEM.mysticClover], [ES.purifiedRiftEssence, 1], [ES.giftOfRays, 10]])
-  },
+  material('mystic-clover', itemAmount(10, [[ITEM.mysticClover], [ES.purifiedRiftEssence, 1], [ES.giftOfRays, 10]])),
   {
     id: 'glob-of-ectoplasm',
     label: 'Glob of Ectoplasm',
@@ -202,19 +197,13 @@ const MATERIALS: readonly MaterialTarget[] = [
     source: 'Starlit Weald',
     check: currencyAmount(500, TRINKET_CURRENCY.antiquatedDucat, scaled(PEOPLE, 500))
   },
-  {
-    id: 'karma',
-    label: 'Karma',
-    group: 'wallet',
-    source: 'Wallet',
-    // 300,000 each for the Concentrated Chromatic Sap and the Patron of the Magical Arts Plaque.
-    check: currencyAmount(600_000, TRINKET_CURRENCY.karma, [
-      [ES.concentratedChromaticSap, 300_000],
-      [ES.giftOfTheSurvivors, 300_000],
-      [ES.patronOfTheMagicalArtsPlaque, 300_000],
-      [ES.giftOfThePeople, 300_000]
-    ])
-  }
+  // 300,000 each for the Concentrated Chromatic Sap and the Patron of the Magical Arts Plaque.
+  material('karma', currencyAmount(600_000, TRINKET_CURRENCY.karma, [
+    [ES.concentratedChromaticSap, 300_000],
+    [ES.giftOfTheSurvivors, 300_000],
+    [ES.patronOfTheMagicalArtsPlaque, 300_000],
+    [ES.giftOfThePeople, 300_000]
+  ]))
 ]
 
 export const ENDLESS_SUMMER: LegendaryTrinket = {
@@ -372,7 +361,7 @@ export const ENDLESS_SUMMER: LegendaryTrinket = {
           id: 'endless-summer.survivors.mastery',
           label: 'Shipwreck Strand Mastery',
           detail: "36 map achievements; tier 4 rewards the Survivor's Enchanted Compass.",
-          check: { kind: 'achievement', ids: [TRINKET_ACHIEVEMENT.shipwreckStrandMastery] },
+          check: achievementCheck(TRINKET_ACHIEVEMENT.shipwreckStrandMastery),
           wikiPath: 'Shipwreck_Strand_Mastery'
         },
         {
@@ -405,7 +394,7 @@ export const ENDLESS_SUMMER: LegendaryTrinket = {
           id: 'endless-summer.people.mastery',
           label: 'Starlit Weald Mastery',
           detail: '36 map achievements; tier 4 rewards the Seer Wreath of Service.',
-          check: { kind: 'achievement', ids: [TRINKET_ACHIEVEMENT.starlitWealdMastery] },
+          check: achievementCheck(TRINKET_ACHIEVEMENT.starlitWealdMastery),
           wikiPath: 'Starlit_Weald_Mastery'
         },
         {
@@ -432,7 +421,7 @@ export const ENDLESS_SUMMER: LegendaryTrinket = {
           id: 'endless-summer.hylek.collection',
           label: 'Radiance of the Sun God',
           detail: 'Twenty hylek visits across Tyria, starting with Shaman Palak in Shipwreck Strand → Gift of the Hylek.',
-          check: { kind: 'achievement', ids: [TRINKET_ACHIEVEMENT.radianceOfTheSunGod] },
+          check: achievementCheck(TRINKET_ACHIEVEMENT.radianceOfTheSunGod),
           wikiPath: 'Radiance_of_the_Sun_God',
           subSteps: RADIANCE_OF_THE_SUN_GOD_ITEMS,
           etaResource: 'collection-item'
@@ -445,11 +434,7 @@ export const ENDLESS_SUMMER: LegendaryTrinket = {
         }
       ]
     },
-    {
-      id: 'craft',
-      title: 'Craft',
-      steps: [forgeStep('endless-summer', 'Forge Endless Summer in the Mystic Forge', 'Endless_Summer')]
-    }
+    craftPhase('endless-summer', 'Endless Summer')
   ],
   materials: MATERIALS
 }

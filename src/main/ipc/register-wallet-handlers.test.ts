@@ -7,14 +7,9 @@ import { registerWalletHandlers } from '@main/ipc/register-wallet-handlers.ts'
 import type { WalletService } from '@main/wallet/wallet-service.ts'
 import type { WalletSessionService } from '@main/wallet/wallet-session-service.ts'
 import { buildGw2Account } from '@main/test-fixtures.ts'
+import { ipcHandlers as handlers } from '@main/test-ipc.ts'
 
-type Handler = (event: IpcMainInvokeEvent, input: unknown) => Promise<IpcResult<unknown>>
-
-const handlers = vi.hoisted(() => new Map<string, Handler>())
-
-vi.mock('electron', () => ({
-  ipcMain: { handle: (channel: string, handler: Handler) => handlers.set(channel, handler) }
-}))
+vi.mock('electron', async () => (await import('@main/test-ipc.ts')).electronMock)
 
 const ACCOUNT_ID = buildGw2Account().id
 

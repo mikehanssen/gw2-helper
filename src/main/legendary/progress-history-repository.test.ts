@@ -1,9 +1,8 @@
-import { mkdtemp, rm } from 'node:fs/promises'
-import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import type { ProgressSnapshot } from '@shared/legendary/tracker-types.ts'
 import { createFileProgressHistoryRepository } from '@main/legendary/progress-history-repository.ts'
+import { createTempDirectory, removeTempDirectory } from '@main/test-fixtures.ts'
 
 function buildSnapshot(fetchedAt: string, insight = 0): ProgressSnapshot {
   return {
@@ -24,12 +23,12 @@ describe('createFileProgressHistoryRepository', () => {
   let filePath: string
 
   beforeEach(async () => {
-    directory = await mkdtemp(join(tmpdir(), 'gw-helper-test-'))
+    directory = await createTempDirectory()
     filePath = join(directory, 'progress-history.json')
   })
 
   afterEach(async () => {
-    await rm(directory, { recursive: true, force: true })
+    await removeTempDirectory(directory)
   })
 
   it('test_record_sameDayTwice_keepsLatestOnly', async () => {

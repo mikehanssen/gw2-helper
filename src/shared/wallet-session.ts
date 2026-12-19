@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { idCountsSchema } from '@shared/schemas.ts'
 import { itemChangesSchema, itemSnapshotSchema } from '@shared/item-session.ts'
 import type { ItemChanges } from '@shared/item-session.ts'
 import { COIN_CURRENCY_ID } from '@shared/wallet.ts'
@@ -10,7 +11,7 @@ export const MAX_WALLET_SESSIONS = 50
 export const walletSessionIdSchema = z.string().min(1).max(100)
 
 /** Balance per currency ID (object keys are strings in JSON). */
-export const walletBalancesSchema = z.record(z.string(), z.number().int().nonnegative())
+export const walletBalancesSchema = idCountsSchema
 
 export const walletChangeSchema = z.object({
   id: z.number().int(),

@@ -1,5 +1,6 @@
 import { ACHIEVEMENT } from '@shared/legendary/gw2-ids.ts'
 import type { ProgressSnapshot } from '@shared/legendary/tracker-types.ts'
+import { achievementEntry } from '@shared/legendary/snapshot-access.ts'
 
 /**
  * Raid encounters that hold an Envoy Armor I or II collection objective. `encounterId` is the event ID
@@ -130,11 +131,11 @@ export interface EnvoyRaidBossRow {
 }
 
 function isCollectionDone(snapshot: ProgressSnapshot, collection: EnvoyRaidBoss['collection']): boolean {
-  return snapshot.achievements[String(ACHIEVEMENT_BY_COLLECTION[collection])]?.done === true
+  return achievementEntry(snapshot, ACHIEVEMENT_BY_COLLECTION[collection])?.done === true
 }
 
 function isObjectiveDone(snapshot: ProgressSnapshot, boss: EnvoyRaidBoss): boolean {
-  const entry = snapshot.achievements[String(ACHIEVEMENT_BY_COLLECTION[boss.collection])]
+  const entry = achievementEntry(snapshot, ACHIEVEMENT_BY_COLLECTION[boss.collection])
   if (!entry) return false
   const bits = new Set(entry.bits)
   return entry.done || boss.bits.every((bit) => bits.has(bit))

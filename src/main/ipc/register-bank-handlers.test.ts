@@ -4,14 +4,9 @@ import { IPC_CHANNELS } from '@shared/ipc.ts'
 import type { IpcResult } from '@shared/ipc.ts'
 import type { BankService } from '@main/bank/bank-service.ts'
 import { registerBankHandlers } from '@main/ipc/register-bank-handlers.ts'
+import { ipcHandlers as handlers } from '@main/test-ipc.ts'
 
-type Handler = (event: IpcMainInvokeEvent, input: unknown) => Promise<IpcResult<unknown>>
-
-const handlers = vi.hoisted(() => new Map<string, Handler>())
-
-vi.mock('electron', () => ({
-  ipcMain: { handle: (channel: string, handler: Handler) => handlers.set(channel, handler) }
-}))
+vi.mock('electron', async () => (await import('@main/test-ipc.ts')).electronMock)
 
 const CONTENTS = { fetchedAt: '2026-12-01T12:00:00.000Z', tabs: [] }
 

@@ -1,4 +1,4 @@
-import { MANUAL } from '@shared/legendary/check-builders.ts'
+import { achievementCheck, MANUAL } from '@shared/legendary/check-builders.ts'
 import { forgeStep } from '@shared/legendary/trinkets/shared-gifts.ts'
 import { RETURN_TO_ACHIEVEMENTS, TRINKET_ACHIEVEMENT, TRINKET_ITEM } from '@shared/legendary/trinkets/trinket-ids.ts'
 import type { LegendaryTrinket, Phase, Step } from '@shared/legendary/tracker-types.ts'
@@ -16,7 +16,7 @@ function returnStep(entry: Readonly<{ name: string; id: number }>): Step {
   return {
     id: `prismatic-champions-regalia.return.${slug}`,
     label: `Return to ${entry.name}`,
-    check: { kind: 'achievement', ids: [entry.id] }
+    check: achievementCheck(entry.id)
   }
 }
 
@@ -65,13 +65,13 @@ export const PRISMATIC_CHAMPIONS_REGALIA: LegendaryTrinket = {
           detail:
             'Return to Research → Studying Scarlet → Peer Review → Parallel Analysis → End Conjecture, then visit ' +
             'Taimi and Gorrik at the Eye of the North.',
-          check: { kind: 'achievement', ids: [TRINKET_ACHIEVEMENT.endConjecture] },
+          check: achievementCheck(TRINKET_ACHIEVEMENT.endConjecture),
           wikiPath: 'End_Conjecture'
         },
         {
           id: 'prismatic-champions-regalia.finale.seasons',
           label: 'Seasons of the Dragons (24 / 24)',
-          check: { kind: 'achievement', ids: [TRINKET_ACHIEVEMENT.seasonsOfTheDragons] },
+          check: achievementCheck(TRINKET_ACHIEVEMENT.seasonsOfTheDragons),
           wikiPath: 'Seasons_of_the_Dragons'
         },
         forgeStep(

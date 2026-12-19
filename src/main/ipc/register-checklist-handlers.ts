@@ -3,7 +3,7 @@ import { CHECKLIST_ITEMS, checklistIdSchema } from '@shared/dashboard-checklists
 import { IPC_CHANNELS } from '@shared/ipc.ts'
 import type { AccountService } from '@main/accounts/account-service.ts'
 import type { ChecklistRepository } from '@main/dashboard/checklist-repository.ts'
-import { assertAccountExists } from '@main/ipc/assert-account-exists.ts'
+import { handleAccountWrite } from '@main/ipc/account-handlers.ts'
 import { createHandlerRegistrar } from '@main/ipc/create-handler-registrar.ts'
 import { accountIdInputSchema } from '@main/ipc/input-schemas.ts'
 import type { SenderValidator } from '@main/ipc/trusted-sender.ts'
@@ -30,9 +30,13 @@ export function registerChecklistHandlers(
     return checklistRepository.findByAccountId(accountId, checklistId)
   })
 
-  handle(IPC_CHANNELS.dashboardSetChecklistItemDone, 'set checklist item done', async (input) => {
-    const { accountId, ...change } = setDoneInputSchema.parse(input)
-    await assertAccountExists(accountService, accountId)
-    return checklistRepository.setDone(accountId, change)
-  })
+  handleAccountWrite(
+    handle,
+    accountService,
+    IPC_CHANNELS.dashboardSetChecklistItemDone,
+    'set checklist item done',
+    setDoneInputSchema,
+    async ({ accountId, ...change }) =>
+      checklistRepository.setDone(accountId, change)
+  )
 }

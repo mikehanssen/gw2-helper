@@ -2,7 +2,7 @@ import { z } from 'zod'
 import { IPC_CHANNELS } from '@shared/ipc.ts'
 import { walletSessionIdSchema } from '@shared/wallet-session.ts'
 import type { AccountService } from '@main/accounts/account-service.ts'
-import { assertAccountExists } from '@main/ipc/assert-account-exists.ts'
+import { handleAccountId, handleAccountRead, handleAccountWrite } from '@main/ipc/account-handlers.ts'
 import { createHandlerRegistrar } from '@main/ipc/create-handler-registrar.ts'
 import { accountIdInputSchema, accountReadInputSchema } from '@main/ipc/input-schemas.ts'
 import type { SenderValidator } from '@main/ipc/trusted-sender.ts'
@@ -23,42 +23,61 @@ export function registerWalletHandlers(
 ): void {
   const handle = createHandlerRegistrar(isTrustedSender)
 
-  handle(IPC_CHANNELS.walletOverview, 'wallet overview', (input) => {
-    const { accountId, force } = accountReadInputSchema.parse(input)
-    return walletService.getOverview(accountId, { force })
-  })
-
-  handle(IPC_CHANNELS.walletSessions, 'wallet sessions', (input) =>
-    walletSessionService.get(accountIdInputSchema.parse(input))
+  handleAccountRead(handle, IPC_CHANNELS.walletOverview, 'wallet overview', (accountId, options) =>
+    walletService.getOverview(accountId, options)
   )
 
-  handle(IPC_CHANNELS.walletSessionStart, 'start wallet session', async (input) => {
-    const accountId = accountIdInputSchema.parse(input)
-    await assertAccountExists(accountService, accountId)
-    return walletSessionService.start(accountId)
-  })
+  handleAccountId(handle, IPC_CHANNELS.walletSessions, 'wallet sessions', (accountId) =>
+    walletSessionService.get(accountId)
+  )
 
-  handle(IPC_CHANNELS.walletSessionPreview, 'wallet session preview', async (input) => {
-    const { accountId, force } = accountReadInputSchema.parse(input)
-    await assertAccountExists(accountService, accountId)
-    return walletSessionService.preview(accountId, { force })
-  })
+  handleAccountWrite(
+    handle,
+    accountService,
+    IPC_CHANNELS.walletSessionStart,
+    'start wallet session',
+    accountIdInputSchema,
+    async (accountId) =>
+      walletSessionService.start(accountId)
+  )
 
-  handle(IPC_CHANNELS.walletSessionStop, 'stop wallet session', async (input) => {
-    const accountId = accountIdInputSchema.parse(input)
-    await assertAccountExists(accountService, accountId)
-    return walletSessionService.stop(accountId)
-  })
+  handleAccountWrite(
+    handle,
+    accountService,
+    IPC_CHANNELS.walletSessionPreview,
+    'wallet session preview',
+    accountReadInputSchema,
+    async ({ accountId, force }) =>
+      walletSessionService.preview(accountId, { force })
+  )
 
-  handle(IPC_CHANNELS.walletSessionDiscard, 'discard wallet session', async (input) => {
-    const accountId = accountIdInputSchema.parse(input)
-    await assertAccountExists(accountService, accountId)
-    return walletSessionService.discard(accountId)
-  })
+  handleAccountWrite(
+    handle,
+    accountService,
+    IPC_CHANNELS.walletSessionStop,
+    'stop wallet session',
+    accountIdInputSchema,
+    async (accountId) =>
+      walletSessionService.stop(accountId)
+  )
 
-  handle(IPC_CHANNELS.walletSessionRemove, 'remove wallet session', async (input) => {
-    const { accountId, sessionId } = removeSessionInputSchema.parse(input)
-    await assertAccountExists(accountService, accountId)
-    return walletSessionService.remove(accountId, sessionId)
-  })
+  handleAccountWrite(
+    handle,
+    accountService,
+    IPC_CHANNELS.walletSessionDiscard,
+    'discard wallet session',
+    accountIdInputSchema,
+    async (accountId) =>
+      walletSessionService.discard(accountId)
+  )
+
+  handleAccountWrite(
+    handle,
+    accountService,
+    IPC_CHANNELS.walletSessionRemove,
+    'remove wallet session',
+    removeSessionInputSchema,
+    async ({ accountId, sessionId }) =>
+      walletSessionService.remove(accountId, sessionId)
+  )
 }

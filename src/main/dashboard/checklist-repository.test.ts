@@ -1,8 +1,7 @@
-import { mkdtemp, rm } from 'node:fs/promises'
-import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { createFileChecklistRepository } from '@main/dashboard/checklist-repository.ts'
+import { createTempDirectory, removeTempDirectory } from '@main/test-fixtures.ts'
 
 const WEDNESDAY = new Date('2026-12-09T12:00:00.000Z')
 const THURSDAY = new Date('2026-12-10T12:00:00.000Z')
@@ -13,12 +12,12 @@ describe('createFileChecklistRepository', () => {
   let filePath: string
 
   beforeEach(async () => {
-    directory = await mkdtemp(join(tmpdir(), 'gw-helper-test-'))
+    directory = await createTempDirectory()
     filePath = join(directory, 'dashboard-checklists.json')
   })
 
   afterEach(async () => {
-    await rm(directory, { recursive: true, force: true })
+    await removeTempDirectory(directory)
   })
 
   it('test_findByAccountId_unknownAccount_returnsEmptyPeriod', async () => {

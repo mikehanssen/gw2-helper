@@ -4,14 +4,9 @@ import { IPC_CHANNELS } from '@shared/ipc.ts'
 import type { IpcResult } from '@shared/ipc.ts'
 import { registerMaterialsHandlers } from '@main/ipc/register-materials-handlers.ts'
 import type { MaterialStorageService } from '@main/materials/material-storage-service.ts'
+import { ipcHandlers as handlers } from '@main/test-ipc.ts'
 
-type Handler = (event: IpcMainInvokeEvent, input: unknown) => Promise<IpcResult<unknown>>
-
-const handlers = vi.hoisted(() => new Map<string, Handler>())
-
-vi.mock('electron', () => ({
-  ipcMain: { handle: (channel: string, handler: Handler) => handlers.set(channel, handler) }
-}))
+vi.mock('electron', async () => (await import('@main/test-ipc.ts')).electronMock)
 
 const STORAGE = { fetchedAt: '2026-11-30T12:00:00.000Z', categories: [] }
 

@@ -1,21 +1,20 @@
-import { mkdtemp, readFile, readdir, rm, stat, writeFile } from 'node:fs/promises'
-import { tmpdir } from 'node:os'
+import { readFile, readdir, stat, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { AccountNotFoundError, createFileAccountRepository } from '@main/accounts/account-repository.ts'
-import { buildStoredAccount } from '@main/test-fixtures.ts'
+import { buildStoredAccount, createTempDirectory, removeTempDirectory } from '@main/test-fixtures.ts'
 
 describe('createFileAccountRepository', () => {
   let directory: string
   let filePath: string
 
   beforeEach(async () => {
-    directory = await mkdtemp(join(tmpdir(), 'gw-helper-test-'))
+    directory = await createTempDirectory()
     filePath = join(directory, 'nested', 'accounts.json')
   })
 
   afterEach(async () => {
-    await rm(directory, { recursive: true, force: true })
+    await removeTempDirectory(directory)
   })
 
   it('test_findAll_missingFile_returnsEmpty', async () => {

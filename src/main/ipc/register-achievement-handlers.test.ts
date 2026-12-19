@@ -8,14 +8,9 @@ import type { AchievementService } from '@main/achievements/achievement-service.
 import type { TrackedAchievementsRepository } from '@main/achievements/tracked-achievements-repository.ts'
 import { registerAchievementHandlers } from '@main/ipc/register-achievement-handlers.ts'
 import { buildGw2Account } from '@main/test-fixtures.ts'
+import { ipcHandlers as handlers } from '@main/test-ipc.ts'
 
-type Handler = (event: IpcMainInvokeEvent, input: unknown) => Promise<IpcResult<unknown>>
-
-const handlers = vi.hoisted(() => new Map<string, Handler>())
-
-vi.mock('electron', () => ({
-  ipcMain: { handle: (channel: string, handler: Handler) => handlers.set(channel, handler) }
-}))
+vi.mock('electron', async () => (await import('@main/test-ipc.ts')).electronMock)
 
 const ACCOUNT_ID = buildGw2Account().id
 

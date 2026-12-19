@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import { withMapCompleted } from '@shared/map-completion-maps.ts'
+import { deleteAccountEntry } from '@main/storage/account-value-repository.ts'
 import { createJsonFileStore } from '@main/storage/json-file-store.ts'
 
 const STORE_VERSION = 1
@@ -45,11 +46,6 @@ export function createFileMapCompletionRepository(filePath: string): MapCompleti
         return next
       }),
 
-    delete: (accountId) =>
-      store.exclusive(async (file, save) => {
-        if (!(accountId in file.accounts)) return
-        const { [accountId]: _removed, ...remaining } = file.accounts
-        await save({ ...file, accounts: remaining })
-      })
+    delete: (accountId) => deleteAccountEntry(store, accountId)
   }
 }

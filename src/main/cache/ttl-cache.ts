@@ -33,3 +33,14 @@ export function createTtlCache<K, V>({ ttlMs, now, notAfter }: Readonly<TtlCache
     }
   }
 }
+
+export interface TtlValue<V> {
+  /** The cached value while fresh; otherwise (or with `force`) runs `load` and caches its result. Failures are not cached. */
+  getOrLoad: (load: () => Promise<V>, options?: Readonly<{ force?: boolean }>) => Promise<V>
+}
+
+/** A single-value `TtlCache`, for data that is not keyed by account. */
+export function createTtlValue<V>(options: Readonly<TtlCacheOptions>): TtlValue<V> {
+  const cache = createTtlCache<'value', V>(options)
+  return { getOrLoad: (load, loadOptions) => cache.getOrLoad('value', load, loadOptions) }
+}

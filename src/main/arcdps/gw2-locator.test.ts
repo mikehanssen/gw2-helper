@@ -1,9 +1,9 @@
-import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises'
-import { tmpdir } from 'node:os'
+import { mkdir, rm, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createGameProcessProbe } from '@main/arcdps/game-process.ts'
 import { findArcdpsDll, findBottleDocumentsDir, locateGw2Dir, toBottlePath } from '@main/arcdps/gw2-locator.ts'
+import { createTempDirectory } from '@main/test-fixtures.ts'
 
 describe('gw2-locator', () => {
   let homeDir: string
@@ -14,7 +14,7 @@ describe('gw2-locator', () => {
   }
 
   beforeEach(async () => {
-    homeDir = await mkdtemp(join(tmpdir(), 'gw-helper-test-'))
+    homeDir = await createTempDirectory()
   })
 
   afterEach(async () => {

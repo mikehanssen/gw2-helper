@@ -1,10 +1,10 @@
 import { PROVISIONER_ITEM_IDS, PROVISIONER_MERCHANTS, cheapestProvisionerTokens } from '@shared/provisioner-tokens.ts'
 import type { ProvisionerItem, ProvisionerTokens } from '@shared/provisioner-tokens.ts'
-import { createTtlCache } from '@main/cache/ttl-cache.ts'
+import { createTtlValue } from '@main/cache/ttl-cache.ts'
 import type { Gw2Client } from '@main/gw2/gw2-client.ts'
+import { TRADING_POST_TTL_MS } from '@main/cache/ttl-presets.ts'
 
-/** Trading Post prices move slowly enough for a ~15 minute cache. */
-const DEFAULT_PRICE_TTL_MS = 15 * 60 * 1000
+const DEFAULT_PRICE_TTL_MS = TRADING_POST_TTL_MS
 
 export interface ProvisionerTokensService {
   /** Each weekly provisioner tab's cheapest token by instant-buy price. `force` bypasses the price cache. */
@@ -23,11 +23,11 @@ export function createProvisionerTokensService({
   now = () => new Date()
 }: Readonly<ProvisionerTokensServiceDeps>): ProvisionerTokensService {
   // Names and icons don't change, so they are loaded once per run.
-  const itemCache = createTtlCache<'all', ReadonlyMap<number, ProvisionerItem>>({ ttlMs: Infinity, now })
-  const tokenCache = createTtlCache<'all', ProvisionerTokens>({ ttlMs: priceTtlMs, now })
+  const itemCache = createTtlValue<ReadonlyMap<number, ProvisionerItem>>({ ttlMs: Infinity, now })
+  const tokenCache = createTtlValue<ProvisionerTokens>({ ttlMs: priceTtlMs, now })
 
   function getItems(): Promise<ReadonlyMap<number, ProvisionerItem>> {
-    return itemCache.getOrLoad('all', async () => {
+    return itemCache.getOrLoad(async () => {
       const items = await gw2Client.getItems(PROVISIONER_ITEM_IDS)
       return new Map(items.map((item) => [item.id, { name: item.name, icon: item.icon ?? null, rarity: item.rarity ?? null }]))
     })
@@ -40,6 +40,6 @@ export function createProvisionerTokensService({
   }
 
   return {
-    getTokens: (options) => tokenCache.getOrLoad('all', build, options)
+    getTokens: (options) => tokenCache.getOrLoad(build, options)
   }
 }

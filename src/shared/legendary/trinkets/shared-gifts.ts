@@ -3,6 +3,8 @@ import type { SourceTuple } from '@shared/legendary/check-builders.ts'
 import { CURRENCY, ITEM } from '@shared/legendary/gw2-ids.ts'
 import { SHARED_ITEM, TRIBUTE_ITEM, TRINKET_RECIPE } from '@shared/legendary/trinkets/trinket-ids.ts'
 import type { MaterialTarget, Phase, Step, TrinketId } from '@shared/legendary/tracker-types.ts'
+import { T6_FAMILIES } from '@shared/legendary/materials/t6.ts'
+import { material } from '@shared/legendary/materials/registry.ts'
 
 /** Crafted items that already consumed an input, as `[itemId, inputs per item]`, so owning them counts toward it. */
 export type Containers = readonly SourceTuple[]
@@ -57,35 +59,6 @@ export function mysticTributePhase(goalId: TrinketId): Phase {
   }
 }
 
-const T6_FAMILIES = [
-  { id: 'vicious-fang', label: 'Vicious Fang', raw: ITEM.viciousFang, gift: TRIBUTE_ITEM.giftOfFangs, condensed: 'might' },
-  { id: 'armored-scale', label: 'Armored Scale', raw: ITEM.armoredScale, gift: TRIBUTE_ITEM.giftOfScales, condensed: 'might' },
-  { id: 'vicious-claw', label: 'Vicious Claw', raw: ITEM.viciousClaw, gift: TRIBUTE_ITEM.giftOfClaws, condensed: 'might' },
-  { id: 'ancient-bone', label: 'Ancient Bone', raw: ITEM.ancientBone, gift: TRIBUTE_ITEM.giftOfBones, condensed: 'might' },
-  {
-    id: 'vial-of-powerful-blood',
-    label: 'Vial of Powerful Blood',
-    raw: ITEM.vialOfPowerfulBlood,
-    gift: TRIBUTE_ITEM.giftOfBlood,
-    condensed: 'magic'
-  },
-  {
-    id: 'powerful-venom-sac',
-    label: 'Powerful Venom Sac',
-    raw: ITEM.powerfulVenomSac,
-    gift: TRIBUTE_ITEM.giftOfVenom,
-    condensed: 'magic'
-  },
-  { id: 'elaborate-totem', label: 'Elaborate Totem', raw: ITEM.elaborateTotem, gift: TRIBUTE_ITEM.giftOfTotems, condensed: 'magic' },
-  {
-    id: 'pile-of-crystalline-dust',
-    label: 'Pile of Crystalline Dust',
-    raw: ITEM.pileOfCrystallineDust,
-    gift: TRIBUTE_ITEM.giftOfDust,
-    condensed: 'magic'
-  }
-] as const
-
 /** Units of a T6 material inside one family gift or one condensed gift. */
 const T6_PER_GIFT = 100
 
@@ -111,13 +84,7 @@ export function condensedT6Materials(condensedEach: number, containers: Containe
 /** Clovers, coins and T6 materials for one Mystic Tribute. */
 export function mysticTributeMaterials(): MaterialTarget[] {
   return [
-    {
-      id: 'mystic-clover',
-      label: 'Mystic Clover',
-      group: 'crafting',
-      source: 'Mystic Forge',
-      check: itemAmount(77, [[ITEM.mysticClover], ...scaled(MYSTIC_TRIBUTE_CONTAINERS, 77)])
-    },
+    material('mystic-clover', itemAmount(77, [[ITEM.mysticClover], ...scaled(MYSTIC_TRIBUTE_CONTAINERS, 77)])),
     {
       id: 'mystic-coin',
       label: 'Mystic Coin',
@@ -183,17 +150,11 @@ export function giftOfTheMistsMaterials(
 ): MaterialTarget[] {
   const held: Containers = [[SHARED_ITEM.giftOfTheMists], ...containers]
   return [
-    {
-      id: 'shard-of-glory',
-      label: 'Shard of Glory',
-      group: 'crafting',
-      source: 'PvP reward tracks',
-      check: itemAmount(250 * count + (extra.shardOfGlory ?? 0), [
-        [SHARED_ITEM.shardOfGlory],
-        [SHARED_ITEM.giftOfGlory, 250],
-        ...scaled(held, 250)
-      ])
-    },
+    material('shard-of-glory', itemAmount(250 * count + (extra.shardOfGlory ?? 0), [
+      [SHARED_ITEM.shardOfGlory],
+      [SHARED_ITEM.giftOfGlory, 250],
+      ...scaled(held, 250)
+    ])),
     {
       id: 'memory-of-battle',
       label: 'Memory of Battle',
@@ -291,6 +252,15 @@ export function itemMaterial(spec: Readonly<ItemMaterialSpec>): MaterialTarget {
     group: spec.group,
     source: spec.source,
     check: itemAmount(spec.amount, [[spec.itemId], ...spec.containers.map((id) => [id, spec.amount] as const)])
+  }
+}
+
+/** The usual last phase: forge `name` in the Mystic Forge; its wiki page is the name with underscores. */
+export function craftPhase(goalId: TrinketId, name: string): Phase {
+  return {
+    id: 'craft',
+    title: 'Craft',
+    steps: [forgeStep(goalId, `Forge ${name} in the Mystic Forge`, name.replace(/ /g, '_'))]
   }
 }
 

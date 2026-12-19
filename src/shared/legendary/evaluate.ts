@@ -1,5 +1,6 @@
 import type { Check, LegendaryGoal, ProgressSnapshot, Slot, Source, Step, Weight } from '@shared/legendary/tracker-types.ts'
 import { CRAFTING_DISCIPLINE_BY_WEIGHT, PIECES_PER_SET, SLOTS } from '@shared/legendary/tracker-types.ts'
+import { achievementEntry, singleAchievementId } from '@shared/legendary/snapshot-access.ts'
 
 export type StepStatus = 'done' | 'in-progress' | 'todo' | 'info'
 
@@ -66,7 +67,7 @@ export function countCraftedPieces(
   snapshot: ProgressSnapshot | null,
   slots: readonly Slot[] = SLOTS
 ): number {
-  if (goal.kind === 'mount') return snapshot?.achievements[String(goal.unlockAchievementId)]?.done ? 1 : 0
+  if (goal.kind === 'mount') return achievementEntry(snapshot, goal.unlockAchievementId)?.done ? 1 : 0
   const owned = new Set(snapshot?.legendaries ?? [])
   if (goal.kind === 'trinket') return owned.has(goal.itemId) ? 1 : 0
   if (!weight) return 0
@@ -107,19 +108,19 @@ function evaluateAchievements(ids: readonly number[], snapshot: ProgressSnapshot
     if (entry.done) return { status: 'done', current: entry.max, target: entry.max, isManual: false }
     return progress(entry.current, entry.max)
   }
-  const doneCount = ids.filter((id) => snapshot.achievements[String(id)]?.done === true).length
+  const doneCount = ids.filter((id) => achievementEntry(snapshot, id)?.done === true).length
   return progress(doneCount, ids.length)
 }
 
 /** Done when the achievement is or the bit is reported. */
 export function isAchievementBitDone(id: number, bit: number, snapshot: ProgressSnapshot | null): boolean {
-  const entry = snapshot?.achievements[String(id)]
+  const entry = achievementEntry(snapshot, id)
   return entry !== undefined && (entry.done || entry.bits.includes(bit))
 }
 
 /** Chain bits complete in order, so `current` moving past a bit also marks it done. */
 function isChainBitDone(id: number, bit: number, snapshot: ProgressSnapshot | null): boolean {
-  const current = snapshot?.achievements[String(id)]?.current ?? 0
+  const current = achievementEntry(snapshot, id)?.current ?? 0
   return isAchievementBitDone(id, bit, snapshot) || current > bit
 }
 
@@ -172,8 +173,9 @@ export function evaluateStep(step: Step, context: Readonly<EvaluationContext>): 
 /** Completion per sub-step; a finished achievement counts every bit as done. */
 export function evaluateSubSteps(step: Step, snapshot: ProgressSnapshot | null): boolean[] {
   const subSteps = step.subSteps ?? []
-  if (step.check.kind !== 'achievement' || step.check.ids.length !== 1) return subSteps.map(() => false)
-  const entry = snapshot?.achievements[String(step.check.ids[0])]
+  const achievementId = singleAchievementId(step)
+  if (achievementId === null) return subSteps.map(() => false)
+  const entry = achievementEntry(snapshot, achievementId)
   const completedBits = new Set(entry?.bits ?? [])
   return subSteps.map((subStep) => entry?.done === true || completedBits.has(subStep.bit))
 }

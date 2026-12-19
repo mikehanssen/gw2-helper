@@ -1,3 +1,5 @@
+import { MINUTES_PER_DAY, MS_PER_DAY, MS_PER_MINUTE, startOfUtcDay } from '@shared/time.ts'
+
 /** A run of one segment: [segment id, duration in minutes]. */
 export type ScheduleStep = readonly [segmentId: number, minutes: number]
 
@@ -34,10 +36,6 @@ interface DayStep {
   endMinute: number
 }
 
-const MINUTES_PER_DAY = 24 * 60
-const MS_PER_MINUTE = 60_000
-const MS_PER_DAY = MINUTES_PER_DAY * MS_PER_MINUTE
-
 /** One UTC day of a meta's schedule, idle steps included. The last step is cut off at midnight. */
 export function daySchedule(meta: Readonly<EventMeta>): DayStep[] {
   const patternMinutes = meta.pattern.reduce((total, [, minutes]) => total + minutes, 0)
@@ -52,10 +50,6 @@ export function daySchedule(meta: Readonly<EventMeta>): DayStep[] {
   // An empty pattern would never fill the day; the partial alone has to cover it then.
   while (patternMinutes > 0 && minute < MINUTES_PER_DAY) meta.pattern.forEach(add)
   return steps
-}
-
-function startOfUtcDay(date: Date): number {
-  return Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate())
 }
 
 /** Non-idle occurrences of `meta` that overlap [from, to). */

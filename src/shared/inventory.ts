@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { itemRefSchema } from '@shared/schemas.ts'
 import { normalizeSearchText } from '@shared/search-text.ts'
 
 /** A cached index older than this is rebuilt on the next search. */
@@ -13,11 +14,7 @@ export const itemLocationSchema = z.object({
   count: z.number().int().positive()
 })
 
-export const inventoryEntrySchema = z.object({
-  itemId: z.number().int(),
-  name: z.string(),
-  icon: z.string().nullable(),
-  rarity: z.string().nullable(),
+export const inventoryEntrySchema = itemRefSchema.extend({
   total: z.number().int().nonnegative(),
   locations: z.array(itemLocationSchema)
 })

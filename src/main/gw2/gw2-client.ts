@@ -82,9 +82,11 @@ import type {
   WalletEntry,
   WizardsVaultProgress
 } from '@main/gw2/gw2-schemas.ts'
+import { DEFAULT_REQUEST_TIMEOUT_MS } from '@main/http/defaults.ts'
+import { chunk } from '@shared/collections.ts'
 
 const GW2_API_BASE_URL = 'https://api.guildwars2.com/v2'
-const REQUEST_TIMEOUT_MS = 10_000
+const REQUEST_TIMEOUT_MS = DEFAULT_REQUEST_TIMEOUT_MS
 const SCHEMA_VERSION = 'latest'
 /** Maximum IDs per request on bulk endpoints such as /v2/items. */
 const BULK_PAGE_SIZE = 200
@@ -236,14 +238,19 @@ function authorizedGet<T>(fetchImpl: typeof fetch, path: string, apiKey: string,
   return get(fetchImpl, path, apiKey, schema)
 }
 
-/** Bulk endpoints answer 404 "all ids provided are invalid" instead of an empty list (206 when only some are). */
-async function getPage<T>(fetchImpl: typeof fetch, path: string, page: readonly number[], schema: z.ZodType<T[]>): Promise<T[]> {
+/** Bulk-ID endpoints answer 404 "all ids provided are invalid" where an empty list is meant. */
+async function emptyOn404<T>(request: Promise<T[]>): Promise<T[]> {
   try {
-    return await get(fetchImpl, `${path}?ids=${page.join(',')}`, null, schema)
+    return await request
   } catch (error) {
     if (error instanceof Gw2ApiError && error.status === 404) return []
     throw error
   }
+}
+
+/** Bulk endpoints answer 404 "all ids provided are invalid" instead of an empty list (206 when only some are). */
+async function getPage<T>(fetchImpl: typeof fetch, path: string, page: readonly number[], schema: z.ZodType<T[]>): Promise<T[]> {
+  return emptyOn404(get(fetchImpl, `${path}?ids=${page.join(',')}`, null, schema))
 }
 
 /** Fetches a public bulk endpoint in pages of `BULK_PAGE_SIZE` IDs; no request when `ids` is empty. */
@@ -253,10 +260,7 @@ async function getPaged<T>(
   ids: readonly number[],
   schema: z.ZodType<T[]>
 ): Promise<T[]> {
-  const pages: number[][] = []
-  for (let start = 0; start < ids.length; start += BULK_PAGE_SIZE) {
-    pages.push(ids.slice(start, start + BULK_PAGE_SIZE))
-  }
+  const pages = chunk(ids, BULK_PAGE_SIZE)
   // A rolling pool instead of fixed batches: one slow page no longer stalls the next five.
   const results: T[][] = new Array<T[]>(pages.length)
   let next = 0
@@ -281,23 +285,17 @@ async function getAccountAchievementsByIds(
   ids: readonly number[]
 ): Promise<AccountAchievement[]> {
   if (ids.length === 0) return []
-  try {
-    return await authorizedGet(fetchImpl, `/account/achievements?ids=${ids.join(',')}`, apiKey, accountAchievementsSchema)
-  } catch (error) {
-    if (error instanceof Gw2ApiError && error.status === 404) return []
-    throw error
-  }
+  return emptyOn404(
+    authorizedGet(fetchImpl, `/account/achievements?ids=${ids.join(',')}`, apiKey, accountAchievementsSchema)
+  )
 }
 
 /** Answer IDs are strings (`7-54`), so they can't go through the numeric `getPaged`; a character has at most ~6. */
 async function getBackstoryAnswers(fetchImpl: typeof fetch, ids: readonly string[]): Promise<BackstoryAnswer[]> {
   if (ids.length === 0) return []
-  try {
-    return await get(fetchImpl, `/backstory/answers?ids=${ids.map(encodeURIComponent).join(',')}`, null, backstoryAnswersSchema)
-  } catch (error) {
-    if (error instanceof Gw2ApiError && error.status === 404) return []
-    throw error
-  }
+  return emptyOn404(
+    get(fetchImpl, `/backstory/answers?ids=${ids.map(encodeURIComponent).join(',')}`, null, backstoryAnswersSchema)
+  )
 }
 
 export function createGw2Client(fetchImpl: typeof fetch = fetch): Gw2Client {

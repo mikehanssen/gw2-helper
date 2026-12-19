@@ -1,17 +1,15 @@
 import type { MiniCost, MiniOverview, MiniSource } from '@shared/minis.ts'
-import { createTtlCache } from '@main/cache/ttl-cache.ts'
+import { createTtlCache, createTtlValue } from '@main/cache/ttl-cache.ts'
 import type { Gw2Client } from '@main/gw2/gw2-client.ts'
 import type { MiniDefinition } from '@main/gw2/gw2-schemas.ts'
 import { logger } from '@main/logger.ts'
 import type { MiniAcquisitionData } from '@main/minis/mini-acquisitions.ts'
 import { buildMiniCosts, costPriceItemIds } from '@main/minis/mini-costs.ts'
+import { ACCOUNT_DATA_TTL_MS, GAME_DEFINITIONS_TTL_MS, TRADING_POST_TTL_MS } from '@main/cache/ttl-presets.ts'
 
-/** Unlocked minis: the API itself caches account endpoints for about this long. */
-const DEFAULT_UNLOCKS_TTL_MS = 5 * 60 * 1000
-/** Mini definitions and the Gem Store list only change with game updates. */
-const DEFAULT_CATALOG_TTL_MS = 24 * 60 * 60 * 1000
-/** Trading Post prices move slowly enough for a ~15 minute cache. */
-const DEFAULT_PRICES_TTL_MS = 15 * 60 * 1000
+const DEFAULT_UNLOCKS_TTL_MS = ACCOUNT_DATA_TTL_MS
+const DEFAULT_CATALOG_TTL_MS = GAME_DEFINITIONS_TTL_MS
+const DEFAULT_PRICES_TTL_MS = TRADING_POST_TTL_MS
 
 export interface MinisService {
   /** Every miniature with its unlock state and source. `force` bypasses the unlocks cache. */
@@ -52,14 +50,14 @@ export function createMinisService({
   pricesTtlMs = DEFAULT_PRICES_TTL_MS,
   now = () => new Date()
 }: Readonly<MinisServiceDeps>): MinisService {
-  const definitions = createTtlCache<'all', MiniDefinition[]>({ ttlMs: catalogTtlMs, now })
-  const gemStore = createTtlCache<'all', ReadonlySet<number>>({ ttlMs: catalogTtlMs, now })
-  const acquisitions = createTtlCache<'all', MiniAcquisitionData>({ ttlMs: catalogTtlMs, now })
+  const definitions = createTtlValue<MiniDefinition[]>({ ttlMs: catalogTtlMs, now })
+  const gemStore = createTtlValue<ReadonlySet<number>>({ ttlMs: catalogTtlMs, now })
+  const acquisitions = createTtlValue<MiniAcquisitionData>({ ttlMs: catalogTtlMs, now })
   const prices = createTtlCache<'minis' | 'costs', TradingPostPrices>({ ttlMs: pricesTtlMs, now })
   const overviews = createTtlCache<string, MiniOverview>({ ttlMs: unlocksTtlMs, now })
 
   function getDefinitions(): Promise<MiniDefinition[]> {
-    return definitions.getOrLoad('all', () => gw2Client.getMiniDefinitions())
+    return definitions.getOrLoad(() => gw2Client.getMiniDefinitions())
   }
 
   /** The wiki is a secondary source: when it fails the page still loads, and the next load retries. */
@@ -89,8 +87,8 @@ export function createMinisService({
     const [miniDefinitions, unlockedIds, gemStoreIds, acquisitionData] = await Promise.all([
       getDefinitions(),
       getApiKey(accountId).then((apiKey) => gw2Client.getAccountMinis(apiKey)),
-      loadFromWikiOrNull('Gem Store miniatures', () => gemStore.getOrLoad('all', getGemStoreItemIds)),
-      loadFromWikiOrNull('miniature costs', () => acquisitions.getOrLoad('all', getAcquisitionData))
+      loadFromWikiOrNull('Gem Store miniatures', () => gemStore.getOrLoad(getGemStoreItemIds)),
+      loadFromWikiOrNull('miniature costs', () => acquisitions.getOrLoad(getAcquisitionData))
     ])
     const itemIds = miniDefinitions.flatMap((mini) => (mini.item_id === undefined ? [] : [mini.item_id]))
     const [tradingPost, costs] = await Promise.all([getPrices('minis', itemIds), getCostsOrEmpty(acquisitionData)])
