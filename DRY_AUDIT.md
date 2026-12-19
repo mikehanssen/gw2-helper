@@ -57,9 +57,11 @@ Gate for each item: `npm test` and `npm run typecheck` exit 0. There is no lint 
 - [ ] SKIPPED D3: changes search matching results (behaviour change)
 - [ ] SKIPPED D4: renames a public type (public API rename)
 - [ ] SKIPPED D5: each caller orders its list differently, so a shared helper would change behaviour or need per-caller flags that remove the benefit
-- [ ] Test-fixture duplication
+- [x] DONE Test-fixture duplication (4d04cf3, 1ba2dd8, 1e99d09): shared electron IPC mock, achievement builders and temp-directory helpers, with the same 932 tests; the legendary buildContext factory and the repository contract suite not done
 
 Second pass stopped at the 40-turn budget on 2026-12-19. Items 10, 13 and the test-fixture item were not started; none was judged unsafe. Items 5, 6, 14 and 15 could be done with a manual visual check in `npm run dev` after each change.
+
+Third pass (2026-12-19) finished items 10, 13 and the test-fixture item. No unchecked items remain: every line is DONE (some partly, as noted) or SKIPPED with its reason.
 
 ---
 
