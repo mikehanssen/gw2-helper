@@ -1,13 +1,10 @@
+import type { ItemRef } from '@shared/characters.ts'
 import { matchesQueryWords, toQueryWords } from '@shared/search-text.ts'
 
 /** Every bank tab holds this many slots; the API returns all tabs as one flat list. */
 export const BANK_TAB_SIZE = 30
 
-export interface BankItem {
-  itemId: number
-  name: string
-  icon: string | null
-  rarity: string | null
+export interface BankItem extends ItemRef {
   count: number
 }
 

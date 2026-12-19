@@ -1,3 +1,4 @@
+import type { ItemRef } from '@shared/characters.ts'
 import type { InventoryEntry, ItemLocation } from '@shared/inventory.ts'
 import { COPPER_PER_GOLD } from '@shared/legendary/tracker-types.ts'
 
@@ -27,11 +28,7 @@ export interface ItemPriceQuote {
   sell: number
 }
 
-export interface CleanupSuggestion {
-  itemId: number
-  name: string
-  icon: string | null
-  rarity: string | null
+export interface CleanupSuggestion extends ItemRef {
   /** Units in bags, bank and shared slots; equipped gear and material storage are never counted. */
   count: number
   locations: ItemLocation[]

@@ -1,10 +1,7 @@
+import type { ItemRef } from '@shared/characters.ts'
 import { matchesQueryWords, toQueryWords } from '@shared/search-text.ts'
 
-export interface MaterialSlot {
-  itemId: number
-  name: string
-  icon: string | null
-  rarity: string | null
+export interface MaterialSlot extends ItemRef {
   /** 0 when the slot exists in storage but holds nothing. */
   count: number
 }

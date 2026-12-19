@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { idCountsSchema } from '@shared/schemas.ts'
 import { ETA_RESOURCE_IDS } from '@shared/legendary/eta/catalog.ts'
 
 export const ARMOR_SET_IDS = ['obsidian', 'perfected-envoy'] as const
@@ -174,7 +175,7 @@ export interface MountGoal extends GoalBase {
 
 export type LegendaryGoal = LegendarySet | LegendaryTrinket | MountGoal
 
-const countsSchema = z.record(z.string(), z.number().int().nonnegative())
+const countsSchema = idCountsSchema
 
 /** Account progress reduced to the IDs the tracker uses. Record keys are numeric IDs as strings. */
 export const progressSnapshotSchema = z.object({

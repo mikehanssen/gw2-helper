@@ -1,9 +1,10 @@
 import { z } from 'zod'
+import { idCountsSchema, itemRefSchema } from '@shared/schemas.ts'
 import type { ItemRef } from '@shared/characters.ts'
 import type { InventoryIndex } from '@shared/inventory.ts'
 
 /** Count per item ID (object keys are strings in JSON). */
-export const itemCountsSchema = z.record(z.string(), z.number().int().nonnegative())
+export const itemCountsSchema = idCountsSchema
 
 /** Material storage apart from everything else, so deposits show as a move between the two. */
 export const itemSnapshotSchema = z.object({
@@ -11,11 +12,7 @@ export const itemSnapshotSchema = z.object({
   materials: itemCountsSchema
 })
 
-export const itemChangeSchema = z.object({
-  itemId: z.number().int(),
-  name: z.string(),
-  icon: z.string().nullable(),
-  rarity: z.string().nullable(),
+export const itemChangeSchema = itemRefSchema.extend({
   before: z.number().int().nonnegative(),
   after: z.number().int().nonnegative()
 })
