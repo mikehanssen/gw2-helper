@@ -1,5 +1,4 @@
-import { mkdir, mkdtemp, realpath, rm, symlink, utimes, writeFile } from 'node:fs/promises'
-import { tmpdir } from 'node:os'
+import { mkdir, realpath, symlink, utimes, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { DpsReportUpload } from '@shared/combat-logs.ts'
@@ -10,6 +9,7 @@ import { CombatLogError, createCombatLogService } from '@main/combat-logs/combat
 import { DpsReportError } from '@main/combat-logs/dps-report-client.ts'
 import type { DpsReportClient } from '@main/combat-logs/dps-report-client.ts'
 import { isInsideLogDir, scanCombatLogs } from '@main/combat-logs/log-scanner.ts'
+import { createTempDirectory, removeTempDirectory } from '@main/test-fixtures.ts'
 
 const UPLOAD: DpsReportUpload = {
   id: 'abcd_vg',
@@ -31,7 +31,7 @@ describe('combat logs', () => {
 
   beforeEach(async () => {
     // Real paths: on macOS the temp folder is a symlink (/var → /private/var).
-    directory = await realpath(await mkdtemp(join(tmpdir(), 'gw-helper-test-')))
+    directory = await realpath(await createTempDirectory())
     logDir = join(directory, 'arcdps.cbtlogs')
     vgLog = join(logDir, 'Vale Guardian', '20261218-201512.zevtc')
     await mkdir(join(logDir, 'Vale Guardian'), { recursive: true })
@@ -40,7 +40,7 @@ describe('combat logs', () => {
   })
 
   afterEach(async () => {
-    await rm(directory, { recursive: true, force: true })
+    await removeTempDirectory(directory)
   })
 
   function buildService(clientOverrides: Partial<DpsReportClient> = {}, startedAt = 0) {

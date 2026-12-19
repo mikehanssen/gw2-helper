@@ -1,12 +1,18 @@
-import { mkdtemp, rm } from 'node:fs/promises'
-import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import type { AccountRepository } from '@main/accounts/account-repository.ts'
 import { createFileAccountRepository } from '@main/accounts/account-repository.ts'
 import { AccountError, createAccountService } from '@main/accounts/account-service.ts'
 import { Gw2ApiError } from '@main/gw2/gw2-client.ts'
-import { VALID_API_KEY, buildGw2Account, buildGw2Client, buildTokenInfo, fakeCipher } from '@main/test-fixtures.ts'
+import {
+  VALID_API_KEY,
+  buildGw2Account,
+  buildGw2Client,
+  buildTokenInfo,
+  createTempDirectory,
+  fakeCipher,
+  removeTempDirectory
+} from '@main/test-fixtures.ts'
 
 const FIXED_NOW = new Date('2026-11-30T12:00:00.000Z')
 
@@ -15,12 +21,12 @@ describe('createAccountService', () => {
   let repository: AccountRepository
 
   beforeEach(async () => {
-    directory = await mkdtemp(join(tmpdir(), 'gw-helper-test-'))
+    directory = await createTempDirectory()
     repository = createFileAccountRepository(join(directory, 'accounts.json'))
   })
 
   afterEach(async () => {
-    await rm(directory, { recursive: true, force: true })
+    await removeTempDirectory(directory)
   })
 
   function buildService(gw2Client = buildGw2Client()) {

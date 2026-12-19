@@ -1,9 +1,9 @@
-import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
-import { tmpdir } from 'node:os'
+import { mkdir, readFile, rm, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { createFileArcdpsSettingsRepository } from '@main/arcdps/arcdps-settings-repository.ts'
 import { ArcdpsError, createArcdpsService } from '@main/arcdps/arcdps-service.ts'
+import { createTempDirectory, removeTempDirectory } from '@main/test-fixtures.ts'
 
 const INI = 'boss_encounter_saving=1\nboss_encounter_path=\n;boss_encounter_ids_user=\n'
 
@@ -30,7 +30,7 @@ describe('createArcdpsService', () => {
   }
 
   beforeEach(async () => {
-    directory = await mkdtemp(join(tmpdir(), 'gw-helper-test-'))
+    directory = await createTempDirectory()
     gw2Dir = join(directory, 'Guild Wars 2')
     iniPath = join(gw2Dir, 'addons', 'arcdps', 'arcdps.ini')
     isRunning = false
@@ -38,7 +38,7 @@ describe('createArcdpsService', () => {
   })
 
   afterEach(async () => {
-    await rm(directory, { recursive: true, force: true })
+    await removeTempDirectory(directory)
   })
 
   it('test_getStatus_autoDetectedInstall_reportsArcdpsAndDefaultLogDir', async () => {

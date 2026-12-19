@@ -1,12 +1,18 @@
-import { mkdtemp, rm } from 'node:fs/promises'
-import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createFileInventoryCacheRepository } from '@main/inventory/inventory-cache-repository.ts'
 import { createInventoryService } from '@main/inventory/inventory-service.ts'
 import { createFileItemDetailsRepository } from '@main/inventory/item-details-repository.ts'
 import type { Gw2Client } from '@main/gw2/gw2-client.ts'
-import { VALID_API_KEY, buildBagSlot, buildEquipmentItem, buildGw2Character, buildGw2Client } from '@main/test-fixtures.ts'
+import {
+  VALID_API_KEY,
+  buildBagSlot,
+  buildEquipmentItem,
+  buildGw2Character,
+  buildGw2Client,
+  createTempDirectory,
+  removeTempDirectory
+} from '@main/test-fixtures.ts'
 
 const START = new Date('2026-11-30T12:00:00.000Z')
 const ECTO = 19721
@@ -17,12 +23,12 @@ describe('createInventoryService', () => {
   let now: Date
 
   beforeEach(async () => {
-    directory = await mkdtemp(join(tmpdir(), 'gw-helper-test-'))
+    directory = await createTempDirectory()
     now = START
   })
 
   afterEach(async () => {
-    await rm(directory, { recursive: true, force: true })
+    await removeTempDirectory(directory)
   })
 
   function buildClient(overrides: Partial<Gw2Client> = {}): Gw2Client {

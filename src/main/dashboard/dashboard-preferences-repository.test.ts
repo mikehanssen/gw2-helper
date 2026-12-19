@@ -1,21 +1,21 @@
-import { mkdtemp, readdir, rm, stat, writeFile } from 'node:fs/promises'
-import { tmpdir } from 'node:os'
+import { readdir, stat, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { DEFAULT_DASHBOARD_PREFERENCES } from '@shared/dashboard.ts'
 import { createFileDashboardPreferencesRepository } from '@main/dashboard/dashboard-preferences-repository.ts'
+import { createTempDirectory, removeTempDirectory } from '@main/test-fixtures.ts'
 
 describe('createFileDashboardPreferencesRepository', () => {
   let directory: string
   let filePath: string
 
   beforeEach(async () => {
-    directory = await mkdtemp(join(tmpdir(), 'gw-helper-test-'))
+    directory = await createTempDirectory()
     filePath = join(directory, 'dashboard-preferences.json')
   })
 
   afterEach(async () => {
-    await rm(directory, { recursive: true, force: true })
+    await removeTempDirectory(directory)
   })
 
   it('test_findByAccountId_unknownAccount_returnsDefaults', async () => {

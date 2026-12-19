@@ -1,21 +1,21 @@
-import { mkdtemp, rm, stat } from 'node:fs/promises'
-import { tmpdir } from 'node:os'
+import { stat } from 'node:fs/promises'
 import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { DEFAULT_NOTES } from '@shared/notes.ts'
 import { createFileNotesRepository } from '@main/notes/notes-repository.ts'
+import { createTempDirectory, removeTempDirectory } from '@main/test-fixtures.ts'
 
 describe('createFileNotesRepository', () => {
   let directory: string
   let filePath: string
 
   beforeEach(async () => {
-    directory = await mkdtemp(join(tmpdir(), 'gw-helper-test-'))
+    directory = await createTempDirectory()
     filePath = join(directory, 'notes.json')
   })
 
   afterEach(async () => {
-    await rm(directory, { recursive: true, force: true })
+    await removeTempDirectory(directory)
   })
 
   it('test_findByAccountId_unknownAccount_returnsNoNotes', async () => {
