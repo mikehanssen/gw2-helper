@@ -15,3 +15,9 @@ export const accountSummarySchema = z.object({
 })
 
 export type AccountSummary = z.infer<typeof accountSummarySchema>
+
+/** Result of logging in: offline when the API was unreachable and the account was verified here before. */
+export interface AccountSession {
+  account: AccountSummary
+  isOffline: boolean
+}

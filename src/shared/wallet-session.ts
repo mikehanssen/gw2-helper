@@ -2,6 +2,8 @@ import { z } from 'zod'
 import { idCountsSchema } from '@shared/schemas.ts'
 import { itemChangesSchema, itemSnapshotSchema } from '@shared/item-session.ts'
 import type { ItemChanges } from '@shared/item-session.ts'
+import { itemValuesSchema, valueItemChanges } from '@shared/loot-value.ts'
+import type { ItemValues, ValuationMode } from '@shared/loot-value.ts'
 import { COIN_CURRENCY_ID } from '@shared/wallet.ts'
 import type { WalletCurrency } from '@shared/wallet.ts'
 
@@ -36,14 +38,18 @@ export const walletSessionSchema = z.object({
   /** Only currencies whose balance changed, in wallet order with coin first. */
   changes: z.array(walletChangeSchema),
   /** Null when items weren't tracked for this session. */
-  itemChanges: itemChangesSchema.nullable().default(null)
+  itemChanges: itemChangesSchema.nullable().default(null),
+  /** Prices of the changed items when the session stopped; absent for older sessions or when prices failed. */
+  itemValues: itemValuesSchema.optional()
 })
 
 /** What changed so far in the running session. */
 export const walletSessionPreviewSchema = z.object({
   fetchedAt: z.string(),
   changes: z.array(walletChangeSchema),
-  itemChanges: itemChangesSchema.nullable()
+  itemChanges: itemChangesSchema.nullable(),
+  /** Current prices of the changed items; absent when they could not be fetched. */
+  itemValues: itemValuesSchema.optional()
 })
 
 export const walletSessionStateSchema = z.object({
@@ -93,7 +99,8 @@ export function completeSession(
   state: Readonly<WalletSessionState>,
   currencies: readonly WalletCurrency[],
   itemChanges: ItemChanges | null,
-  endedAt: string
+  endedAt: string,
+  itemValues?: ItemValues
 ): WalletSessionState {
   if (!state.active) return state
   const session: WalletSession = {
@@ -101,7 +108,8 @@ export function completeSession(
     startedAt: state.active.startedAt,
     endedAt,
     changes: diffWallet(state.active.startBalances, currencies),
-    itemChanges
+    itemChanges,
+    ...(itemValues ? { itemValues } : {})
   }
   return { active: null, history: [session, ...state.history].slice(0, MAX_WALLET_SESSIONS) }
 }
@@ -110,4 +118,24 @@ export function completeSession(
 export function countSessionChanges(session: Readonly<Pick<WalletSession, 'changes' | 'itemChanges'>>): number {
   const { changes, itemChanges } = session
   return changes.length + (itemChanges ? itemChanges.inventory.length + itemChanges.materials.length : 0)
+}
+
+export interface SessionValue {
+  /** Change in coin, in copper. */
+  coin: number
+  /** Net value of the item changes; null when items weren't tracked or couldn't be priced. */
+  items: number | null
+  total: number
+}
+
+/** Coin plus the value of looted (and used-up) items, priced with `mode`. */
+export function summarizeSessionValue(
+  session: Readonly<Pick<WalletSession, 'changes' | 'itemChanges' | 'itemValues'>>,
+  mode: ValuationMode
+): SessionValue {
+  const coinChange = session.changes.find((change) => change.id === COIN_CURRENCY_ID)
+  const coin = coinChange ? changeDelta(coinChange) : 0
+  const items =
+    session.itemChanges && session.itemValues ? valueItemChanges(session.itemChanges, session.itemValues, mode).itemTotal : null
+  return { coin, items, total: coin + (items ?? 0) }
 }

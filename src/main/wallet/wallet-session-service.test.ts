@@ -60,12 +60,13 @@ describe('createWalletSessionService', () => {
     }
   })
 
-  function createService(now: Date) {
+  function createService(now: Date, loadItemValues?: Parameters<typeof createWalletSessionService>[0]['loadItemValues']) {
     return createWalletSessionService({
       walletService: { getOverview },
       inventoryService: { getIndex },
       resolveItemDetails,
       repository,
+      loadItemValues,
       now: () => now,
       createId: () => 'session-1'
     })
@@ -135,6 +136,31 @@ describe('createWalletSessionService', () => {
       ],
       materials: [{ itemId: 10, name: 'Item 10', icon: 'item-10.png', rarity: 'Basic', before: 50, after: 52 }]
     })
+  })
+
+  it('test_stop_itemsChanged_snapshotsItemValues', async () => {
+    await createService(START).start(ACCOUNT_ID)
+    index = inventoryIndex({ 10: { bags: 2, materials: 50 }, 20: { bags: 3 } })
+    const value = { buy: 10, sell: 12, vendorValue: 1, flags: [] }
+    const loadItemValues = vi.fn(async () => ({ '20': value }))
+
+    const state = await createService(END, loadItemValues).stop(ACCOUNT_ID)
+
+    expect(loadItemValues).toHaveBeenCalledWith([20])
+    expect(state.history[0]?.itemValues).toEqual({ '20': value })
+  })
+
+  it('test_stop_pricesUnavailable_storesSessionWithoutValues', async () => {
+    await createService(START).start(ACCOUNT_ID)
+    index = inventoryIndex({ 10: { bags: 2, materials: 50 }, 20: { bags: 3 } })
+    const loadItemValues = vi.fn(async () => {
+      throw new Error('Trading Post unavailable')
+    })
+
+    const state = await createService(END, loadItemValues).stop(ACCOUNT_ID)
+
+    expect(state.history[0]?.itemChanges?.inventory).toHaveLength(1)
+    expect(state.history[0]).not.toHaveProperty('itemValues')
   })
 
   it('test_stop_itemsUntrackedAtStart_skipsInventoryFetch', async () => {

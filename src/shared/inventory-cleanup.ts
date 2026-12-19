@@ -91,17 +91,23 @@ const ACTION_GROUPS: Readonly<Record<CleanupAction, CleanupGroup>> = {
   consume: 'consume'
 }
 
-function hasAnyFlag(item: ItemClassification, flags: readonly string[]): boolean {
+function hasAnyFlag(item: Readonly<Pick<ItemClassification, 'flags'>>, flags: readonly string[]): boolean {
   return flags.some((flag) => item.flags.includes(flag))
 }
 
-function canVendor(item: ItemClassification): boolean {
+type SaleFields = Pick<ItemClassification, 'flags' | 'vendorValue'>
+
+export function canVendor(item: Readonly<SaleFields>): boolean {
   return !item.flags.includes('NoSell') && (item.vendorValue ?? 0) > 0
 }
 
-/** Tradable and not possibly bound, so it can safely be listed on the Trading Post. */
+/** Has a Trading Post price and is not possibly bound, so it can safely be listed. */
+export function isTradingPostSellable(item: Readonly<SaleFields>, price: Readonly<ItemPriceQuote> | null): boolean {
+  return price !== null && !hasAnyFlag(item, BOUND_FLAGS) && !hasAnyFlag(item, BIND_ON_USE_FLAGS)
+}
+
 function canSellOnTradingPost(candidate: Candidate): boolean {
-  return candidate.price !== null && !hasAnyFlag(candidate.item, BOUND_FLAGS) && !hasAnyFlag(candidate.item, BIND_ON_USE_FLAGS)
+  return isTradingPostSellable(candidate.item, candidate.price)
 }
 
 function tradingPostPayout(candidate: Candidate): number {

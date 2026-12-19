@@ -19,6 +19,8 @@ interface AchievementRowProps {
   /** Shown above the name in search results, where rows come from many categories. */
   categoryName?: string
   isHighlighted?: boolean
+  /** AP the next tier awards; shown in the "Almost done" view. */
+  nextTierPoints?: number
 }
 
 type Reward = Achievement['rewards'][number]
@@ -40,7 +42,14 @@ export function achievementRowId(achievementId: number): string {
   return `achievement-${achievementId}`
 }
 
-export function AchievementRow({ achievement, entry, fallbackIcon, categoryName, isHighlighted = false }: Readonly<AchievementRowProps>) {
+export function AchievementRow({
+  achievement,
+  entry,
+  fallbackIcon,
+  categoryName,
+  isHighlighted = false,
+  nextTierPoints
+}: Readonly<AchievementRowProps>) {
   const [isExpanded, setIsExpanded] = useState(false)
   const isDone = isAchievementDone(entry)
   const isLocked = entry?.isUnlocked === false || (!entry && achievement.flags.includes('RequiresUnlock'))
@@ -106,6 +115,9 @@ export function AchievementRow({ achievement, entry, fallbackIcon, categoryName,
                 {tiers.current.toLocaleString()} / {tiers.max.toLocaleString()}
               </span>
             </>
+          )}
+          {nextTierPoints !== undefined && nextTierPoints > 0 && (
+            <span className="faint small">+{nextTierPoints} AP next tier</span>
           )}
           {entry && entry.repeated > 0 && <span className="faint small">Repeated {entry.repeated}×</span>}
         </div>

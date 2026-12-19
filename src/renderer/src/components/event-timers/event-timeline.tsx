@@ -1,7 +1,10 @@
 import type { CSSProperties } from 'react'
+import { Bell, BellRing, Check } from 'lucide-react'
 import { WikiLink } from '@renderer/components/wiki/wiki-link.tsx'
 import { formatClockTime } from '@renderer/lib/format.ts'
 import { useCopyToClipboard } from '@renderer/lib/use-copy-to-clipboard.ts'
+import { isSegmentLooted } from '@shared/event-timers/event-loot.ts'
+import { reminderKey } from '@shared/event-timers/event-reminders.ts'
 import { isActive, timelineSpans } from '@shared/event-timers/event-schedule.ts'
 import type { EventMeta, TimelineSpan } from '@shared/event-timers/event-schedule.ts'
 
@@ -31,7 +34,16 @@ export interface TimelineWindow {
   totalMinutes: number
 }
 
-interface EventTimelineProps {
+interface SegmentState {
+  /** World boss and meta chest IDs looted today. */
+  lootedIds: ReadonlySet<string>
+  isHidingLooted: boolean
+  /** `reminderKey`s of the events with their bell on. */
+  remindedKeys: ReadonlySet<string>
+  onToggleReminder: (key: string, isReminded: boolean) => void
+}
+
+interface EventTimelineProps extends SegmentState {
   metas: readonly EventMeta[]
   range: TimelineWindow
   now: Date
@@ -60,35 +72,86 @@ function ChatCode({ code, name }: Readonly<{ code: string; name: string }>) {
   )
 }
 
-function segmentClassName(span: TimelineSpan, index: number, now: Date): string {
+function segmentClassName(span: TimelineSpan, index: number, now: Date, isLooted: boolean): string {
   const classes = ['timeline-segment']
   if (index % 2 === 1) classes.push('timeline-segment--alt')
+  if (isLooted) classes.push('timeline-segment--looted')
   if (isActive(span.occurrence, now)) classes.push('timeline-segment--active')
   else if (span.occurrence.end.getTime() <= now.getTime()) classes.push('timeline-segment--past')
   return classes.join(' ')
 }
 
-function TimelineRow({ meta, range, now }: Readonly<{ meta: EventMeta; range: TimelineWindow; now: Date }>) {
+interface TimelineRowProps extends SegmentState {
+  meta: EventMeta
+  range: TimelineWindow
+  now: Date
+}
+
+interface ReminderBellProps {
+  name: string
+  isReminded: boolean
+  onToggle: () => void
+}
+
+function ReminderBell({ name, isReminded, onToggle }: Readonly<ReminderBellProps>) {
+  const Icon = isReminded ? BellRing : Bell
+  return (
+    <button
+      type="button"
+      className={isReminded ? 'timeline-bell timeline-bell--on' : 'timeline-bell'}
+      aria-pressed={isReminded}
+      aria-label={`Remind me before ${name}`}
+      title={isReminded ? 'Reminder on' : 'Remind me'}
+      onClick={onToggle}
+    >
+      <Icon size={12} strokeWidth={2.5} aria-hidden="true" />
+    </button>
+  )
+}
+
+function TimelineRow({
+  meta,
+  range,
+  now,
+  lootedIds,
+  isHidingLooted,
+  remindedKeys,
+  onToggleReminder
+}: Readonly<TimelineRowProps>) {
+  // Indexes come from the full list so alternating colours stay stable when looted segments are hidden.
   const spans = timelineSpans(meta, range.start, range.totalMinutes)
+    .map((span, index) => ({ span, index, isLooted: isSegmentLooted(span.occurrence.segment, lootedIds) }))
+    .filter(({ isLooted }) => !(isHidingLooted && isLooted))
   return (
     <div className="timeline-row">
       <h3 className="timeline-row-label">{meta.name}</h3>
       <ol className="timeline-track" aria-label={meta.name}>
-        {spans.map((span, index) => {
-          const { segment, start } = span.occurrence
+        {spans.map(({ span, index, isLooted }) => {
+          const { segment, segmentId, start } = span.occurrence
+          const key = reminderKey(meta.id, segmentId)
+          const isReminded = remindedKeys.has(key)
           return (
             <li
               key={start.getTime()}
-              className={segmentClassName(span, index, now)}
+              className={segmentClassName(span, index, now, isLooted)}
               style={{
                 left: percent(span.offsetMinutes, range.totalMinutes),
                 width: percent(span.lengthMinutes, range.totalMinutes)
               }}
               title={`${formatClockTime(start)} – ${segment.name}`}
             >
-              <WikiLink path={segment.wikiPage} className="timeline-segment-name">
-                {segment.name}
-              </WikiLink>
+              <span className="timeline-segment-head">
+                {isLooted && <Check size={12} strokeWidth={3} aria-hidden="true" className="timeline-looted-icon" />}
+                <WikiLink path={segment.wikiPage} className="timeline-segment-name">
+                  {segment.name}
+                </WikiLink>
+                {isLooted && <span className="visually-hidden">, looted today</span>}
+                <ReminderBell
+                  name={segment.name}
+                  isReminded={isReminded}
+                  onToggle={() => onToggleReminder(key, !isReminded)}
+                />
+              </span>
               {segment.chatLink && <ChatCode code={segment.chatLink} name={segment.name} />}
             </li>
           )
@@ -126,7 +189,15 @@ function TimelineAxis({ range, now }: Readonly<{ range: TimelineWindow; now: Dat
 }
 
 /** The wiki's event timer: one bar per map, segments placed by time, a line at the current time. */
-export function EventTimeline({ metas, range, now }: Readonly<EventTimelineProps>) {
+export function EventTimeline({
+  metas,
+  range,
+  now,
+  lootedIds,
+  isHidingLooted,
+  remindedKeys,
+  onToggleReminder
+}: Readonly<EventTimelineProps>) {
   const nowMinutes = (now.getTime() - range.start.getTime()) / MS_PER_MINUTE
   const isNowVisible = nowMinutes >= 0 && nowMinutes <= range.totalMinutes
   const style = {
@@ -146,7 +217,16 @@ export function EventTimeline({ metas, range, now }: Readonly<EventTimelineProps
         >
           <h2 className="timeline-category-title">{category}</h2>
           {categoryMetas.map((meta) => (
-            <TimelineRow key={meta.id} meta={meta} range={range} now={now} />
+            <TimelineRow
+              key={meta.id}
+              meta={meta}
+              range={range}
+              now={now}
+              lootedIds={lootedIds}
+              isHidingLooted={isHidingLooted}
+              remindedKeys={remindedKeys}
+              onToggleReminder={onToggleReminder}
+            />
           ))}
         </section>
       ))}

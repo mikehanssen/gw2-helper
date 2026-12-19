@@ -1,4 +1,4 @@
-import type { AccountSummary } from '@shared/account.ts'
+import type { AccountSession, AccountSummary } from '@shared/account.ts'
 import type { AccountReadInput } from '@shared/ipc-inputs.ts'
 import type { ArcdpsStatus, CapturedBossLists, FolderKind } from '@shared/arcdps/arcdps-status.ts'
 import type { CombatLogList, CombatLogSettings, EncounterSummary } from '@shared/combat-logs.ts'
@@ -12,6 +12,8 @@ import type { BankContents } from '@shared/bank.ts'
 import type { CharacterDetail, CharacterOverview, StoryJournal } from '@shared/characters.ts'
 import type { DailyFractals } from '@shared/fractals.ts'
 import type { WeeklyRaids } from '@shared/raids.ts'
+import type { DailyLoot } from '@shared/event-timers/event-loot.ts'
+import type { EventReminderOpened, EventReminderState } from '@shared/event-timers/event-reminders.ts'
 import type { ProvisionerTokens } from '@shared/provisioner-tokens.ts'
 import type { KillproofProfile } from '@shared/killproof.ts'
 import type { DashboardPreferences, DashboardWidgetId } from '@shared/dashboard.ts'
@@ -85,6 +87,13 @@ export const IPC_CHANNELS = {
   wizardsVaultOverview: 'wizardsVault:overview',
   fractalsDaily: 'fractals:daily',
   raidsWeekly: 'raids:weekly',
+  eventLootDaily: 'eventLoot:daily',
+  eventRemindersState: 'eventReminders:state',
+  eventRemindersSetEnabled: 'eventReminders:setEnabled',
+  eventRemindersSetLeadMinutes: 'eventReminders:setLeadMinutes',
+  eventRemindersSetReminded: 'eventReminders:setReminded',
+  /** Main → renderer push: a reminder notification was clicked. */
+  eventRemindersOpened: 'eventReminders:opened',
   provisionerTokens: 'provisioner:tokens',
   killproofProfile: 'killproof:profile',
   dashboardPreferences: 'dashboard:preferences',
@@ -134,7 +143,7 @@ export interface GwHelperApi {
     list: () => Promise<IpcResult<AccountSummary[]>>
     add: (apiKey: string) => Promise<IpcResult<AccountSummary>>
     remove: (accountId: string) => Promise<IpcResult<null>>
-    login: (accountId: string) => Promise<IpcResult<AccountSummary>>
+    login: (accountId: string) => Promise<IpcResult<AccountSession>>
   }
   tracker: {
     getSnapshot: (input: AccountReadInput) => Promise<IpcResult<ProgressSnapshot>>
@@ -199,6 +208,19 @@ export interface GwHelperApi {
   raids: {
     /** Every raid wing with this week's clears; cached for 5 minutes (never past weekly reset) unless `force`. */
     getWeekly: (input: AccountReadInput) => Promise<IpcResult<WeeklyRaids>>
+  }
+  eventLoot: {
+    /** World bosses and meta chests looted today; cached for 5 minutes (never past daily reset) unless `force`. */
+    getDaily: (input: AccountReadInput) => Promise<IpcResult<DailyLoot>>
+  }
+  /** Desktop reminders before chosen world bosses and metas (app-wide, not per account); fire while the app runs. */
+  eventReminders: {
+    getState: () => Promise<IpcResult<EventReminderState>>
+    setEnabled: (isEnabled: boolean) => Promise<IpcResult<EventReminderState>>
+    setLeadMinutes: (leadMinutes: number) => Promise<IpcResult<EventReminderState>>
+    setReminded: (input: { key: string; isReminded: boolean }) => Promise<IpcResult<EventReminderState>>
+    /** Returns an unsubscribe function. */
+    onOpened: (listener: (opened: EventReminderOpened) => void) => () => void
   }
   provisioner: {
     /** Each weekly Faction Provisioner tab's cheapest token by instant-buy price; cached for 15 minutes unless `force`. */

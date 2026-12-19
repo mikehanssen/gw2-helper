@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react'
 import type { ReactNode } from 'react'
+import { useSession } from '@renderer/session/session-context.tsx'
 import { toErrorMessage } from '@renderer/session/to-error-message.ts'
 import { unwrap } from '@renderer/session/unwrap.ts'
 import { goalProgress } from '@shared/legendary/derived/goal-progress.ts'
@@ -143,6 +144,7 @@ export function SyncProvider({ accountId, children }: Readonly<{ accountId: stri
   const [error, setError] = useState<string | null>(null)
   const [syncCount, setSyncCount] = useState(0)
   const { trackerState, setManual, setWeight, setSlots, setPriority, setEtaSettings } = useTrackerState(accountId, setError)
+  const { connectionEpoch } = useSession()
 
   useEffect(() => {
     let isCurrent = true
@@ -171,7 +173,8 @@ export function SyncProvider({ accountId, children }: Readonly<{ accountId: stri
     return () => {
       isCurrent = false
     }
-  }, [accountId, syncCount])
+    // connectionEpoch: sync again as soon as an offline session reconnects.
+  }, [accountId, syncCount, connectionEpoch])
 
   const sync = useCallback(() => setSyncCount((count) => count + 1), [])
 

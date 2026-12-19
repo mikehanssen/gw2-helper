@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { ChevronDown, ChevronRight } from 'lucide-react'
+import { ChevronDown, ChevronRight, Hourglass } from 'lucide-react'
 import { categoryAchievements, summarizeAchievements } from '@shared/achievements.ts'
 import type { AchievementProgressEntry, CatalogIndex, CategorySummary } from '@shared/achievements.ts'
 
@@ -8,6 +8,8 @@ interface AchievementGroupNavProps {
   progressById: ReadonlyMap<number, AchievementProgressEntry>
   selectedCategoryId: number | null
   onSelect: (categoryId: number) => void
+  isAlmostDoneSelected: boolean
+  onSelectAlmostDone: () => void
 }
 
 function Counts({ summary }: Readonly<{ summary: CategorySummary }>) {
@@ -24,7 +26,14 @@ function Counts({ summary }: Readonly<{ summary: CategorySummary }>) {
 }
 
 /** Groups collapse like the in-game panel; the group holding the selected category starts open. */
-export function AchievementGroupNav({ index, progressById, selectedCategoryId, onSelect }: Readonly<AchievementGroupNavProps>) {
+export function AchievementGroupNav({
+  index,
+  progressById,
+  selectedCategoryId,
+  onSelect,
+  isAlmostDoneSelected,
+  onSelectAlmostDone
+}: Readonly<AchievementGroupNavProps>) {
   const [openOverrides, setOpenOverrides] = useState<Readonly<Record<string, boolean>>>({})
   const summaries = useMemo(() => {
     const byCategory = new Map<number, CategorySummary>()
@@ -45,6 +54,21 @@ export function AchievementGroupNav({ index, progressById, selectedCategoryId, o
 
   return (
     <nav className="card achievement-nav" aria-label="Achievement categories">
+      <div className="achievement-nav-group">
+        <button
+          type="button"
+          className={
+            isAlmostDoneSelected
+              ? 'achievement-nav-group-head achievement-nav-category--active'
+              : 'achievement-nav-group-head'
+          }
+          aria-current={isAlmostDoneSelected ? 'page' : undefined}
+          onClick={onSelectAlmostDone}
+        >
+          <Hourglass size={16} aria-hidden="true" />
+          <span className="achievement-nav-label">Almost done</span>
+        </button>
+      </div>
       {index.groups.map((group) => {
         const isOpen = openOverrides[group.id] ?? (selectedCategoryId !== null && group.categoryIds.includes(selectedCategoryId))
         const groupSummary = summaries.byGroup.get(group.id)

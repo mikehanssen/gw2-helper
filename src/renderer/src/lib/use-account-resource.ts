@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { useSession } from '@renderer/session/session-context.tsx'
 import { toErrorMessage } from '@renderer/session/to-error-message.ts'
 import { unwrap } from '@renderer/session/unwrap.ts'
 import type { IpcResult } from '@shared/ipc.ts'
@@ -28,6 +29,7 @@ export function useAccountResource<T>(
   const [error, setError] = useState<string | null>(null)
   /** Only the latest request may update state, so a slow answer for another account is dropped. */
   const requestIdRef = useRef(0)
+  const { connectionEpoch } = useSession()
 
   const load = useCallback(
     async (force: boolean) => {
@@ -53,7 +55,8 @@ export function useAccountResource<T>(
     // Pages stay open while playing, so keep data current without a manual refresh.
     const timer = window.setInterval(() => void load(false), POLL_INTERVAL_MS)
     return () => window.clearInterval(timer)
-  }, [isEnabled, accountId, load])
+    // connectionEpoch: reload as soon as an offline session reconnects.
+  }, [isEnabled, accountId, load, connectionEpoch])
 
   const refresh = useCallback(() => void load(true), [load])
   const data = loaded?.accountId === accountId ? loaded.data : null

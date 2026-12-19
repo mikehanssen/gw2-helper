@@ -11,6 +11,7 @@ import { useWeeklyRaids } from '@renderer/components/dashboard/use-weekly-raids.
 import { useWizardsVault } from '@renderer/components/dashboard/use-wizards-vault.ts'
 import { WeeklyRaidsSection } from '@renderer/components/dashboard/weekly-raids-section.tsx'
 import { WizardsVaultSection } from '@renderer/components/dashboard/wizards-vault-section.tsx'
+import { WorldBossesTodaySection } from '@renderer/components/dashboard/world-bosses-today-section.tsx'
 import { expansionName, expansions, firstName } from '@renderer/lib/account-format.ts'
 import { useGoalVisibility } from '@renderer/navigation/goal-visibility-context.tsx'
 import { useSession } from '@renderer/session/session-context.tsx'
@@ -99,6 +100,8 @@ export function HomePage() {
       {show('daily-fractals') && <DailyFractalsSection state={fractals} />}
 
       {show('weekly-raids') && <WeeklyRaidsSection state={raids} />}
+
+      {show('world-bosses-today') && <WorldBossesTodaySection />}
 
       {show('pact-agents') && <PactAgentsSection checklist={pactAgentsChecklist} />}
 

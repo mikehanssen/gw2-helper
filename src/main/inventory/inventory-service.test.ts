@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createFileInventoryCacheRepository } from '@main/inventory/inventory-cache-repository.ts'
 import { createInventoryService } from '@main/inventory/inventory-service.ts'
 import { createFileItemDetailsRepository } from '@main/inventory/item-details-repository.ts'
+import { Gw2NetworkError } from '@main/gw2/gw2-client.ts'
 import type { Gw2Client } from '@main/gw2/gw2-client.ts'
 import {
   VALID_API_KEY,
@@ -163,5 +164,32 @@ describe('createInventoryService', () => {
     await expect(failing.service.getIndex('a')).rejects.toThrow('bank down')
     now = START
     await expect(failing.service.getIndex('a')).resolves.toEqual(original)
+  })
+
+  it('test_getIndex_apiUnreachable_returnsStaleCache', async () => {
+    const { service } = buildService(buildClient())
+    const original = await service.getIndex('a')
+    now = new Date(START.getTime() + 3 * 24 * 60 * 60 * 1000)
+    const offline = buildService(
+      buildClient({
+        getBank: async () => {
+          throw new Gw2NetworkError()
+        }
+      })
+    )
+
+    await expect(offline.service.getIndex('a')).resolves.toEqual(original)
+  })
+
+  it('test_getIndex_apiUnreachableWithoutCache_rejects', async () => {
+    const offline = buildService(
+      buildClient({
+        getBank: async () => {
+          throw new Gw2NetworkError()
+        }
+      })
+    )
+
+    await expect(offline.service.getIndex('a')).rejects.toBeInstanceOf(Gw2NetworkError)
   })
 })

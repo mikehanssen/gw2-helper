@@ -3,7 +3,10 @@ import { IPC_CHANNELS } from '@shared/ipc.ts'
 import { DPS_REPORT_ORIGIN } from '@shared/combat-logs.ts'
 import { KILLPROOF_ORIGIN } from '@shared/killproof.ts'
 import { RELEASES_URL_PREFIX } from '@shared/updates.ts'
-import { app, BrowserWindow, dialog, shell } from 'electron'
+import { EVENT_METAS } from '@shared/event-timers/event-metas.ts'
+import type { EventReminderOpened } from '@shared/event-timers/event-reminders.ts'
+import type { EventOccurrence } from '@shared/event-timers/event-schedule.ts'
+import { app, BrowserWindow, clipboard, dialog, Notification, shell } from 'electron'
 import { createArcdpsService } from '@main/arcdps/arcdps-service.ts'
 import { createFileArcdpsSettingsRepository } from '@main/arcdps/arcdps-settings-repository.ts'
 import { createGameProcessProbe } from '@main/arcdps/game-process.ts'
@@ -20,6 +23,8 @@ import { createAchievementService } from '@main/achievements/achievement-service
 import { createFileTrackedAchievementsRepository } from '@main/achievements/tracked-achievements-repository.ts'
 import { createFileChecklistRepository } from '@main/dashboard/checklist-repository.ts'
 import { createFileDashboardPreferencesRepository } from '@main/dashboard/dashboard-preferences-repository.ts'
+import { createFileEventReminderRepository } from '@main/event-reminders/event-reminder-repository.ts'
+import { createEventReminderService } from '@main/event-reminders/event-reminder-service.ts'
 import { createDailyFractalsService } from '@main/fractals/daily-fractals-service.ts'
 import { withAccountResponseCache } from '@main/gw2/account-response-cache.ts'
 import { createGw2Client } from '@main/gw2/gw2-client.ts'
@@ -36,6 +41,7 @@ import { registerFractalsHandlers } from '@main/ipc/register-fractals-handlers.t
 import { registerChecklistHandlers } from '@main/ipc/register-checklist-handlers.ts'
 import { registerProvisionerHandlers } from '@main/ipc/register-provisioner-handlers.ts'
 import { registerRaidsHandlers } from '@main/ipc/register-raids-handlers.ts'
+import { registerEventLootHandlers } from '@main/ipc/register-event-loot-handlers.ts'
 import { registerKillproofHandlers } from '@main/ipc/register-killproof-handlers.ts'
 import { registerNotesHandlers } from '@main/ipc/register-notes-handlers.ts'
 import { registerCharacterHandlers } from '@main/ipc/register-character-handlers.ts'
@@ -58,6 +64,7 @@ import { createProgressService } from '@main/legendary/progress-service.ts'
 import { createFileTrackerStateRepository } from '@main/legendary/tracker-state-repository.ts'
 import { logger } from '@main/logger.ts'
 import { createItemPriceService } from '@main/prices/item-price-service.ts'
+import { createItemValueLoader } from '@main/prices/item-value-loader.ts'
 import { createWalletService } from '@main/wallet/wallet-service.ts'
 import { createFileWalletSessionRepository } from '@main/wallet/wallet-session-repository.ts'
 import { createWalletSessionService } from '@main/wallet/wallet-session-service.ts'
@@ -70,6 +77,7 @@ import { createCharacterGameData } from '@main/characters/game-data.ts'
 import { createFileMapCompletionRepository } from '@main/characters/map-completion-repository.ts'
 import { createProvisionerTokensService } from '@main/provisioner/provisioner-tokens-service.ts'
 import { createWeeklyRaidsService } from '@main/raids/weekly-raids-service.ts'
+import { createDailyLootService } from '@main/event-loot/daily-loot-service.ts'
 import { createKillproofService } from '@main/killproof/killproof-service.ts'
 import { createMaterialStorageService } from '@main/materials/material-storage-service.ts'
 import { createBankService } from '@main/bank/bank-service.ts'
@@ -78,6 +86,7 @@ import { createWikiPanel } from '@main/wiki/wiki-panel.ts'
 import { createWizardsVaultService } from '@main/wizards-vault/wizards-vault-service.ts'
 import type { WikiPanel } from '@main/wiki/wiki-panel.ts'
 import { registerUpdateHandlers } from '@main/ipc/register-update-handlers.ts'
+import { registerEventReminderHandlers } from '@main/ipc/register-event-reminder-handlers.ts'
 import { createFileAppSettingsRepository } from '@main/updates/app-settings-repository.ts'
 import { selectStrategyFactory } from '@main/updates/platform-strategy.ts'
 import { createUpdateService } from '@main/updates/update-service.ts'
@@ -97,6 +106,9 @@ const APP_SETTINGS_FILE_NAME = 'app-settings.json'
 const WALLET_SESSIONS_FILE_NAME = 'wallet-sessions.json'
 const ARCDPS_SETTINGS_FILE_NAME = 'arcdps-settings.json'
 const COMBAT_LOGS_FILE_NAME = 'combat-logs.json'
+const EVENT_REMINDERS_FILE_NAME = 'event-reminders.json'
+/** Matches `appId` in electron-builder.yml; Windows only shows notifications for an app with this ID. */
+const APP_USER_MODEL_ID = 'com.gwhelper.app'
 const WINDOW_SIZE = { width: 1100, height: 720, minWidth: 820, minHeight: 560 }
 /** Only these origins (or the release pages, for update notes) may be opened in the user's browser from the app. */
 const EXTERNAL_LINK_ALLOWLIST = [
@@ -229,9 +241,58 @@ function registerArcdps({ userDataPath, userAgent, isTrustedSender }: Readonly<A
   return { logWatcher }
 }
 
+interface EventReminderWiring {
+  userDataPath: string
+  isTrustedSender: ReturnType<typeof createSenderValidator>
+  getLootedIds: () => Promise<ReadonlySet<string>>
+}
+
+/** Brings the app forward (re-creating the window on macOS) and tells the renderer which reminder was opened. */
+function openReminder(occurrence: EventOccurrence): void {
+  const window = BrowserWindow.getAllWindows()[0] ?? createMainWindow()
+  if (window.isMinimized()) window.restore()
+  window.show()
+  window.focus()
+  const { chatLink } = occurrence.segment
+  if (chatLink) clipboard.writeText(chatLink)
+  const opened: EventReminderOpened = { eventName: occurrence.segment.name, isWaypointCopied: chatLink !== undefined }
+  const announce = () => broadcast(IPC_CHANNELS.eventRemindersOpened, opened)
+  // A re-created window only listens once its page has loaded.
+  if (window.webContents.isLoading()) window.webContents.once('did-finish-load', announce)
+  else announce()
+}
+
+function showReminder(occurrence: EventOccurrence): void {
+  if (!Notification.isSupported()) return
+  const { meta, segment, start } = occurrence
+  const time = start.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' })
+  // World boss metas group many bosses, so their own name ("World bosses") is not a map.
+  const where = meta.isWorldBoss ? '' : `${meta.name} · `
+  const notification = new Notification({
+    title: `${segment.name} starts at ${time}`,
+    body: `${where}Click to open the timer${segment.chatLink ? ' and copy the waypoint' : ''}.`
+  })
+  notification.on('click', () => openReminder(occurrence))
+  notification.show()
+}
+
+/** Reminders run in main so they fire while the window is minimised or in the background. */
+function registerEventReminders({ userDataPath, isTrustedSender, getLootedIds }: Readonly<EventReminderWiring>) {
+  const service = createEventReminderService({
+    repository: createFileEventReminderRepository(join(userDataPath, EVENT_REMINDERS_FILE_NAME)),
+    metas: EVENT_METAS,
+    notify: showReminder,
+    getLootedIds
+  })
+  registerEventReminderHandlers(service, isTrustedSender)
+  service.start()
+  return service
+}
+
 app.whenReady().then(() => {
   if (DEV_ICON_PATH) app.dock?.setIcon(DEV_ICON_PATH)
   const userDataPath = app.getPath('userData')
+  if (process.platform === 'win32') app.setAppUserModelId(APP_USER_MODEL_ID)
   const gw2Client = withAccountResponseCache(createGw2Client())
   const trackerStateRepository = createFileTrackerStateRepository(join(userDataPath, TRACKER_FILE_NAME))
   const historyRepository = createFileProgressHistoryRepository(join(userDataPath, HISTORY_FILE_NAME))
@@ -254,6 +315,7 @@ app.whenReady().then(() => {
         wizardsVaultService,
         dailyFractalsService,
         weeklyRaidsService,
+        dailyLootService,
         killproofService,
         achievementService,
         masteryPointsService,
@@ -290,6 +352,7 @@ app.whenReady().then(() => {
   const wizardsVaultService = createWizardsVaultService({ gw2Client, getApiKey: accountService.getApiKey })
   const dailyFractalsService = createDailyFractalsService({ gw2Client, getApiKey: accountService.getApiKey })
   const weeklyRaidsService = createWeeklyRaidsService({ gw2Client, getApiKey: accountService.getApiKey })
+  const dailyLootService = createDailyLootService({ gw2Client, getApiKey: accountService.getApiKey })
   const provisionerTokensService = createProvisionerTokensService({ gw2Client })
   const itemDetails = createFileItemDetailsRepository(join(userDataPath, ITEM_DETAILS_FILE_NAME))
   const inventoryService = createInventoryService({
@@ -299,16 +362,19 @@ app.whenReady().then(() => {
     itemDetails
   })
   const resolveItemDetails = createItemDetailsResolver(gw2Client, itemDetails)
+  // One price cache for every feature that prices arbitrary items.
+  const itemPriceService = createItemPriceService({ gw2Client })
   const walletSessionService = createWalletSessionService({
     walletService,
     inventoryService,
     resolveItemDetails,
-    repository: walletSessionRepository
+    repository: walletSessionRepository,
+    loadItemValues: createItemValueLoader({ resolveItemDetails, priceService: itemPriceService })
   })
   const inventoryCleanupService = createInventoryCleanupService({
     inventoryService,
     resolveItemDetails,
-    priceService: createItemPriceService({ gw2Client })
+    priceService: itemPriceService
   })
   const materialStorageService = createMaterialStorageService({
     gw2Client,
@@ -359,6 +425,7 @@ app.whenReady().then(() => {
   registerWizardsVaultHandlers(wizardsVaultService, isTrustedSender)
   registerFractalsHandlers(dailyFractalsService, isTrustedSender)
   registerRaidsHandlers(weeklyRaidsService, isTrustedSender)
+  registerEventLootHandlers(dailyLootService, isTrustedSender)
   registerProvisionerHandlers(provisionerTokensService, isTrustedSender)
   registerChecklistHandlers({ accountService, checklistRepository }, isTrustedSender)
   registerKillproofHandlers(killproofService, isTrustedSender)
@@ -388,9 +455,18 @@ app.whenReady().then(() => {
   })
   registerUpdateHandlers(updateService, isTrustedSender)
   const { logWatcher } = registerArcdps({ userDataPath, userAgent, isTrustedSender })
+  const eventReminderService = registerEventReminders({
+    userDataPath,
+    isTrustedSender,
+    getLootedIds: async () => {
+      const accountId = accountService.getLastLoggedInAccountId()
+      return accountId ? dailyLootService.getLootedIdsOrEmpty(accountId) : new Set()
+    }
+  })
   app.on('before-quit', () => {
     updateService.stop()
     logWatcher.stop()
+    eventReminderService.stop()
   })
   createMainWindow()
   void updateService.start()

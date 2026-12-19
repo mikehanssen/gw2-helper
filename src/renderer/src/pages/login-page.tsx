@@ -7,7 +7,7 @@ import { useSession } from '@renderer/session/session-context.tsx'
 import { toErrorMessage } from '@renderer/session/to-error-message.ts'
 
 export function LoginPage() {
-  const { accounts, isLoading, loadError, login } = useSession()
+  const { accounts, isLoading, loadError, restoreError, login } = useSession()
   const [pendingId, setPendingId] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
 
@@ -40,9 +40,9 @@ export function LoginPage() {
             Could not load saved accounts: {loadError}
           </p>
         )}
-        {error && (
+        {(error ?? restoreError) && (
           <p className="error-text" role="alert">
-            {error}
+            {error ?? `Could not reopen your last account: ${restoreError}`}
           </p>
         )}
 

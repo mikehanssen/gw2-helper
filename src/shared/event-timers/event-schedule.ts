@@ -9,6 +9,13 @@ export interface EventSegment {
   wikiPage: string
   /** Waypoint chat code, e.g. "[&BNABAAA=]". */
   chatLink?: string
+  /** The daily reward the API reports as looted (/v2/account/worldbosses or /mapchests); verified against /v2. */
+  loot?: EventLoot
+}
+
+export interface EventLoot {
+  kind: 'world-boss' | 'map-chest'
+  id: string
 }
 
 export interface EventMeta {
@@ -25,6 +32,7 @@ export interface EventMeta {
 
 export interface EventOccurrence {
   meta: EventMeta
+  segmentId: number
   segment: EventSegment
   start: Date
   end: Date
@@ -63,7 +71,7 @@ export function occurrencesBetween(meta: Readonly<EventMeta>, from: Date, to: Da
       const start = dayStart + step.startMinute * MS_PER_MINUTE
       const end = dayStart + step.endMinute * MS_PER_MINUTE
       if (!segment || end <= from.getTime() || start >= to.getTime()) continue
-      occurrences.push({ meta, segment, start: new Date(start), end: new Date(end) })
+      occurrences.push({ meta, segmentId: step.segmentId, segment, start: new Date(start), end: new Date(end) })
     }
   }
   return occurrences
@@ -85,11 +93,18 @@ export function isActive(occurrence: Readonly<EventOccurrence>, now: Date): bool
   return occurrence.start.getTime() <= now.getTime() && now.getTime() < occurrence.end.getTime()
 }
 
-/** The first world boss that starts at or after `now`. Every boss spawns at least daily, so a day ahead always has one. */
-export function nextWorldBoss(metas: readonly EventMeta[], now: Date): EventOccurrence | null {
+/**
+ * The first world boss that starts at or after `now` and passes `isIncluded`. Every boss spawns at least daily, so a
+ * day ahead always has one unless the predicate excludes them all.
+ */
+export function nextWorldBoss(
+  metas: readonly EventMeta[],
+  now: Date,
+  isIncluded: (occurrence: Readonly<EventOccurrence>) => boolean = () => true
+): EventOccurrence | null {
   const bosses = metas.filter((meta) => meta.isWorldBoss)
   const upcoming = upcomingOccurrences(bosses, now, MINUTES_PER_DAY)
-  return upcoming.find((occurrence) => occurrence.start.getTime() >= now.getTime()) ?? null
+  return upcoming.find((occurrence) => occurrence.start.getTime() >= now.getTime() && isIncluded(occurrence)) ?? null
 }
 
 export interface TimelineSpan {

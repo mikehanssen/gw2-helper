@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest'
 import {
   ACHIEVEMENT_DAILY_AP_CAP,
+  DEFAULT_ALMOST_DONE_FILTERS,
   DEFAULT_TRACKED_ACHIEVEMENTS,
+  almostDoneAchievements,
   earnedPoints,
   formatRequirement,
   indexCatalog,
@@ -181,5 +183,100 @@ describe('withTracking', () => {
 
     expect(withTracking(tracked, 1, false).trackedIds).toEqual([2])
     expect(tracked.trackedIds).toEqual([1, 2])
+  })
+})
+
+describe('almostDoneAchievements', () => {
+  function progress(entries: Parameters<typeof buildEntry>[0][]) {
+    return new Map(entries.map((entry) => [entry?.id ?? 1, buildEntry(entry)]))
+  }
+
+  it('test_almostDoneAchievements_startedEntries_sortedByCompletion', () => {
+    const rows = almostDoneAchievements(
+      indexCatalog(buildCatalog()),
+      progress([
+        { id: 1, current: 2, max: 3 },
+        { id: 2, current: 9, max: 10 }
+      ]),
+      DEFAULT_ALMOST_DONE_FILTERS
+    )
+
+    expect(rows.map((row) => row.achievement.id)).toEqual([2, 1])
+    expect(rows[0]).toMatchObject({ categoryId: 11, current: 9, max: 10, nextTierPoints: 10 })
+  })
+
+  it('test_almostDoneAchievements_equalFraction_fewerRemainingFirst', () => {
+    const catalog = buildCatalog()
+    const rows = almostDoneAchievements(
+      indexCatalog({
+        ...catalog,
+        achievements: catalog.achievements.map((achievement) =>
+          achievement.id === 2 ? { ...achievement, tiers: [{ count: 6, points: 10 }] } : achievement
+        )
+      }),
+      progress([
+        { id: 2, current: 4, max: 6 },
+        { id: 1, current: 2, max: 3 }
+      ]),
+      DEFAULT_ALMOST_DONE_FILTERS
+    )
+
+    expect(rows.map((row) => row.achievement.id)).toEqual([1, 2])
+  })
+
+  it('test_almostDoneAchievements_doneUnstartedOrNoMax_excluded', () => {
+    const rows = almostDoneAchievements(
+      indexCatalog(buildCatalog()),
+      progress([
+        { id: 1, current: 3, max: 3, isDone: true },
+        { id: 2, current: 0, max: 10 },
+        { id: 3, current: 1, max: null }
+      ]),
+      DEFAULT_ALMOST_DONE_FILTERS
+    )
+
+    expect(rows).toEqual([])
+  })
+
+  it('test_almostDoneAchievements_groupAndRepeatableFilters_narrowList', () => {
+    const catalog = buildCatalog()
+    const index = indexCatalog({
+      ...catalog,
+      achievements: catalog.achievements.map((achievement) =>
+        achievement.id === 3 ? { ...achievement, tiers: [{ count: 4, points: 10 }] } : achievement
+      )
+    })
+    const entries = progress([
+      { id: 1, current: 1, max: 3 },
+      { id: 3, current: 2, max: 4 }
+    ])
+
+    const inGroupB = almostDoneAchievements(index, entries, { ...DEFAULT_ALMOST_DONE_FILTERS, groupId: 'b' })
+    const withoutDaily = almostDoneAchievements(index, entries, { ...DEFAULT_ALMOST_DONE_FILTERS, hideRepeatable: true })
+
+    expect(inGroupB.map((row) => row.achievement.id)).toEqual([3])
+    expect(withoutDaily.map((row) => row.achievement.id)).toEqual([1])
+  })
+
+  it('test_almostDoneAchievements_rewardAndApFilters_narrowList', () => {
+    const catalog = buildCatalog()
+    const index = indexCatalog({
+      ...catalog,
+      achievements: catalog.achievements.map((achievement) => {
+        if (achievement.id === 1) return { ...achievement, rewards: [{ type: 'Item', id: 5, count: 1, region: null }] }
+        if (achievement.id === 2) return { ...achievement, tiers: [{ count: 10, points: 0 }] }
+        return achievement
+      })
+    })
+    const entries = progress([
+      { id: 1, current: 1, max: 3 },
+      { id: 2, current: 5, max: 10 }
+    ])
+
+    const withItem = almostDoneAchievements(index, entries, { ...DEFAULT_ALMOST_DONE_FILTERS, hasItemReward: true })
+    const withAp = almostDoneAchievements(index, entries, { ...DEFAULT_ALMOST_DONE_FILTERS, givesAp: true })
+
+    expect(withItem.map((row) => row.achievement.id)).toEqual([1])
+    expect(withAp.map((row) => row.achievement.id)).toEqual([1])
   })
 })

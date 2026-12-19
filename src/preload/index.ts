@@ -1,6 +1,7 @@
 import { contextBridge, ipcRenderer } from 'electron'
 import { IPC_CHANNELS } from '@shared/ipc.ts'
 import type { GwHelperApi } from '@shared/ipc.ts'
+import type { EventReminderOpened } from '@shared/event-timers/event-reminders.ts'
 import type { UpdateState } from '@shared/updates.ts'
 import type { WikiState } from '@shared/wiki.ts'
 
@@ -71,6 +72,16 @@ const api: GwHelperApi = {
   },
   raids: {
     getWeekly: (input) => ipcRenderer.invoke(IPC_CHANNELS.raidsWeekly, input)
+  },
+  eventLoot: {
+    getDaily: (input) => ipcRenderer.invoke(IPC_CHANNELS.eventLootDaily, input)
+  },
+  eventReminders: {
+    getState: () => ipcRenderer.invoke(IPC_CHANNELS.eventRemindersState),
+    setEnabled: (isEnabled) => ipcRenderer.invoke(IPC_CHANNELS.eventRemindersSetEnabled, isEnabled),
+    setLeadMinutes: (leadMinutes) => ipcRenderer.invoke(IPC_CHANNELS.eventRemindersSetLeadMinutes, leadMinutes),
+    setReminded: (input) => ipcRenderer.invoke(IPC_CHANNELS.eventRemindersSetReminded, input),
+    onOpened: subscribe<EventReminderOpened>(IPC_CHANNELS.eventRemindersOpened)
   },
   provisioner: {
     getTokens: (input) => ipcRenderer.invoke(IPC_CHANNELS.provisionerTokens, input)

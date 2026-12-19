@@ -13,16 +13,16 @@ export const EVENT_METAS: readonly EventMeta[] = [
     name: 'World bosses',
     isWorldBoss: true,
     segments: {
-      1: { name: 'Admiral Taidha Covington', wikiPage: 'Kill_Admiral_Taidha_Covington', chatLink: '[&BKgBAAA=]' },
-      2: { name: 'Svanir Shaman Chief', wikiPage: 'Kill_the_Svanir_shaman_chief_to_break_his_control_over_the_ice_elemental', chatLink: '[&BMIDAAA=]' },
-      3: { name: 'Megadestroyer', wikiPage: 'Kill_the_megadestroyer_before_it_blows_everyone_up', chatLink: '[&BM0CAAA=]' },
-      4: { name: 'Fire Elemental', wikiPage: "Destroy_the_fire_elemental_created_from_chaotic_energy_fusing_with_the_C.L.E.A.N._5000's_energy_core", chatLink: '[&BEcAAAA=]' },
-      5: { name: 'The Shatterer', wikiPage: 'Slay_the_Shatterer', chatLink: '[&BE4DAAA=]' },
-      6: { name: 'Great Jungle Wurm', wikiPage: 'Defeat_the_great_jungle_wurm', chatLink: '[&BEEFAAA=]' },
-      7: { name: 'Modniir Ulgoth', wikiPage: 'Defeat_Ulgoth_the_Modniir_and_his_minions', chatLink: '[&BLAAAAA=]' },
-      8: { name: 'Shadow Behemoth', wikiPage: 'Defeat_the_shadow_behemoth', chatLink: '[&BPcAAAA=]' },
-      9: { name: 'Claw of Jormag', wikiPage: 'Defeat_the_Claw_of_Jormag', chatLink: '[&BHoCAAA=]' },
-      10: { name: 'Golem Mark II', wikiPage: "Defeat_the_Inquest's_golem_Mark_II", chatLink: '[&BNQCAAA=]' }
+      1: { name: 'Admiral Taidha Covington', wikiPage: 'Kill_Admiral_Taidha_Covington', chatLink: '[&BKgBAAA=]', loot: { kind: 'world-boss', id: 'admiral_taidha_covington' } },
+      2: { name: 'Svanir Shaman Chief', wikiPage: 'Kill_the_Svanir_shaman_chief_to_break_his_control_over_the_ice_elemental', chatLink: '[&BMIDAAA=]', loot: { kind: 'world-boss', id: 'svanir_shaman_chief' } },
+      3: { name: 'Megadestroyer', wikiPage: 'Kill_the_megadestroyer_before_it_blows_everyone_up', chatLink: '[&BM0CAAA=]', loot: { kind: 'world-boss', id: 'megadestroyer' } },
+      4: { name: 'Fire Elemental', wikiPage: "Destroy_the_fire_elemental_created_from_chaotic_energy_fusing_with_the_C.L.E.A.N._5000's_energy_core", chatLink: '[&BEcAAAA=]', loot: { kind: 'world-boss', id: 'fire_elemental' } },
+      5: { name: 'The Shatterer', wikiPage: 'Slay_the_Shatterer', chatLink: '[&BE4DAAA=]', loot: { kind: 'world-boss', id: 'the_shatterer' } },
+      6: { name: 'Great Jungle Wurm', wikiPage: 'Defeat_the_great_jungle_wurm', chatLink: '[&BEEFAAA=]', loot: { kind: 'world-boss', id: 'great_jungle_wurm' } },
+      7: { name: 'Modniir Ulgoth', wikiPage: 'Defeat_Ulgoth_the_Modniir_and_his_minions', chatLink: '[&BLAAAAA=]', loot: { kind: 'world-boss', id: 'modniir_ulgoth' } },
+      8: { name: 'Shadow Behemoth', wikiPage: 'Defeat_the_shadow_behemoth', chatLink: '[&BPcAAAA=]', loot: { kind: 'world-boss', id: 'shadow_behemoth' } },
+      9: { name: 'Claw of Jormag', wikiPage: 'Defeat_the_Claw_of_Jormag', chatLink: '[&BHoCAAA=]', loot: { kind: 'world-boss', id: 'claw_of_jormag' } },
+      10: { name: 'Golem Mark II', wikiPage: "Defeat_the_Inquest's_golem_Mark_II", chatLink: '[&BNQCAAA=]', loot: { kind: 'world-boss', id: 'inquest_golem_mark_ii' } }
     },
     partial: [],
     pattern: [[1, 15], [2, 15], [3, 15], [4, 15], [5, 15], [6, 15], [7, 15], [8, 15], [10, 15], [2, 15], [9, 15], [4, 15], [1, 15], [6, 15], [3, 15], [8, 15], [5, 15], [2, 15], [7, 15], [4, 15], [10, 15], [6, 15], [9, 15], [8, 15]]
@@ -33,9 +33,9 @@ export const EVENT_METAS: readonly EventMeta[] = [
     name: 'Hard world bosses',
     isWorldBoss: true,
     segments: {
-      1: { name: 'Triple Trouble', wikiPage: 'Triple_Trouble', chatLink: '[&BKoBAAA=]' },
-      2: { name: 'Karka Queen', wikiPage: 'Defeat_the_Karka_Queen_threatening_the_settlements', chatLink: '[&BNUGAAA=]' },
-      3: { name: 'Tequatl the Sunless', wikiPage: 'Defeat_Tequatl_the_Sunless', chatLink: '[&BNABAAA=]' }
+      1: { name: 'Triple Trouble', wikiPage: 'Triple_Trouble', chatLink: '[&BKoBAAA=]', loot: { kind: 'world-boss', id: 'triple_trouble_wurm' } },
+      2: { name: 'Karka Queen', wikiPage: 'Defeat_the_Karka_Queen_threatening_the_settlements', chatLink: '[&BNUGAAA=]', loot: { kind: 'world-boss', id: 'karka_queen' } },
+      3: { name: 'Tequatl the Sunless', wikiPage: 'Defeat_Tequatl_the_Sunless', chatLink: '[&BNABAAA=]', loot: { kind: 'world-boss', id: 'tequatl_the_sunless' } }
     },
     partial: [[3, 30], [0, 30], [1, 30], [0, 30], [2, 30], [0, 30], [3, 30], [0, 30], [1, 30], [0, 90], [2, 30], [0, 30], [3, 30], [0, 30], [1, 30], [0, 120], [2, 30], [0, 30], [3, 30], [0, 30], [1, 30], [0, 120], [2, 30], [0, 30], [3, 30], [0, 30], [1, 30], [0, 30], [2, 30], [0, 30], [3, 30], [0, 30], [1, 30], [0, 150], [2, 30], [0, 30], [3, 30], [0, 30], [1, 30]],
     pattern: []
@@ -99,7 +99,7 @@ export const EVENT_METAS: readonly EventMeta[] = [
     segments: {
       0: { name: 'Day: Securing Verdant Brink', wikiPage: 'Securing_Verdant_Brink' },
       1: { name: 'Night: Night and the Enemy', wikiPage: 'Night_and_the_Enemy' },
-      2: { name: 'Night Bosses', wikiPage: 'Night_and_the_Enemy', chatLink: '[&BAgIAAA=]' }
+      2: { name: 'Night Bosses', wikiPage: 'Night_and_the_Enemy', chatLink: '[&BAgIAAA=]', loot: { kind: 'map-chest', id: 'verdant_brink_heros_choice_chest' } }
     },
     partial: [[1, 10], [2, 20]],
     pattern: [[0, 75], [1, 25], [2, 20]]
@@ -112,7 +112,7 @@ export const EVENT_METAS: readonly EventMeta[] = [
     segments: {
       0: { name: 'Defending Tarir (Pylons)', wikiPage: 'Defending_Tarir', chatLink: '[&BN0HAAA=]' },
       1: { name: 'Challenges', wikiPage: 'Battle_in_Tarir', chatLink: '[&BGwIAAA=]' },
-      2: { name: 'Battle in Tarir (Octovine)', wikiPage: 'Battle_in_Tarir', chatLink: '[&BAIIAAA=]' },
+      2: { name: 'Battle in Tarir (Octovine)', wikiPage: 'Battle_in_Tarir', chatLink: '[&BAIIAAA=]', loot: { kind: 'map-chest', id: 'auric_basin_heros_choice_chest' } },
       3: { name: 'Reset', wikiPage: "A_Moment's_Rest" }
     },
     partial: [[0, 45], [1, 15], [2, 20], [3, 10]],
@@ -126,7 +126,7 @@ export const EVENT_METAS: readonly EventMeta[] = [
     segments: {
       0: { name: 'Advancing Across Tangled Roots (Outposts)', wikiPage: 'Advancing_Across_Tangled_Roots' },
       1: { name: 'Prep', wikiPage: 'King_of_the_Jungle' },
-      2: { name: 'King of the Jungle (Chak Gerent)', wikiPage: 'King_of_the_Jungle', chatLink: '[&BPUHAAA=]' }
+      2: { name: 'King of the Jungle (Chak Gerent)', wikiPage: 'King_of_the_Jungle', chatLink: '[&BPUHAAA=]', loot: { kind: 'map-chest', id: 'tangled_depths_heros_choice_chest' } }
     },
     partial: [[0, 25], [1, 5], [2, 20]],
     pattern: [[0, 95], [1, 5], [2, 20]]
@@ -138,7 +138,7 @@ export const EVENT_METAS: readonly EventMeta[] = [
     isWorldBoss: false,
     segments: {
       0: { name: '(continued)', wikiPage: 'Advancing_on_the_Blighting_Towers' },
-      1: { name: 'Start advancing on the Blighting Towers', wikiPage: 'Advancing_on_the_Blighting_Towers', chatLink: '[&BBAIAAA=]' }
+      1: { name: 'Start advancing on the Blighting Towers', wikiPage: 'Advancing_on_the_Blighting_Towers', chatLink: '[&BBAIAAA=]', loot: { kind: 'map-chest', id: 'dragons_stand_heros_choice_chest' } }
     },
     partial: [[0, 90]],
     pattern: [[1, 120]]
@@ -162,8 +162,8 @@ export const EVENT_METAS: readonly EventMeta[] = [
     name: 'Crystal Oasis',
     isWorldBoss: false,
     segments: {
-      1: { name: 'Rounds 1 to 3', wikiPage: 'Casino_Blitz', chatLink: '[&BLsKAAA=]' },
-      2: { name: 'Pinata/Reset', wikiPage: 'Casino_Blitz', chatLink: '[&BLsKAAA=]' }
+      1: { name: 'Rounds 1 to 3', wikiPage: 'Casino_Blitz', chatLink: '[&BLsKAAA=]', loot: { kind: 'map-chest', id: 'crystal_oasis_heros_choice_chest' } },
+      2: { name: 'Pinata/Reset', wikiPage: 'Casino_Blitz', chatLink: '[&BLsKAAA=]', loot: { kind: 'map-chest', id: 'crystal_oasis_heros_choice_chest' } }
     },
     partial: [[0, 5], [1, 16], [2, 9]],
     pattern: [[0, 95], [1, 16], [2, 9]]
@@ -186,7 +186,7 @@ export const EVENT_METAS: readonly EventMeta[] = [
     isWorldBoss: false,
     segments: {
       1: { name: 'The Path to Ascension: Augury Rock', wikiPage: 'The_Path_to_Ascension', chatLink: '[&BFMKAAA=]' },
-      2: { name: 'Doppelganger', wikiPage: 'The_Path_to_Ascension', chatLink: '[&BFMKAAA=]' }
+      2: { name: 'Doppelganger', wikiPage: 'The_Path_to_Ascension', chatLink: '[&BFMKAAA=]', loot: { kind: 'map-chest', id: 'elon_riverlands_heros_choice_chest' } }
     },
     partial: [[2, 15]],
     pattern: [[0, 75], [1, 25], [2, 20]]
@@ -197,8 +197,8 @@ export const EVENT_METAS: readonly EventMeta[] = [
     name: 'The Desolation',
     isWorldBoss: false,
     segments: {
-      1: { name: 'Maws of Torment', wikiPage: 'Maws_of_Torment', chatLink: '[&BKMKAAA=]' },
-      2: { name: 'Junundu Rising', wikiPage: 'Junundu_Rising', chatLink: '[&BMEKAAA=]' }
+      1: { name: 'Maws of Torment', wikiPage: 'Maws_of_Torment', chatLink: '[&BKMKAAA=]', loot: { kind: 'map-chest', id: 'the_desolation_heros_choice_chest' } },
+      2: { name: 'Junundu Rising', wikiPage: 'Junundu_Rising', chatLink: '[&BMEKAAA=]', loot: { kind: 'map-chest', id: 'the_desolation_heros_choice_chest' } }
     },
     partial: [[0, 30], [2, 20], [0, 10]],
     pattern: [[1, 20], [0, 10], [2, 20], [0, 40], [2, 20], [0, 10]]
@@ -209,8 +209,8 @@ export const EVENT_METAS: readonly EventMeta[] = [
     name: 'Domain of Vabbi',
     isWorldBoss: false,
     segments: {
-      1: { name: "Serpents' Ire", wikiPage: "Serpents'_Ire", chatLink: '[&BHQKAAA=]' },
-      2: { name: 'Forged with Fire', wikiPage: 'Forged_with_Fire', chatLink: '[&BO0KAAA=]' }
+      1: { name: "Serpents' Ire", wikiPage: "Serpents'_Ire", chatLink: '[&BHQKAAA=]', loot: { kind: 'map-chest', id: 'domain_of_vabbi_heros_choice_chest' } },
+      2: { name: 'Forged with Fire', wikiPage: 'Forged_with_Fire', chatLink: '[&BO0KAAA=]', loot: { kind: 'map-chest', id: 'domain_of_vabbi_heros_choice_chest' } }
     },
     partial: [[2, 30]],
     pattern: [[1, 30], [2, 30], [0, 30], [2, 30]]
@@ -270,7 +270,7 @@ export const EVENT_METAS: readonly EventMeta[] = [
     name: 'Bjora Marches',
     isWorldBoss: false,
     segments: {
-      1: { name: 'Drakkar and Spirits of the Wild', wikiPage: 'Champion_of_the_Ice_Dragon', chatLink: '[&BDkMAAA=]' },
+      1: { name: 'Drakkar and Spirits of the Wild', wikiPage: 'Champion_of_the_Ice_Dragon', chatLink: '[&BDkMAAA=]', loot: { kind: 'world-boss', id: 'drakkar' } },
       2: { name: "Defend Jora's Keep", wikiPage: 'Storms_of_Winter', chatLink: '[&BCcMAAA=]' },
       3: { name: 'Shards and Construct', wikiPage: 'Storms_of_Winter', chatLink: '[&BCcMAAA=]' },
       4: { name: 'Icebrood Champions', wikiPage: 'Storms_of_Winter', chatLink: '[&BCcMAAA=]' }
@@ -284,7 +284,7 @@ export const EVENT_METAS: readonly EventMeta[] = [
     name: 'Seitung Province',
     isWorldBoss: false,
     segments: {
-      1: { name: 'Aetherblade Assault', wikiPage: 'Aetherblade_Assault', chatLink: '[&BGUNAAA=]' }
+      1: { name: 'Aetherblade Assault', wikiPage: 'Aetherblade_Assault', chatLink: '[&BGUNAAA=]', loot: { kind: 'map-chest', id: 'seitung_province_heros_choice_chest' } }
     },
     partial: [[0, 90]],
     pattern: [[1, 30], [0, 90]]
@@ -295,7 +295,7 @@ export const EVENT_METAS: readonly EventMeta[] = [
     name: 'New Kaineng City',
     isWorldBoss: false,
     segments: {
-      1: { name: 'Kaineng Blackout', wikiPage: 'Kaineng_Blackout', chatLink: '[&BBkNAAA=]' }
+      1: { name: 'Kaineng Blackout', wikiPage: 'Kaineng_Blackout', chatLink: '[&BBkNAAA=]', loot: { kind: 'map-chest', id: 'new_kaineng_city_heros_choice_chest' } }
     },
     partial: [],
     pattern: [[1, 40], [0, 80]]
@@ -306,8 +306,8 @@ export const EVENT_METAS: readonly EventMeta[] = [
     name: 'The Echovald Wilds',
     isWorldBoss: false,
     segments: {
-      1: { name: 'Gang War', wikiPage: 'The_Gang_War_of_Echovald', chatLink: '[&BMwMAAA=]' },
-      2: { name: 'Aspenwood', wikiPage: 'Use_the_siege_turtles_to_destroy_the_shield_generators_as_you_fight_through_the_fort', chatLink: '[&BPkMAAA=]' }
+      1: { name: 'Gang War', wikiPage: 'The_Gang_War_of_Echovald', chatLink: '[&BMwMAAA=]', loot: { kind: 'map-chest', id: 'echovald_wilds_heros_choice_chest' } },
+      2: { name: 'Aspenwood', wikiPage: 'Use_the_siege_turtles_to_destroy_the_shield_generators_as_you_fight_through_the_fort', chatLink: '[&BPkMAAA=]', loot: { kind: 'map-chest', id: 'echovald_wilds_heros_choice_chest' } }
     },
     partial: [],
     pattern: [[0, 30], [1, 35], [0, 35], [2, 20]]
@@ -320,7 +320,7 @@ export const EVENT_METAS: readonly EventMeta[] = [
     segments: {
       1: { name: 'Preparations', wikiPage: 'Preparations', chatLink: '[&BKIMAAA=]' },
       2: { name: 'Jade Maw', wikiPage: 'Defeat_the_Void-corrupted_Jade_Maw', chatLink: '[&BKIMAAA=]' },
-      3: { name: 'The Battle for the Jade Sea', wikiPage: 'The_Battle_for_the_Jade_Sea', chatLink: '[&BKIMAAA=]' }
+      3: { name: 'The Battle for the Jade Sea', wikiPage: 'The_Battle_for_the_Jade_Sea', chatLink: '[&BKIMAAA=]', loot: { kind: 'map-chest', id: 'dragons_end_heros_choice_chest' } }
     },
     partial: [],
     pattern: [[1, 5], [2, 8], [1, 32], [2, 8], [1, 7], [3, 60]]
@@ -331,7 +331,7 @@ export const EVENT_METAS: readonly EventMeta[] = [
     name: 'Skywatch Archipelago',
     isWorldBoss: false,
     segments: {
-      1: { name: "Unlocking the Wizard's Tower", wikiPage: "Unlocking_the_Wizard's_Tower", chatLink: '[&BL4NAAA=]' }
+      1: { name: "Unlocking the Wizard's Tower", wikiPage: "Unlocking_the_Wizard's_Tower", chatLink: '[&BL4NAAA=]', loot: { kind: 'map-chest', id: 'skywatch_archipelago_heros_choice_chest' } }
     },
     partial: [[0, 60]],
     pattern: [[1, 25], [0, 95]]
@@ -355,7 +355,7 @@ export const EVENT_METAS: readonly EventMeta[] = [
     name: 'Amnytas',
     isWorldBoss: false,
     segments: {
-      1: { name: 'Defense of Amnytas', wikiPage: 'The_Defense_of_Amnytas', chatLink: '[&BDQOAAA=]' }
+      1: { name: 'Defense of Amnytas', wikiPage: 'The_Defense_of_Amnytas', chatLink: '[&BDQOAAA=]', loot: { kind: 'map-chest', id: 'amnytas_heros_choice_chest' } }
     },
     partial: [],
     pattern: [[1, 25], [0, 95]]
@@ -366,7 +366,7 @@ export const EVENT_METAS: readonly EventMeta[] = [
     name: 'Janthir Syntri',
     isWorldBoss: false,
     segments: {
-      1: { name: 'Of Mists and Monsters', wikiPage: 'Of_Mists_and_Monsters', chatLink: '[&BCoPAAA=]' }
+      1: { name: 'Of Mists and Monsters', wikiPage: 'Of_Mists_and_Monsters', chatLink: '[&BCoPAAA=]', loot: { kind: 'world-boss', id: 'mists_and_monsters_titans' } }
     },
     partial: [[0, 30]],
     pattern: [[1, 25], [0, 95]]
@@ -447,7 +447,7 @@ export const EVENT_METAS: readonly EventMeta[] = [
     isWorldBoss: false,
     segments: {
       1: { name: 'Mount Balrior', wikiPage: 'Convergence:_Mount_Balrior', chatLink: '[&BK4OAAA=]' },
-      2: { name: 'Outer Nayos', wikiPage: 'Convergence:_Outer_Nayos', chatLink: '[&BB8OAAA=]' },
+      2: { name: 'Outer Nayos', wikiPage: 'Convergence:_Outer_Nayos', chatLink: '[&BB8OAAA=]', loot: { kind: 'map-chest', id: 'convergence_heros_choice_chest' } },
       3: { name: 'Nexus of Eternity', wikiPage: 'Convergence:_Nexus_of_Eternity', chatLink: '[&BB8QAAA=]' }
     },
     partial: [],

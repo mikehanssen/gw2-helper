@@ -1,8 +1,10 @@
 import { Timer } from 'lucide-react'
 import { formatClockTime, shortCountdown } from '@renderer/lib/format.ts'
+import { useEventLoot } from '@renderer/event-timers/event-loot-context.tsx'
 import { useNow } from '@renderer/lib/use-now.ts'
 import { useNavigation } from '@renderer/navigation/navigation-context.tsx'
 import { EVENT_METAS } from '@shared/event-timers/event-metas.ts'
+import { isSegmentLooted } from '@shared/event-timers/event-loot.ts'
 import { nextWorldBoss } from '@shared/event-timers/event-schedule.ts'
 
 const REFRESH_MS = 15_000
@@ -11,7 +13,12 @@ const REFRESH_MS = 15_000
 export function NextWorldBoss() {
   const { navigate } = useNavigation()
   const now = useNow(REFRESH_MS)
-  const next = nextWorldBoss(EVENT_METAS, now)
+  const { lootedIds, isHidingLooted } = useEventLoot()
+  const next = nextWorldBoss(
+    EVENT_METAS,
+    now,
+    (occurrence) => !(isHidingLooted && isSegmentLooted(occurrence.segment, lootedIds))
+  )
   if (!next) return null
 
   return (

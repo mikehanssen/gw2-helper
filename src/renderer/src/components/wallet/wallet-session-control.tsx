@@ -84,7 +84,17 @@ function LiveSessionDialog({ accountId, session, isOpen, onClose, onStop }: Read
         }
       >
         {error && <p className="small wallet-session-error">Couldn’t load session changes: {error}</p>}
-        {preview ? <SessionChanges changes={preview.changes} itemChanges={preview.itemChanges} /> : <p className="muted small">Loading changes…</p>}
+        {preview ? (
+          <SessionChanges
+            changes={preview.changes}
+            itemChanges={preview.itemChanges}
+            itemValues={preview.itemValues}
+            startedAt={session.startedAt}
+            endedAt={preview.fetchedAt}
+          />
+        ) : (
+          <p className="muted small">Loading changes…</p>
+        )}
       </SessionDialog>
       <ConfirmDialog
         isOpen={isConfirmingDiscard}
@@ -132,7 +142,15 @@ function SummaryDialog({ session, onClose }: Readonly<{ session: WalletSession |
         </>
       }
     >
-      {session && <SessionChanges changes={session.changes} itemChanges={session.itemChanges} />}
+      {session && (
+        <SessionChanges
+          changes={session.changes}
+          itemChanges={session.itemChanges}
+          itemValues={session.itemValues}
+          startedAt={session.startedAt}
+          endedAt={session.endedAt}
+        />
+      )}
     </SessionDialog>
   )
 }

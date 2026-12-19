@@ -493,6 +493,12 @@ export const raidsSchema = z.array(
 /** /v2/account/raids: IDs of the raid events cleared since weekly reset. */
 export const accountRaidsSchema = z.array(z.string())
 
+/** /v2/account/worldbosses: IDs of the world bosses whose daily chest the account looted since daily reset. */
+export const accountWorldBossesSchema = z.array(z.string())
+
+/** /v2/account/mapchests: IDs of the Hero's Choice meta chests the account looted since daily reset. */
+export const accountMapChestsSchema = z.array(z.string())
+
 /** Shape shared by /v2/skins and /v2/minis for objective names. */
 export const namedIconsSchema = z.array(z.object({ id: z.number().int(), name: z.string(), icon: z.string().optional() }))
 

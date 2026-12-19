@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import type { AccountRepository } from '@main/accounts/account-repository.ts'
 import { createFileAccountRepository } from '@main/accounts/account-repository.ts'
 import { AccountError, createAccountService } from '@main/accounts/account-service.ts'
-import { Gw2ApiError } from '@main/gw2/gw2-client.ts'
+import { Gw2ApiError, Gw2NetworkError } from '@main/gw2/gw2-client.ts'
 import {
   VALID_API_KEY,
   buildGw2Account,
@@ -90,11 +90,59 @@ describe('createAccountService', () => {
     const service = buildService()
     const { id } = await service.add(VALID_API_KEY)
 
-    await expect(service.login(id)).resolves.toMatchObject({ lastUsedAt: FIXED_NOW.toISOString() })
+    await expect(service.login(id)).resolves.toMatchObject({
+      account: { lastUsedAt: FIXED_NOW.toISOString() },
+      isOffline: false
+    })
+  })
+
+  it('test_login_networkFailureAfterEarlierLogin_returnsOfflineSession', async () => {
+    const online = buildService()
+    const { id } = await online.add(VALID_API_KEY)
+    await online.login(id)
+    const offline = buildService(
+      buildGw2Client({
+        getTokenInfo: async () => {
+          throw new Gw2NetworkError()
+        }
+      })
+    )
+
+    await expect(offline.login(id)).resolves.toMatchObject({ account: { id }, isOffline: true })
+  })
+
+  it('test_login_apiOutageAfterEarlierLogin_returnsOfflineSession', async () => {
+    const online = buildService()
+    const { id } = await online.add(VALID_API_KEY)
+    await online.login(id)
+    const outage = buildService(
+      buildGw2Client({
+        getAccount: async () => {
+          throw new Gw2ApiError('Service unavailable', 503)
+        }
+      })
+    )
+
+    await expect(outage.login(id)).resolves.toMatchObject({ isOffline: true })
+  })
+
+  it('test_login_networkFailureNeverLoggedIn_throws', async () => {
+    const { id } = await buildService().add(VALID_API_KEY)
+    const offline = buildService(
+      buildGw2Client({
+        getTokenInfo: async () => {
+          throw new Gw2NetworkError()
+        }
+      })
+    )
+
+    await expect(offline.login(id)).rejects.toBeInstanceOf(Gw2NetworkError)
   })
 
   it('test_login_revokedKey_propagatesApiError', async () => {
-    const { id } = await buildService().add(VALID_API_KEY)
+    const online = buildService()
+    const { id } = await online.add(VALID_API_KEY)
+    await online.login(id)
     const service = buildService(
       buildGw2Client({
         getTokenInfo: async () => {
@@ -104,6 +152,18 @@ describe('createAccountService', () => {
     )
 
     await expect(service.login(id)).rejects.toMatchObject({ status: 401 })
+  })
+
+  it('test_getLastLoggedInAccountId_afterLoginAndRemove_tracksCurrentAccount', async () => {
+    const service = buildService()
+    const { id } = await service.add(VALID_API_KEY)
+    expect(service.getLastLoggedInAccountId()).toBeNull()
+
+    await service.login(id)
+    expect(service.getLastLoggedInAccountId()).toBe(id)
+
+    await service.remove(id)
+    expect(service.getLastLoggedInAccountId()).toBeNull()
   })
 
   it('test_login_unknownAccount_throwsAccountError', async () => {

@@ -2,7 +2,9 @@ import type { z } from 'zod'
 import { logger } from '@main/logger.ts'
 import {
   accountAchievementsSchema,
+  accountMapChestsSchema,
   accountRaidsSchema,
+  accountWorldBossesSchema,
   achievementCategoriesSchema,
   achievementCategorySchema,
   achievementDefinitionsSchema,
@@ -106,6 +108,22 @@ export class Gw2ApiError extends Error {
   }
 }
 
+/** The request never got an answer: offline, DNS failure or timeout. */
+export class Gw2NetworkError extends Gw2ApiError {
+  constructor() {
+    super('Could not reach the Guild Wars 2 API. Check your connection.', null)
+    this.name = 'Gw2NetworkError'
+  }
+}
+
+const SERVER_ERROR_STATUS = 500
+
+/** True when the API could not answer at all (no network, or an outage), as opposed to rejecting the request. */
+export function isGw2Unreachable(error: unknown): boolean {
+  if (error instanceof Gw2NetworkError) return true
+  return error instanceof Gw2ApiError && error.status !== null && error.status >= SERVER_ERROR_STATUS
+}
+
 export interface Gw2Client {
   getTokenInfo: (apiKey: string) => Promise<TokenInfo>
   getAccount: (apiKey: string) => Promise<Gw2Account>
@@ -158,6 +176,10 @@ export interface Gw2Client {
   getRaids: () => Promise<Raid[]>
   /** IDs of the raid events the account cleared since weekly reset. */
   getAccountRaids: (apiKey: string) => Promise<string[]>
+  /** IDs of the world bosses looted since daily reset; needs the `progression` scope. */
+  getAccountWorldBosses: (apiKey: string) => Promise<string[]>
+  /** IDs of the Hero's Choice meta chests looted since daily reset; needs the `progression` scope. */
+  getAccountMapChests: (apiKey: string) => Promise<string[]>
   /** Story Journal quest IDs the character completed; needs the `progression` scope. */
   getCharacterQuests: (apiKey: string, characterName: string) => Promise<number[]>
   /** Every public Story Journal season, story and quest. */
@@ -218,7 +240,7 @@ async function get<T>(
       signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS)
     })
   } catch {
-    throw new Gw2ApiError('Could not reach the Guild Wars 2 API. Check your connection.', null)
+    throw new Gw2NetworkError()
   }
 
   if (!response.ok) {
@@ -342,6 +364,8 @@ export function createGw2Client(fetchImpl: typeof fetch = fetch): Gw2Client {
       authorizedGet(fetchImpl, '/account/wizardsvault/special', apiKey, wizardsVaultProgressSchema),
     getRaids: () => get(fetchImpl, '/raids?ids=all', null, raidsSchema),
     getAccountRaids: (apiKey) => authorizedGet(fetchImpl, '/account/raids', apiKey, accountRaidsSchema),
+    getAccountWorldBosses: (apiKey) => authorizedGet(fetchImpl, '/account/worldbosses', apiKey, accountWorldBossesSchema),
+    getAccountMapChests: (apiKey) => authorizedGet(fetchImpl, '/account/mapchests', apiKey, accountMapChestsSchema),
     getCharacterQuests: (apiKey, characterName) =>
       authorizedGet(fetchImpl, `/characters/${encodeURIComponent(characterName)}/quests`, apiKey, characterQuestsSchema),
     getStorySeasons: () => get(fetchImpl, '/stories/seasons?ids=all', null, storySeasonsSchema),

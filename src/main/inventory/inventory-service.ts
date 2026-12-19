@@ -1,5 +1,6 @@
 import { isInventoryStale } from '@shared/inventory.ts'
 import type { InventoryEntry, InventoryIndex, ItemLocation } from '@shared/inventory.ts'
+import { isGw2Unreachable } from '@main/gw2/gw2-client.ts'
 import type { Gw2Client } from '@main/gw2/gw2-client.ts'
 import type { Gw2Character, ItemSlots } from '@main/gw2/gw2-schemas.ts'
 import type { InventoryCacheRepository } from '@main/inventory/inventory-cache-repository.ts'
@@ -7,7 +8,10 @@ import { createItemDetailsResolver, toItemRef } from '@main/inventory/item-detai
 import type { ItemDetailsRepository } from '@main/inventory/item-details-repository.ts'
 
 export interface InventoryService {
-  /** Returns the cached index unless it is 15+ minutes old or `force` is set. */
+  /**
+   * Returns the cached index unless it is 15+ minutes old or `force` is set. When the API is unreachable, the last
+   * saved index is returned whatever its age, so item search keeps working offline.
+   */
   getIndex: (accountId: string, options?: Readonly<{ force?: boolean }>) => Promise<InventoryIndex>
 }
 
@@ -106,7 +110,13 @@ export function createInventoryService({
       }
       const pending = inFlight.get(accountId)
       if (pending) return pending
-      const rebuild = build(accountId).finally(() => inFlight.delete(accountId))
+      const rebuild = build(accountId)
+        .catch(async (error: unknown) => {
+          const cached = isGw2Unreachable(error) ? await cache.findByAccountId(accountId) : null
+          if (cached) return cached
+          throw error
+        })
+        .finally(() => inFlight.delete(accountId))
       inFlight.set(accountId, rebuild)
       return rebuild
     }

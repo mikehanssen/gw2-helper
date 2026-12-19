@@ -1,7 +1,7 @@
 import type { CharacterSection } from '@shared/characters.ts'
 import type { GoalId } from '@shared/legendary/tracker-types.ts'
 
-export type SettingsTab = 'accounts' | 'appearance' | 'goals' | 'arcdps' | 'updates'
+export type SettingsTab = 'accounts' | 'appearance' | 'goals' | 'reminders' | 'arcdps' | 'updates'
 
 export type Route =
   | { name: 'home' }
@@ -19,8 +19,11 @@ export type Route =
   | { name: 'killproof' }
   /** Without `uploadId` the page lists local combat logs; with it, that upload's dps.report summary. */
   | { name: 'combat-logs'; uploadId?: string }
-  /** Without `categoryId` the page opens the first category; `achievementId` highlights a row. */
-  | { name: 'achievements'; categoryId?: number; achievementId?: number }
+  /**
+   * Without `categoryId` the page opens the first category; `achievementId` highlights a row. `view: 'almost-done'`
+   * lists started achievements across all categories instead.
+   */
+  | { name: 'achievements'; categoryId?: number; achievementId?: number; view?: 'almost-done' }
   /** Without `characterName` the page lists every character; with it, that character's `section` (default equipment). */
   | { name: 'characters'; characterName?: string; section?: CharacterSection }
   | { name: 'settings'; tab: SettingsTab }
@@ -36,7 +39,13 @@ export function isSameRoute(a: Route, b: Route): boolean {
     return a.characterName === b.characterName && a.section === b.section
   }
   if (a.name === 'achievements' && b.name === 'achievements') {
-    return a.categoryId === b.categoryId && a.achievementId === b.achievementId
+    return a.categoryId === b.categoryId && a.achievementId === b.achievementId && a.view === b.view
   }
   return true
+}
+
+/** The route to keep after switching account: character pages name a character the new account may not have. */
+export function routeAfterAccountSwitch(route: Route): Route {
+  if (route.name === 'characters') return { name: 'characters' }
+  return route
 }

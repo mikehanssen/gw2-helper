@@ -2,7 +2,10 @@ import { useState } from 'react'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { EventTimeline } from '@renderer/components/event-timers/event-timeline.tsx'
 import type { TimelineWindow } from '@renderer/components/event-timers/event-timeline.tsx'
+import { LoadError } from '@renderer/components/ui/load-error.tsx'
 import { WikiLink } from '@renderer/components/wiki/wiki-link.tsx'
+import { useEventLoot } from '@renderer/event-timers/event-loot-context.tsx'
+import { useEventReminders } from '@renderer/event-timers/event-reminder-context.tsx'
 import { useNow } from '@renderer/lib/use-now.ts'
 import { EVENT_METAS } from '@shared/event-timers/event-metas.ts'
 
@@ -32,6 +35,9 @@ function utcOffsetLabel(now: Date): string {
 export function EventTimersPage() {
   const now = useNow(REFRESH_MS)
   const [periodOffset, setPeriodOffset] = useState(0)
+  const { loot, lootedIds, isHidingLooted, setHidingLooted } = useEventLoot()
+  const reminders = useEventReminders()
+  const reminderSettings = reminders.resource.data?.settings
   const range = timelineWindow(now, periodOffset)
 
   return (
@@ -41,8 +47,19 @@ export function EventTimersPage() {
           <h1 className="page-title">World bosses</h1>
           <p className="muted">
             World bosses and map metas in your local time ({utcOffsetLabel(now)}), from the{' '}
-            <WikiLink path="Event_timers">wiki event timer</WikiLink>. Click a waypoint code to copy it.
+            <WikiLink path="Event_timers">wiki event timer</WikiLink>. Click a waypoint code to copy it. A check marks
+            bosses and meta chests you already looted today. Click a bell for a desktop reminder
+            {reminderSettings ? ` ${reminderSettings.leadMinutes} minutes before it starts` : ''}
+            {reminderSettings && !reminderSettings.isEnabled ? ' (reminders are off in Settings)' : ''}.
           </p>
+          <label className="timeline-hide-looted">
+            <input
+              type="checkbox"
+              checked={isHidingLooted}
+              onChange={(event) => setHidingLooted(event.target.checked)}
+            />
+            Hide looted today
+          </label>
         </div>
         <div className="timeline-period-nav" role="group" aria-label="Time period">
           <button
@@ -72,7 +89,22 @@ export function EventTimersPage() {
         </div>
       </header>
 
-      <EventTimeline metas={EVENT_METAS} range={range} now={now} />
+      <LoadError subject="today's looted bosses and chests" error={loot.error} hasData={loot.data !== null} />
+      {reminders.resource.actionError && (
+        <p className="error-text" role="alert">
+          Could not save the reminder: {reminders.resource.actionError}
+        </p>
+      )}
+
+      <EventTimeline
+        metas={EVENT_METAS}
+        range={range}
+        now={now}
+        lootedIds={lootedIds}
+        isHidingLooted={isHidingLooted}
+        remindedKeys={reminders.remindedKeys}
+        onToggleReminder={reminders.setReminded}
+      />
     </div>
   )
 }

@@ -2,7 +2,9 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState } 
 import type { ReactNode } from 'react'
 import { toErrorMessage } from '@renderer/session/to-error-message.ts'
 import { unwrap } from '@renderer/session/unwrap.ts'
+import { readStoredValuationMode, storeValuationMode } from '@renderer/wallet-session/valuation-mode.ts'
 import type { IpcResult } from '@shared/ipc.ts'
+import type { ValuationMode } from '@shared/loot-value.ts'
 import { EMPTY_WALLET_SESSION_STATE } from '@shared/wallet-session.ts'
 import type { WalletSession, WalletSessionState } from '@shared/wallet-session.ts'
 
@@ -16,6 +18,9 @@ interface WalletSessionContextValue {
   stop: () => Promise<WalletSession | null>
   discard: () => Promise<void>
   remove: (sessionId: string) => Promise<void>
+  /** How looted items are priced in every session view; remembered across launches. */
+  valuationMode: ValuationMode
+  setValuationMode: (mode: ValuationMode) => void
 }
 
 const WalletSessionContext = createContext<WalletSessionContextValue | null>(null)
@@ -25,6 +30,7 @@ export function WalletSessionProvider({ accountId, children }: Readonly<{ accoun
   const [state, setState] = useState<WalletSessionState>(EMPTY_WALLET_SESSION_STATE)
   const [isBusy, setIsBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const [valuationMode, setStoredValuationMode] = useState<ValuationMode>(readStoredValuationMode)
 
   useEffect(() => {
     let isCurrent = true
@@ -76,9 +82,14 @@ export function WalletSessionProvider({ accountId, children }: Readonly<{ accoun
     [accountId, run]
   )
 
+  const setValuationMode = useCallback((mode: ValuationMode) => {
+    storeValuationMode(mode)
+    setStoredValuationMode(mode)
+  }, [])
+
   const value = useMemo(
-    () => ({ state, isBusy, error, start, stop, discard, remove }),
-    [state, isBusy, error, start, stop, discard, remove]
+    () => ({ state, isBusy, error, start, stop, discard, remove, valuationMode, setValuationMode }),
+    [state, isBusy, error, start, stop, discard, remove, valuationMode, setValuationMode]
   )
   return <WalletSessionContext value={value}>{children}</WalletSessionContext>
 }

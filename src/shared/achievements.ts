@@ -319,3 +319,75 @@ export function withTracking(
     trackedIds: isTracked ? [...tracked.trackedIds, achievementId] : tracked.trackedIds.filter((id) => id !== achievementId)
   }
 }
+
+export const ALMOST_DONE_LIMIT = 100
+
+export interface AlmostDoneFilters {
+  givesAp: boolean
+  hasItemReward: boolean
+  /** Null shows every group. */
+  groupId: string | null
+  hideRepeatable: boolean
+}
+
+export const DEFAULT_ALMOST_DONE_FILTERS: AlmostDoneFilters = {
+  givesAp: false,
+  hasItemReward: false,
+  groupId: null,
+  hideRepeatable: false
+}
+
+export interface AlmostDoneRow {
+  achievement: Achievement
+  categoryId: number
+  /** Progress towards the final tier, 0–1. */
+  fraction: number
+  current: number
+  max: number
+  /** AP awarded by the next tier; 0 when the next tier gives none. */
+  nextTierPoints: number
+}
+
+function matchesAlmostDoneFilters(
+  achievement: Readonly<Achievement>,
+  groupId: string | undefined,
+  filters: Readonly<AlmostDoneFilters>
+): boolean {
+  if (filters.givesAp && totalPoints(achievement) <= 0) return false
+  if (filters.hasItemReward && !achievement.rewards.some((reward) => reward.type === 'Item')) return false
+  if (filters.groupId !== null && groupId !== filters.groupId) return false
+  if (filters.hideRepeatable && (isRepeatable(achievement) || isDailyAchievement(achievement))) return false
+  return true
+}
+
+/** Started but unfinished categorised achievements, closest to completion first. */
+export function almostDoneAchievements(
+  index: Readonly<CatalogIndex>,
+  progressById: ReadonlyMap<number, AchievementProgressEntry>,
+  filters: Readonly<AlmostDoneFilters>
+): AlmostDoneRow[] {
+  const groupIdByCategoryId = new Map(
+    index.groups.flatMap((group) => group.categoryIds.map((categoryId) => [categoryId, group.id] as const))
+  )
+  const rows: AlmostDoneRow[] = []
+  for (const [achievementId, categoryId] of index.categoryIdByAchievementId) {
+    const achievement = index.achievementsById.get(achievementId)
+    const entry = progressById.get(achievementId)
+    // Achievements without a known target can't be ranked, so they are left out.
+    if (!achievement || !entry || entry.isDone || entry.max === null || entry.max <= 0) continue
+    if (!matchesAlmostDoneFilters(achievement, groupIdByCategoryId.get(categoryId), filters)) continue
+    const tiers = tierProgress(achievement, entry)
+    if (tiers.current <= 0 || tiers.current >= tiers.max) continue
+    rows.push({
+      achievement,
+      categoryId,
+      fraction: tiers.current / tiers.max,
+      current: tiers.current,
+      max: tiers.max,
+      nextTierPoints: tiers.nextTier?.points ?? 0
+    })
+  }
+  return rows
+    .sort((a, b) => b.fraction - a.fraction || a.max - a.current - (b.max - b.current))
+    .slice(0, ALMOST_DONE_LIMIT)
+}

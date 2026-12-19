@@ -141,6 +141,31 @@
   opacity: 0.55;
 }
 
+.timeline-segment--looted {
+  opacity: 0.45;
+}
+
+.timeline-segment-head {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+
+.timeline-looted-icon {
+  flex: none;
+  color: var(--done);
+}
+
+.timeline-hide-looted {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+  font-size: 14px;
+  color: var(--text-2);
+}
+
 .timeline-segment-name,
 .timeline-chat-code {
   overflow: hidden;
@@ -225,4 +250,26 @@
 .next-boss strong {
   color: var(--text-2);
   font-weight: 600;
+}
+
+.timeline-bell {
+  flex: none;
+  display: inline-flex;
+  padding: 2px;
+  border: 0;
+  border-radius: 4px;
+  background: none;
+  color: hsl(var(--hue) 30% 70%);
+  cursor: pointer;
+  opacity: 0.6;
+}
+
+.timeline-bell:hover,
+.timeline-bell:focus-visible {
+  opacity: 1;
+}
+
+.timeline-bell--on {
+  color: var(--accent);
+  opacity: 1;
 }

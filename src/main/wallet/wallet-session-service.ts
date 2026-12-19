@@ -1,12 +1,14 @@
 import { randomUUID } from 'node:crypto'
 import { changedItemIds, diffItemSnapshots, toItemSnapshot } from '@shared/item-session.ts'
 import type { ItemChanges, ItemSnapshot } from '@shared/item-session.ts'
+import type { ItemValues } from '@shared/loot-value.ts'
 import { completeSession, diffWallet, toBalances } from '@shared/wallet-session.ts'
 import type { WalletSessionPreview, WalletSessionState } from '@shared/wallet-session.ts'
 import type { InventoryService } from '@main/inventory/inventory-service.ts'
 import { toItemRef } from '@main/inventory/item-details-resolver.ts'
 import type { ItemDetailsResolver } from '@main/inventory/item-details-resolver.ts'
 import { logger } from '@main/logger.ts'
+import type { ItemValueLoader } from '@main/prices/item-value-loader.ts'
 import type { WalletService } from '@main/wallet/wallet-service.ts'
 import type { WalletSessionRepository } from '@main/wallet/wallet-session-repository.ts'
 
@@ -29,6 +31,8 @@ interface WalletSessionServiceDeps {
   /** Names items that left the account entirely, since the end snapshot no longer lists them. */
   resolveItemDetails: ItemDetailsResolver
   repository: WalletSessionRepository
+  /** Prices for valuing loot; a session without values is still stored if this fails. */
+  loadItemValues?: ItemValueLoader
   now?: () => Date
   createId?: () => string
 }
@@ -40,6 +44,7 @@ export function createWalletSessionService({
   inventoryService,
   resolveItemDetails,
   repository,
+  loadItemValues,
   now = () => new Date(),
   createId = randomUUID
 }: Readonly<WalletSessionServiceDeps>): WalletSessionService {
@@ -70,6 +75,19 @@ export function createWalletSessionService({
     })
   }
 
+  /** Valuing loot is a bonus: without prices the session still shows its currency and item changes. */
+  async function valuesFor(itemChanges: ItemChanges | null): Promise<ItemValues | undefined> {
+    if (!itemChanges || !loadItemValues) return undefined
+    const itemIds = [...new Set([...itemChanges.inventory, ...itemChanges.materials].map((change) => change.itemId))]
+    if (itemIds.length === 0) return undefined
+    try {
+      return await loadItemValues(itemIds)
+    } catch (error) {
+      logger.warn('Could not price session items', error)
+      return undefined
+    }
+  }
+
   return {
     get: (accountId) => repository.findByAccountId(accountId),
 
@@ -93,7 +111,13 @@ export function createWalletSessionService({
         currentCurrencies(accountId, force),
         itemChangesSince(accountId, active.startItems, force)
       ])
-      return { fetchedAt: now().toISOString(), changes: diffWallet(active.startBalances, currencies), itemChanges }
+      const itemValues = await valuesFor(itemChanges)
+      return {
+        fetchedAt: now().toISOString(),
+        changes: diffWallet(active.startBalances, currencies),
+        itemChanges,
+        ...(itemValues ? { itemValues } : {})
+      }
     },
 
     stop: async (accountId) => {
@@ -104,7 +128,8 @@ export function createWalletSessionService({
         itemChangesSince(accountId, active.startItems, true)
       ])
       const endedAt = now().toISOString()
-      return repository.update(accountId, (state) => completeSession(state, currencies, itemChanges, endedAt))
+      const itemValues = await valuesFor(itemChanges)
+      return repository.update(accountId, (state) => completeSession(state, currencies, itemChanges, endedAt, itemValues))
     },
 
     discard: (accountId) => repository.update(accountId, (state) => ({ ...state, active: null })),

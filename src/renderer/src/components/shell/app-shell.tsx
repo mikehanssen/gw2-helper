@@ -1,8 +1,11 @@
 import { AchievementsProvider } from '@renderer/components/achievements/achievements-context.tsx'
 import { NotesProvider } from '@renderer/components/notes/notes-context.tsx'
 import { Sidebar } from '@renderer/components/shell/sidebar.tsx'
+import { OfflineBanner } from '@renderer/components/shell/offline-banner.tsx'
 import { TopBar } from '@renderer/components/shell/top-bar.tsx'
 import { WikiPanel } from '@renderer/components/wiki/wiki-panel.tsx'
+import { EventLootProvider } from '@renderer/event-timers/event-loot-context.tsx'
+import { EventReminderProvider } from '@renderer/event-timers/event-reminder-context.tsx'
 import { NavigationProvider, useNavigation } from '@renderer/navigation/navigation-context.tsx'
 import { AchievementsPage } from '@renderer/pages/achievements-page.tsx'
 import { BankPage } from '@renderer/pages/bank-page.tsx'
@@ -71,7 +74,7 @@ function CurrentPage() {
         <CharactersPage />
       )
     case 'achievements':
-      return <AchievementsPage categoryId={route.categoryId} achievementId={route.achievementId} />
+      return <AchievementsPage categoryId={route.categoryId} achievementId={route.achievementId} view={route.view} />
     case 'settings':
       return <SettingsPage tab={route.tab} />
   }
@@ -82,26 +85,31 @@ export function AppShell() {
   if (!activeAccount) return null
 
   return (
-    // Keyed by account so switching accounts starts a fresh sync and navigation state.
-    <SyncProvider key={activeAccount.id} accountId={activeAccount.id}>
-      <NavigationProvider>
-        <AchievementsProvider accountId={activeAccount.id}>
-          <NotesProvider accountId={activeAccount.id}>
-            <WalletSessionProvider accountId={activeAccount.id}>
-              <WikiProvider>
-                <div className="app-shell">
-                  <Sidebar />
-                  <main className="app-main">
-                    <TopBar />
-                    <CurrentPage />
-                  </main>
-                  <WikiPanel />
-                </div>
-              </WikiProvider>
-            </WalletSessionProvider>
-          </NotesProvider>
-        </AchievementsProvider>
-      </NavigationProvider>
-    </SyncProvider>
+    // Navigation sits outside the account-keyed sync so switching accounts keeps the current page.
+    <NavigationProvider accountId={activeAccount.id}>
+      <EventReminderProvider>
+        <SyncProvider key={activeAccount.id} accountId={activeAccount.id}>
+          <AchievementsProvider accountId={activeAccount.id}>
+            <NotesProvider accountId={activeAccount.id}>
+              <WalletSessionProvider accountId={activeAccount.id}>
+                <EventLootProvider accountId={activeAccount.id}>
+                  <WikiProvider>
+                    <div className="app-shell">
+                      <Sidebar />
+                      <main className="app-main">
+                        <TopBar />
+                        <OfflineBanner />
+                        <CurrentPage />
+                      </main>
+                      <WikiPanel />
+                    </div>
+                  </WikiProvider>
+                </EventLootProvider>
+              </WalletSessionProvider>
+            </NotesProvider>
+          </AchievementsProvider>
+        </SyncProvider>
+      </EventReminderProvider>
+    </NavigationProvider>
   )
 }

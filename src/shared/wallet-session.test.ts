@@ -1,6 +1,13 @@
 import { describe, expect, it } from 'vitest'
 import type { WalletCurrency } from '@shared/wallet.ts'
-import { MAX_WALLET_SESSIONS, completeSession, countSessionChanges, diffWallet, toBalances } from '@shared/wallet-session.ts'
+import {
+  MAX_WALLET_SESSIONS,
+  completeSession,
+  countSessionChanges,
+  diffWallet,
+  summarizeSessionValue,
+  toBalances
+} from '@shared/wallet-session.ts'
 import type { WalletSession, WalletSessionState } from '@shared/wallet-session.ts'
 
 function currency(id: number, amount: number, order = id): WalletCurrency {
@@ -83,5 +90,30 @@ describe('countSessionChanges', () => {
 
   it('test_countSessionChanges_trackedItems_addsInventoryAndMaterials', () => {
     expect(countSessionChanges({ changes: [], itemChanges: { inventory: [item, item], materials: [item] } })).toBe(3)
+  })
+})
+
+describe('summarizeSessionValue', () => {
+  const coinChange = { id: 1, name: 'Coin', icon: 'coin.png', before: 1_000, after: 1_500 }
+  const itemChanges = {
+    inventory: [{ itemId: 7, name: 'Ectoplasm', icon: null, rarity: 'Exotic', before: 0, after: 2 }],
+    materials: []
+  }
+
+  it('test_summarizeSessionValue_pricedItems_addsItemValueToCoin', () => {
+    const value = summarizeSessionValue(
+      { changes: [coinChange], itemChanges, itemValues: { '7': { buy: 100, sell: 200, vendorValue: 1, flags: [] } } },
+      'instant-sell'
+    )
+
+    expect(value).toEqual({ coin: 500, items: 170, total: 670 })
+  })
+
+  it('test_summarizeSessionValue_noValues_reportsItemsUnavailable', () => {
+    expect(summarizeSessionValue({ changes: [coinChange], itemChanges }, 'listing')).toEqual({
+      coin: 500,
+      items: null,
+      total: 500
+    })
   })
 })

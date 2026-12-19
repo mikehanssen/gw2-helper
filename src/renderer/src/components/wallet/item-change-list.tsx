@@ -1,5 +1,30 @@
+import { formatGold, formatSignedGold } from '@renderer/lib/format.ts'
 import { itemDelta } from '@shared/item-session.ts'
 import type { ItemChange } from '@shared/item-session.ts'
+import type { ItemValue, ValueBasis } from '@shared/loot-value.ts'
+
+const BASIS_LABELS: Readonly<Record<ValueBasis, string>> = {
+  'trading-post': 'Trading Post',
+  vendor: 'vendor',
+  none: 'cannot be sold'
+}
+
+interface ItemChangeListProps {
+  changes: readonly ItemChange[]
+  emptyLabel: string
+  /** Unit values per item ID; without them no value column is shown. */
+  values?: ReadonlyMap<number, ItemValue>
+}
+
+function ItemValueCell({ change, value }: Readonly<{ change: ItemChange; value: ItemValue | undefined }>) {
+  if (!value) return <span className="faint small session-item-value">—</span>
+  const title = `${formatGold(value.unitValue)} each (${BASIS_LABELS[value.basis]})`
+  return (
+    <span className="faint small session-item-value" title={title}>
+      {value.basis === 'none' ? 'no value' : formatSignedGold(value.unitValue * itemDelta(change))}
+    </span>
+  )
+}
 
 function formatDelta(change: Readonly<ItemChange>): string {
   const delta = itemDelta(change)
@@ -7,7 +32,7 @@ function formatDelta(change: Readonly<ItemChange>): string {
 }
 
 /** Items gained (green) and lost (red) during a session. */
-export function ItemChangeList({ changes, emptyLabel }: Readonly<{ changes: readonly ItemChange[]; emptyLabel: string }>) {
+export function ItemChangeList({ changes, emptyLabel, values }: Readonly<ItemChangeListProps>) {
   if (changes.length === 0) return <p className="muted small">{emptyLabel}</p>
   return (
     <ul className="wallet-change-list">
@@ -24,6 +49,7 @@ export function ItemChangeList({ changes, emptyLabel }: Readonly<{ changes: read
           <span className="faint small wallet-change-total" title="Count at start → end">
             {change.before.toLocaleString()} → {change.after.toLocaleString()}
           </span>
+          {values && <ItemValueCell change={change} value={values.get(change.itemId)} />}
           <span
             className={itemDelta(change) > 0 ? 'wallet-change-delta wallet-change-delta--gain' : 'wallet-change-delta wallet-change-delta--loss'}
           >

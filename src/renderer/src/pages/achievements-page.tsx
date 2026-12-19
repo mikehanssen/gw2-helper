@@ -3,6 +3,7 @@ import { useAchievements } from '@renderer/components/achievements/achievements-
 import { AchievementGroupNav } from '@renderer/components/achievements/achievement-group-nav.tsx'
 import { AchievementRow, achievementRowId } from '@renderer/components/achievements/achievement-row.tsx'
 import { AchievementAccountSummary, AchievementCategoryHeader } from '@renderer/components/achievements/achievement-summary.tsx'
+import { AlmostDoneList } from '@renderer/components/achievements/almost-done-list.tsx'
 import { FilterField } from '@renderer/components/ui/filter-field.tsx'
 import { LoadError } from '@renderer/components/ui/load-error.tsx'
 import { RefreshButton } from '@renderer/components/ui/refresh-button.tsx'
@@ -31,6 +32,7 @@ const SHOW_OPTIONS: readonly { value: ShowFilter; label: string }[] = [
 interface AchievementsPageProps {
   categoryId?: number
   achievementId?: number
+  view?: 'almost-done'
 }
 
 function resolveCategoryId(index: Readonly<CatalogIndex>, categoryId?: number, achievementId?: number): number | null {
@@ -67,7 +69,7 @@ function AchievementList({ achievements, index, progressById, highlightedId, isS
   )
 }
 
-export function AchievementsPage({ categoryId, achievementId }: Readonly<AchievementsPageProps>) {
+export function AchievementsPage({ categoryId, achievementId, view }: Readonly<AchievementsPageProps>) {
   const { catalog, progress, index, progressById, tracked } = useAchievements()
   const { navigate } = useNavigation()
   const [query, setQuery] = useState('')
@@ -78,6 +80,7 @@ export function AchievementsPage({ categoryId, achievementId }: Readonly<Achieve
   const selectedCategory = selectedCategoryId === null ? undefined : index?.categoriesById.get(selectedCategoryId)
   const accountSummary = useMemo(() => (index ? summarizeAccount(index, progress.data) : null), [index, progress.data])
   const isSearching = query.trim() !== ''
+  const isAlmostDone = view === 'almost-done' && !isSearching
   const listed = useMemo(() => {
     if (!index) return []
     const source = isSearching
@@ -144,19 +147,28 @@ export function AchievementsPage({ categoryId, achievementId }: Readonly<Achieve
           <AchievementGroupNav
             index={index}
             progressById={progressById}
-            selectedCategoryId={isSearching ? null : selectedCategoryId}
+            selectedCategoryId={isSearching || isAlmostDone ? null : selectedCategoryId}
             onSelect={(id) => {
               setQuery('')
               navigate({ name: 'achievements', categoryId: id })
+            }}
+            isAlmostDoneSelected={isAlmostDone}
+            onSelectAlmostDone={() => {
+              setQuery('')
+              navigate({ name: 'achievements', view: 'almost-done' })
             }}
           />
           <section className="achievements-main" aria-label="Achievements">
             <div className="wallet-toolbar">
               <FilterField id="achievement-search" label="Search all achievements" value={query} onChange={setQuery} className="wallet-search" />
-              <SegmentedControl label="Show" options={SHOW_OPTIONS} value={show} onChange={setShow} size="small" />
+              {!isAlmostDone && (
+                <SegmentedControl label="Show" options={SHOW_OPTIONS} value={show} onChange={setShow} size="small" />
+              )}
             </div>
 
-            {isSearching ? (
+            {isAlmostDone ? (
+              <AlmostDoneList index={index} progressById={progressById} hasProgress={progress.data !== null} />
+            ) : isSearching ? (
               <p className="muted small">
                 {listed.length >= ACHIEVEMENT_SEARCH_LIMIT
                   ? `Showing the first ${ACHIEVEMENT_SEARCH_LIMIT} matches. Refine your search to narrow it down.`
@@ -174,7 +186,7 @@ export function AchievementsPage({ categoryId, achievementId }: Readonly<Achieve
               )
             )}
 
-            {listed.length === 0 ? (
+            {isAlmostDone ? null : listed.length === 0 ? (
               <p className="muted">{show === 'open' ? 'Everything here is completed.' : 'No achievements to show.'}</p>
             ) : (
               <AchievementList

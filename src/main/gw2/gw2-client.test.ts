@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
-import { Gw2ApiError, createGw2Client } from '@main/gw2/gw2-client.ts'
+import { Gw2ApiError, Gw2NetworkError, createGw2Client } from '@main/gw2/gw2-client.ts'
 import { VALID_API_KEY, buildGw2Account, buildTokenInfo } from '@main/test-fixtures.ts'
 
 function jsonResponse(body: unknown, status = 200): Response {
@@ -50,6 +50,12 @@ describe('createGw2Client', () => {
     const fetchMock = vi.fn<typeof fetch>().mockRejectedValue(new TypeError('fetch failed'))
 
     await expect(createGw2Client(fetchMock).getTokenInfo(VALID_API_KEY)).rejects.toMatchObject({ status: null })
+  })
+
+  it('test_getTokenInfo_networkFailure_throwsGw2NetworkError', async () => {
+    const fetchMock = vi.fn<typeof fetch>().mockRejectedValue(new TypeError('fetch failed'))
+
+    await expect(createGw2Client(fetchMock).getTokenInfo(VALID_API_KEY)).rejects.toBeInstanceOf(Gw2NetworkError)
   })
 
   it('test_accountEndpoints_requestExpectedPaths', async () => {
@@ -389,6 +395,28 @@ describe('createGw2Client', () => {
     const [url, init] = fetchMock.mock.calls[0] ?? []
     expect(url).toBe('https://api.guildwars2.com/v2/raids?ids=all')
     expect(new Headers(init?.headers).has('Authorization')).toBe(false)
+  })
+
+  it('test_getAccountWorldBosses_success_sendsKeyAndParsesIds', async () => {
+    const fetchMock = vi.fn<typeof fetch>().mockResolvedValue(jsonResponse(['shadow_behemoth']))
+
+    await expect(createGw2Client(fetchMock).getAccountWorldBosses(VALID_API_KEY)).resolves.toEqual(['shadow_behemoth'])
+
+    const [url, init] = fetchMock.mock.calls[0] ?? []
+    expect(url).toBe('https://api.guildwars2.com/v2/account/worldbosses')
+    expect(new Headers(init?.headers).get('Authorization')).toBe(`Bearer ${VALID_API_KEY}`)
+  })
+
+  it('test_getAccountMapChests_success_sendsKeyAndParsesIds', async () => {
+    const fetchMock = vi.fn<typeof fetch>().mockResolvedValue(jsonResponse(['auric_basin_heros_choice_chest']))
+
+    await expect(createGw2Client(fetchMock).getAccountMapChests(VALID_API_KEY)).resolves.toEqual([
+      'auric_basin_heros_choice_chest'
+    ])
+
+    const [url, init] = fetchMock.mock.calls[0] ?? []
+    expect(url).toBe('https://api.guildwars2.com/v2/account/mapchests')
+    expect(new Headers(init?.headers).get('Authorization')).toBe(`Bearer ${VALID_API_KEY}`)
   })
 
   it('test_getAccountRaids_success_sendsKeyAndParsesIds', async () => {

@@ -9,6 +9,12 @@ export function formatGold(copper: number): string {
   return gold > 0 ? `${gold.toLocaleString()}g ${silver}s` : `${silver}s ${rounded % COPPER_PER_SILVER}c`
 }
 
+/** Signed gold, e.g. "+12g 40s" or "−3s 5c". */
+export function formatSignedGold(copper: number): string {
+  if (copper === 0) return formatGold(0)
+  return `${copper > 0 ? '+' : '−'}${formatGold(Math.abs(copper))}`
+}
+
 export function formatWeeks(weeks: number): string {
   if (weeks <= 0) return 'none'
   if (weeks < 1) return '< 1 week'

@@ -176,3 +176,14 @@
   flex-direction: column;
   gap: 12px;
 }
+
+.reminder-lead-field {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.reminder-lead-field input {
+  width: 64px;
+}

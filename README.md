@@ -75,6 +75,19 @@ updates**. Development builds never check.
 
 Adding a key for an account that is already saved replaces (rotates) its stored key.
 
+**Switching accounts:** click the account card at the bottom of the sidebar for a menu of every saved account, plus
+"Manage accounts…" and "Add account…" (Settings › Accounts). Arrow keys, Home/End, Enter and Escape work in the menu.
+Switching keeps the page you are on; a character page goes back to the character list, since the other account has
+different characters. If the key can't be verified, you stay on the current account and the menu shows why.
+
+**Offline:** if the GW2 API can't be reached (no network, timeout or a 5xx outage) and the account was verified on
+this machine before, the app opens it offline instead of signing out. A banner says so, with **Retry**, and the app
+retries by itself every 5 minutes; reconnecting reloads every visible screen. A rejected key (401/403 or missing
+permissions) still returns to the login screen, with the reason, and forgets the remembered account. Offline, screens
+with saved data keep working: the achievement catalog, item search (the last saved inventory index, whatever its age),
+notes, tracker settings and combat logs. Other screens say they aren't available offline. Accounts never verified on
+this machine can't be opened offline.
+
 ## Architecture
 
 ```
@@ -90,6 +103,9 @@ src/
     fractals/   Daily fractals service (today's list + account completion)
     legendary-armory/ Legendary Armory service (every armory item + the account's unlocked counts)
     raids/      Weekly raids service (wing definitions + this week's clears)
+    event-loot/ World bosses and meta chests looted today
+    event-reminders/ Reminder settings repository and the main-process scheduler
+    prices/     Trading Post prices per item, and item values for play sessions
     updates/    Update service: electron-updater on Windows, GitHub release check on macOS; app settings repository
     storage/    Serialized, atomic JSON file store shared by the repositories
     ipc/        IPC handlers, all returning { success, data, error }
@@ -126,6 +142,8 @@ src/
 - **Weekly raids** (on Home): every raid wing (W1, W2, …) with its bosses and checkpoints from the public `/v2/raids`,
   marked cleared from `/v2/account/raids` (needs the `progression` permission). Only bosses count towards the weekly
   total. Definitions are cached for 24 hours; clears for 5 minutes and never past weekly reset (Monday 07:30 UTC).
+- **World bosses today** (on Home): every world boss and Hero's Choice meta chest the timer knows, marked teal once
+  looted since daily reset, with looted / total per kind. Same data and cache as the World bosses page.
 - **Achievements** (sidebar › Goals › Achievements): every achievement group and category from
   `/v2/achievements/groups` and `/v2/achievements/categories`, with per-category completed / AP counts. Account totals
   split AP into Permanent and Daily & Monthly (from `/v2/account`, capped at 15,000). Each achievement shows its
@@ -133,6 +151,10 @@ src/
   row is opened). Search covers all categories. All ~7,000 definitions are downloaded once and cached in
   `<userData>/achievement-catalog.json` for 24 hours; if a refresh fails, the cached copy is shown. Progress comes
   from `/v2/account/achievements` and is cached for 5 minutes (**Refresh** forces a reload).
+  **Almost done** (top of the category list) lists started but unfinished achievements across all categories, closest
+  to completion first (ties: fewest steps left), up to 100. Filter by "Gives AP", "Has item reward", group, or hide
+  repeatable and daily achievements. Each row shows progress, the next tier's AP and the tracking star. Achievements
+  whose API progress has no target are left out.
 - **Tracked achievements:** the star on any achievement tracks it (up to 50). Tracked achievements appear on Home
   with progress and the next tier, and under Achievements in the sidebar. Saved per account in
   `<userData>/tracked-achievements.json` (`0600`) and deleted with the account.
@@ -165,6 +187,29 @@ src/
   `<userData>/inventory-cache.json`; a search reloads it from the API only when it is 15 minutes old or more, and
   **Refresh** forces a reload. Item names and icons come from the public `/v2/items` endpoint (no key) and are cached
   permanently in `<userData>/item-details-cache.json`.
+- **World bosses** (sidebar › World bosses): the wiki's event timer for world bosses and map metas in local time.
+  Bosses and Hero's Choice chests looted today are checked and dimmed, from `/v2/account/worldbosses` and
+  `/v2/account/mapchests` (`progression` permission); IDs are mapped to timer segments in
+  `shared/event-timers/event-metas.ts`, checked against `/v2/worldbosses` and `/v2/mapchests`, and events without an
+  ID stay timer-only. Cached for 5 minutes and never past daily reset (00:00 UTC). **Hide looted today** (saved in
+  this browser profile) hides them on the timeline and in the top bar's "Next boss". If the loot can't be loaded the
+  timer still shows, with a note.
+- **Event reminders:** the bell on any timer segment asks for a desktop notification before it starts. The scheduler
+  runs in the main process every 30 seconds, so reminders fire while the window is minimised or in the background,
+  but not when the app is closed. Events the active account already looted today don't ring. Clicking the
+  notification opens World bosses and copies the waypoint chat code. Settings › Reminders turns reminders on or off
+  (bells are kept) and sets the lead time (1–30 minutes, default 5). Saved app-wide in
+  `<userData>/event-reminders.json` (`0600`). On Windows the app sets its AppUserModelID (`com.gwhelper.app`) so
+  notifications show.
+- **Play sessions** (sidebar › Account › Play sessions, started from the top bar): wallet and item changes between
+  start and stop. Each session is valued: coin change plus the net value of item changes, and gold per hour (sessions
+  under a minute get no rate). Choose instant sell (highest buy order) or sell listing (lowest listing), both after
+  the 15% Trading Post fees, or vendor value; account-bound and bind-on-use items count at vendor value, no-sell items
+  at nothing. The choice is remembered. Prices (`/v2/commerce/prices`, cached 15 minutes, shared with inventory
+  cleanup) and vendor values are saved with the session when it stops, so old sessions keep their value; the live
+  view uses current prices. If prices fail the session is stored without them and shows coin only. "Use as my gold
+  per hour" copies a session's rate into the legendary time-remaining calculator. Stored per account in
+  `<userData>/wallet-sessions.json` (last 50) and deleted with the account.
 - **Wiki panel:** every "Open on wiki" link opens the page in a resizable panel on the right of the window (drag its
   edge; back/forward, open in browser, close). It is an isolated Electron `WebContentsView` with its own session and no
   preload, locked to `https://wiki.guildwars2.com`; links to other https sites open in your browser, everything else is
