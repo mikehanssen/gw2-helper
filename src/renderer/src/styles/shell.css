@@ -10,6 +10,8 @@
   /* Without this the no-wrap nav labels would widen the sidebar past its 240px basis. */
   min-width: 0;
   max-width: 100%;
+  /* Contain absolutely positioned children (e.g. .visually-hidden) so they cannot stretch the document. */
+  position: relative;
   overflow-y: auto;
   display: flex;
   flex-direction: column;
@@ -240,6 +242,8 @@
   flex-direction: column;
   /* Content scrolls inside its column so the sidebar and wiki panel stay in place. */
   overflow-y: auto;
+  /* Contain absolutely positioned children (e.g. .visually-hidden) so they cannot stretch the document. */
+  position: relative;
 }
 
 .top-bar {
