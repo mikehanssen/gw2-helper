@@ -1,8 +1,8 @@
 import type { ItemPriceQuote } from '@shared/inventory-cleanup.ts'
 import type { Gw2Client } from '@main/gw2/gw2-client.ts'
+import { TRADING_POST_TTL_MS } from '@main/cache/ttl-presets.ts'
 
-/** Trading Post prices move slowly enough for a ~15 minute cache. */
-const DEFAULT_CACHE_TTL_MS = 15 * 60 * 1000
+const DEFAULT_CACHE_TTL_MS = TRADING_POST_TTL_MS
 
 export interface ItemPriceService {
   /** Buy-order and sell-listing prices in copper per item ID; untradable items are absent. */

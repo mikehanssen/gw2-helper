@@ -2,12 +2,12 @@ import { z } from 'zod'
 import { KILLPROOF_ORIGIN } from '@shared/killproof.ts'
 import type { KillproofProfile, KillproofTotals } from '@shared/killproof.ts'
 import { createTtlCache } from '@main/cache/ttl-cache.ts'
+import { DEFAULT_REQUEST_TIMEOUT_MS, DEFAULT_USER_AGENT } from '@main/http/defaults.ts'
 
-const REQUEST_TIMEOUT_MS = 10_000
+const REQUEST_TIMEOUT_MS = DEFAULT_REQUEST_TIMEOUT_MS
 /** killproof.me itself refreshes accounts from the GW2 API at most about every hour. */
 const DEFAULT_TTL_MS = 10 * 60 * 1000
 const HTTP_NOT_FOUND = 404
-const DEFAULT_USER_AGENT = 'GW-Helper (Guild Wars 2 desktop companion app)'
 
 /** Token IDs are sometimes sent as strings. */
 const itemSchema = z.object({ id: z.coerce.number().int(), name: z.string().default(''), amount: z.number().int() })

@@ -3,9 +3,9 @@ import type { WizardsVaultMeta, WizardsVaultOverview, WizardsVaultPeriod } from 
 import { createTtlCache } from '@main/cache/ttl-cache.ts'
 import type { Gw2Client } from '@main/gw2/gw2-client.ts'
 import type { WizardsVaultProgress } from '@main/gw2/gw2-schemas.ts'
+import { ACCOUNT_DATA_TTL_MS } from '@main/cache/ttl-presets.ts'
 
-/** The API itself caches account endpoints for about this long. */
-const DEFAULT_TTL_MS = 5 * 60 * 1000
+const DEFAULT_TTL_MS = ACCOUNT_DATA_TTL_MS
 
 export interface WizardsVaultService {
   /** Daily, weekly and special objectives. `force` bypasses the cache. */

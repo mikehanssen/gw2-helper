@@ -1,9 +1,9 @@
 import { ETA_PRICED_ITEM_IDS } from '@shared/legendary/eta/catalog.ts'
 import { createTtlCache } from '@main/cache/ttl-cache.ts'
 import type { Gw2Client } from '@main/gw2/gw2-client.ts'
+import { TRADING_POST_TTL_MS } from '@main/cache/ttl-presets.ts'
 
-/** Trading Post prices move slowly enough for a ~15 minute cache. */
-const DEFAULT_CACHE_TTL_MS = 15 * 60 * 1000
+const DEFAULT_CACHE_TTL_MS = TRADING_POST_TTL_MS
 
 export interface PriceService {
   /** Instant-buy price in copper per item ID; untradable items are absent. */

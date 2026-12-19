@@ -2,8 +2,9 @@ import { z } from 'zod'
 import { GITHUB_REPO } from '@shared/updates.ts'
 import { githubReleaseSchema } from '@main/updates/release-selection.ts'
 import type { GithubRelease } from '@main/updates/release-selection.ts'
+import { DEFAULT_REQUEST_TIMEOUT_MS } from '@main/http/defaults.ts'
 
-const REQUEST_TIMEOUT_MS = 10_000
+const REQUEST_TIMEOUT_MS = DEFAULT_REQUEST_TIMEOUT_MS
 /** The newest releases are listed first; 20 covers several betas between stable versions. */
 const RELEASES_PER_PAGE = 20
 const RELEASES_API_URL = `https://api.github.com/repos/${GITHUB_REPO.owner}/${GITHUB_REPO.repo}/releases?per_page=${RELEASES_PER_PAGE}`

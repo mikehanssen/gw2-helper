@@ -1,8 +1,11 @@
 import { z } from 'zod'
 import { WIKI_ORIGIN, toWikiPagePath } from '@shared/wiki.ts'
 import type { WikiArticle, WikiSearchResult } from '@shared/wiki.ts'
+import { DEFAULT_REQUEST_TIMEOUT_MS, DEFAULT_USER_AGENT } from '@main/http/defaults.ts'
 
-const REQUEST_TIMEOUT_MS = 10_000
+export { DEFAULT_USER_AGENT }
+
+const REQUEST_TIMEOUT_MS = DEFAULT_REQUEST_TIMEOUT_MS
 /** Articles rarely change; an hour keeps re-opened chips instant without serving stale guides for long. */
 const DEFAULT_TTL_MS = 60 * 60 * 1000
 /** Searches repeat while typing and backspacing; ten minutes keeps that instant. */
@@ -11,8 +14,6 @@ const SEARCH_CACHE_LIMIT = 100
 const SEARCH_LIMIT_PER_KIND = 8
 const SEARCH_RESULT_LIMIT = 10
 const MAIN_NAMESPACE = '0'
-/** The wiki answers 403 to generic clients (Node's default UA); MediaWiki asks API clients to identify themselves. */
-export const DEFAULT_USER_AGENT = 'GW-Helper (Guild Wars 2 desktop companion app)'
 
 /** MediaWiki answers 200 with either `parse` or `error` (e.g. `missingtitle`). */
 const parseResponseSchema = z.union([

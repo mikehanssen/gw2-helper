@@ -4,11 +4,10 @@ import type { WeeklyRaids } from '@shared/raids.ts'
 import { createTtlCache } from '@main/cache/ttl-cache.ts'
 import type { Gw2Client } from '@main/gw2/gw2-client.ts'
 import type { Raid } from '@main/gw2/gw2-schemas.ts'
+import { ACCOUNT_DATA_TTL_MS, GAME_DEFINITIONS_TTL_MS } from '@main/cache/ttl-presets.ts'
 
-/** The API itself caches account endpoints for about this long. */
-const DEFAULT_PROGRESS_TTL_MS = 5 * 60 * 1000
-/** Raid definitions only change when a new wing is released. */
-const DEFINITIONS_TTL_MS = 24 * 60 * 60 * 1000
+const DEFAULT_PROGRESS_TTL_MS = ACCOUNT_DATA_TTL_MS
+const DEFINITIONS_TTL_MS = GAME_DEFINITIONS_TTL_MS
 
 export interface WeeklyRaidsService {
   /** Every raid wing with the account's clears this week. `force` bypasses the progress cache. */

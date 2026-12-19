@@ -14,9 +14,9 @@ import type {
   StorySeason,
   Trait
 } from '@main/gw2/gw2-schemas.ts'
+import { GAME_DEFINITIONS_TTL_MS } from '@main/cache/ttl-presets.ts'
 
-/** Public definitions only change with game updates. */
-const DEFAULT_DEFINITIONS_TTL_MS = 24 * 60 * 60 * 1000
+const DEFAULT_DEFINITIONS_TTL_MS = GAME_DEFINITIONS_TTL_MS
 
 export type IdLookup<K, V> = (ids: readonly K[]) => Promise<Map<K, V>>
 

@@ -5,13 +5,11 @@ import type { MiniDefinition } from '@main/gw2/gw2-schemas.ts'
 import { logger } from '@main/logger.ts'
 import type { MiniAcquisitionData } from '@main/minis/mini-acquisitions.ts'
 import { buildMiniCosts, costPriceItemIds } from '@main/minis/mini-costs.ts'
+import { ACCOUNT_DATA_TTL_MS, GAME_DEFINITIONS_TTL_MS, TRADING_POST_TTL_MS } from '@main/cache/ttl-presets.ts'
 
-/** Unlocked minis: the API itself caches account endpoints for about this long. */
-const DEFAULT_UNLOCKS_TTL_MS = 5 * 60 * 1000
-/** Mini definitions and the Gem Store list only change with game updates. */
-const DEFAULT_CATALOG_TTL_MS = 24 * 60 * 60 * 1000
-/** Trading Post prices move slowly enough for a ~15 minute cache. */
-const DEFAULT_PRICES_TTL_MS = 15 * 60 * 1000
+const DEFAULT_UNLOCKS_TTL_MS = ACCOUNT_DATA_TTL_MS
+const DEFAULT_CATALOG_TTL_MS = GAME_DEFINITIONS_TTL_MS
+const DEFAULT_PRICES_TTL_MS = TRADING_POST_TTL_MS
 
 export interface MinisService {
   /** Every miniature with its unlock state and source. `force` bypasses the unlocks cache. */

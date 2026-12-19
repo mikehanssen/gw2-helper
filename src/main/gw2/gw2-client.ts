@@ -82,9 +82,10 @@ import type {
   WalletEntry,
   WizardsVaultProgress
 } from '@main/gw2/gw2-schemas.ts'
+import { DEFAULT_REQUEST_TIMEOUT_MS } from '@main/http/defaults.ts'
 
 const GW2_API_BASE_URL = 'https://api.guildwars2.com/v2'
-const REQUEST_TIMEOUT_MS = 10_000
+const REQUEST_TIMEOUT_MS = DEFAULT_REQUEST_TIMEOUT_MS
 const SCHEMA_VERSION = 'latest'
 /** Maximum IDs per request on bulk endpoints such as /v2/items. */
 const BULK_PAGE_SIZE = 200

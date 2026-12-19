@@ -2,9 +2,9 @@ import { PROVISIONER_ITEM_IDS, PROVISIONER_MERCHANTS, cheapestProvisionerTokens 
 import type { ProvisionerItem, ProvisionerTokens } from '@shared/provisioner-tokens.ts'
 import { createTtlCache } from '@main/cache/ttl-cache.ts'
 import type { Gw2Client } from '@main/gw2/gw2-client.ts'
+import { TRADING_POST_TTL_MS } from '@main/cache/ttl-presets.ts'
 
-/** Trading Post prices move slowly enough for a ~15 minute cache. */
-const DEFAULT_PRICE_TTL_MS = 15 * 60 * 1000
+const DEFAULT_PRICE_TTL_MS = TRADING_POST_TTL_MS
 
 export interface ProvisionerTokensService {
   /** Each weekly provisioner tab's cheapest token by instant-buy price. `force` bypasses the price cache. */

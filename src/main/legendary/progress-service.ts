@@ -4,9 +4,9 @@ import type { ProgressSnapshot } from '@shared/legendary/tracker-types.ts'
 import type { Gw2Client } from '@main/gw2/gw2-client.ts'
 import type { Gw2Character, ItemSlots, ItemStack } from '@main/gw2/gw2-schemas.ts'
 import { logger } from '@main/logger.ts'
+import { ACCOUNT_DATA_TTL_MS } from '@main/cache/ttl-presets.ts'
 
-/** The GW2 API caches account endpoints for about five minutes, so refetching sooner gains nothing. */
-const DEFAULT_CACHE_TTL_MS = 5 * 60 * 1000
+const DEFAULT_CACHE_TTL_MS = ACCOUNT_DATA_TTL_MS
 
 export interface ProgressService {
   /** `force` bypasses the cache (the user pressed refresh). */

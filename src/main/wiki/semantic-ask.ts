@@ -1,8 +1,8 @@
 import { z } from 'zod'
 import { WIKI_ORIGIN } from '@shared/wiki.ts'
-import { DEFAULT_USER_AGENT } from '@main/wiki/wiki-content-service.ts'
+import { DEFAULT_REQUEST_TIMEOUT_MS, DEFAULT_USER_AGENT } from '@main/http/defaults.ts'
 
-const DEFAULT_TIMEOUT_MS = 10_000
+const DEFAULT_TIMEOUT_MS = DEFAULT_REQUEST_TIMEOUT_MS
 /** Semantic MediaWiki's maximum page size. */
 const PAGE_SIZE = 500
 /** Guards against a wiki that keeps answering with a continue offset. */

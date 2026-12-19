@@ -13,7 +13,7 @@ import { createCombatLogService } from '@main/combat-logs/combat-log-service.ts'
 import { createDpsReportClient } from '@main/combat-logs/dps-report-client.ts'
 import { createLogWatcher } from '@main/combat-logs/log-watcher.ts'
 import { createFileAccountRepository } from '@main/accounts/account-repository.ts'
-import { createAccountService } from '@main/accounts/account-service.ts'
+import { createAccountService, ACCOUNT_NOT_FOUND_MESSAGE } from '@main/accounts/account-service.ts'
 import { createSafeStorageCipher } from '@main/accounts/secret-cipher.ts'
 import { createFileAchievementCatalogRepository } from '@main/achievements/achievement-catalog-repository.ts'
 import { createAchievementService } from '@main/achievements/achievement-service.ts'
@@ -337,7 +337,7 @@ app.whenReady().then(() => {
     userAgent,
     getAccountName: async (accountId) => {
       const account = (await accountService.list()).find((summary) => summary.id === accountId)
-      if (!account) throw new Error('Account not found.')
+      if (!account) throw new Error(ACCOUNT_NOT_FOUND_MESSAGE)
       return account.name
     }
   })

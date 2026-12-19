@@ -12,11 +12,10 @@ import type { AchievementDefinition, NamedIcon } from '@main/gw2/gw2-schemas.ts'
 import { createItemDetailsResolver } from '@main/inventory/item-details-resolver.ts'
 import type { ItemDetailsRepository } from '@main/inventory/item-details-repository.ts'
 import { logger } from '@main/logger.ts'
+import { ACCOUNT_DATA_TTL_MS, GAME_DEFINITIONS_TTL_MS } from '@main/cache/ttl-presets.ts'
 
-/** Definitions only change with game updates. */
-const DEFAULT_CATALOG_TTL_MS = 24 * 60 * 60 * 1000
-/** The API itself caches account endpoints for about this long. */
-const DEFAULT_PROGRESS_TTL_MS = 5 * 60 * 1000
+const DEFAULT_CATALOG_TTL_MS = GAME_DEFINITIONS_TTL_MS
+const DEFAULT_PROGRESS_TTL_MS = ACCOUNT_DATA_TTL_MS
 
 export interface AchievementService {
   /** Groups, categories and definitions; served from disk for 24h, stale if a refresh fails. */
