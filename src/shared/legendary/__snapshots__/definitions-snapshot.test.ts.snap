@@ -1,5 +1,854 @@
 // Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
 
+exports[`legendary goal definitions > keep_the_eta_catalog_unchanged 1`] = `
+"[
+ {
+  "id": "legendary-insight",
+  "label": "Legendary Insight",
+  "gate": {
+   "kind": "weeklyCap",
+   "perWeek": 78
+  },
+  "isEstimatedDefault": false
+ },
+ {
+  "id": "provisioner-token",
+  "label": "Provisioner Token",
+  "gate": {
+   "kind": "weeklyCap",
+   "perWeek": 50
+  },
+  "isEstimatedDefault": true
+ },
+ {
+  "id": "mystic-clover",
+  "label": "Mystic Clover",
+  "gate": {
+   "kind": "forge"
+  },
+  "isEstimatedDefault": false
+ },
+ {
+  "id": "glob-of-ectoplasm",
+  "label": "Glob of Ectoplasm",
+  "gate": {
+   "kind": "tradable",
+   "itemId": 19721
+  },
+  "isEstimatedDefault": false
+ },
+ {
+  "id": "vicious-fang",
+  "label": "Vicious Fang",
+  "gate": {
+   "kind": "tradable",
+   "itemId": 24357
+  },
+  "isEstimatedDefault": false
+ },
+ {
+  "id": "armored-scale",
+  "label": "Armored Scale",
+  "gate": {
+   "kind": "tradable",
+   "itemId": 24289
+  },
+  "isEstimatedDefault": false
+ },
+ {
+  "id": "vicious-claw",
+  "label": "Vicious Claw",
+  "gate": {
+   "kind": "tradable",
+   "itemId": 24351
+  },
+  "isEstimatedDefault": false
+ },
+ {
+  "id": "ancient-bone",
+  "label": "Ancient Bone",
+  "gate": {
+   "kind": "tradable",
+   "itemId": 24358
+  },
+  "isEstimatedDefault": false
+ },
+ {
+  "id": "vial-of-powerful-blood",
+  "label": "Vial of Powerful Blood",
+  "gate": {
+   "kind": "tradable",
+   "itemId": 24295
+  },
+  "isEstimatedDefault": false
+ },
+ {
+  "id": "powerful-venom-sac",
+  "label": "Powerful Venom Sac",
+  "gate": {
+   "kind": "tradable",
+   "itemId": 24283
+  },
+  "isEstimatedDefault": false
+ },
+ {
+  "id": "elaborate-totem",
+  "label": "Elaborate Totem",
+  "gate": {
+   "kind": "tradable",
+   "itemId": 24300
+  },
+  "isEstimatedDefault": false
+ },
+ {
+  "id": "pile-of-crystalline-dust",
+  "label": "Pile of Crystalline Dust",
+  "gate": {
+   "kind": "tradable",
+   "itemId": 24277
+  },
+  "isEstimatedDefault": false
+ },
+ {
+  "id": "obsidian-shard",
+  "label": "Obsidian Shard",
+  "gate": {
+   "kind": "farm",
+   "unitsPerHour": 50
+  },
+  "isEstimatedDefault": true
+ },
+ {
+  "id": "spirit-shard",
+  "label": "Spirit Shard",
+  "gate": {
+   "kind": "farm",
+   "unitsPerHour": 10
+  },
+  "isEstimatedDefault": true
+ },
+ {
+  "id": "amalgamated-rift-essence",
+  "label": "Amalgamated Rift Essence",
+  "gate": {
+   "kind": "farm",
+   "unitsPerHour": 1
+  },
+  "isEstimatedDefault": true
+ },
+ {
+  "id": "ancient-coin",
+  "label": "Ancient Coin",
+  "gate": {
+   "kind": "farm",
+   "unitsPerHour": 100
+  },
+  "isEstimatedDefault": true
+ },
+ {
+  "id": "static-charge",
+  "label": "Static Charge",
+  "gate": {
+   "kind": "farm",
+   "unitsPerHour": 150
+  },
+  "isEstimatedDefault": true
+ },
+ {
+  "id": "pinch-of-stardust",
+  "label": "Pinch of Stardust",
+  "gate": {
+   "kind": "farm",
+   "unitsPerHour": 150
+  },
+  "isEstimatedDefault": true
+ },
+ {
+  "id": "calcified-gasp",
+  "label": "Calcified Gasp",
+  "gate": {
+   "kind": "farm",
+   "unitsPerHour": 150
+  },
+  "isEstimatedDefault": true
+ },
+ {
+  "id": "airship-part",
+  "label": "Airship Part",
+  "gate": {
+   "kind": "farm",
+   "unitsPerHour": 200
+  },
+  "isEstimatedDefault": true
+ },
+ {
+  "id": "lump-of-aurillium",
+  "label": "Lump of Aurillium",
+  "gate": {
+   "kind": "farm",
+   "unitsPerHour": 200
+  },
+  "isEstimatedDefault": true
+ },
+ {
+  "id": "ley-line-crystal",
+  "label": "Ley Line Crystal",
+  "gate": {
+   "kind": "farm",
+   "unitsPerHour": 200
+  },
+  "isEstimatedDefault": true
+ },
+ {
+  "id": "auric-ingot",
+  "label": "Auric Ingot",
+  "gate": {
+   "kind": "farm",
+   "unitsPerHour": 3
+  },
+  "isEstimatedDefault": true
+ },
+ {
+  "id": "reclaimed-metal-plate",
+  "label": "Reclaimed Metal Plate",
+  "gate": {
+   "kind": "farm",
+   "unitsPerHour": 3
+  },
+  "isEstimatedDefault": true
+ },
+ {
+  "id": "chak-egg",
+  "label": "Chak Egg",
+  "gate": {
+   "kind": "farm",
+   "unitsPerHour": 3
+  },
+  "isEstimatedDefault": true
+ },
+ {
+  "id": "mastery-xp",
+  "label": "Astral Ward mastery XP",
+  "gate": {
+   "kind": "farm",
+   "unitsPerHour": 300000
+  },
+  "isEstimatedDefault": true
+ },
+ {
+  "id": "collection-item",
+  "label": "Collection items (non-raid)",
+  "gate": {
+   "kind": "farm",
+   "unitsPerHour": 2
+  },
+  "isEstimatedDefault": true
+ },
+ {
+  "id": "raid-collection",
+  "label": "Envoy Armor I raid drops",
+  "gate": {
+   "kind": "weeklyBoss"
+  },
+  "isEstimatedDefault": false
+ },
+ {
+  "id": "wvw-skirmish-claim-ticket",
+  "label": "WvW Skirmish Claim Ticket",
+  "gate": {
+   "kind": "weeklyCap",
+   "perWeek": 365
+  },
+  "isEstimatedDefault": false
+ },
+ {
+  "id": "magnetite-shard",
+  "label": "Magnetite Shard",
+  "gate": {
+   "kind": "weeklyCap",
+   "perWeek": 800
+  },
+  "isEstimatedDefault": false
+ },
+ {
+  "id": "pvp-league-ticket",
+  "label": "PvP League Ticket",
+  "gate": {
+   "kind": "weeklyCap",
+   "perWeek": 14
+  },
+  "isEstimatedDefault": true
+ },
+ {
+  "id": "ascended-shard-of-glory",
+  "label": "Ascended Shards of Glory",
+  "gate": {
+   "kind": "weeklyCap",
+   "perWeek": 50
+  },
+  "isEstimatedDefault": true
+ },
+ {
+  "id": "icy-runestone",
+  "label": "Icy Runestone",
+  "gate": {
+   "kind": "vendorGold",
+   "copperPerUnit": 10000
+  },
+  "isEstimatedDefault": false
+ },
+ {
+  "id": "mystic-runestone",
+  "label": "Mystic Runestone",
+  "gate": {
+   "kind": "vendorGold",
+   "copperPerUnit": 10000
+  },
+  "isEstimatedDefault": false
+ },
+ {
+  "id": "thermocatalytic-reagent",
+  "label": "Thermocatalytic Reagent",
+  "gate": {
+   "kind": "vendorGold",
+   "copperPerUnit": 150
+  },
+  "isEstimatedDefault": false
+ },
+ {
+  "id": "mystic-coin",
+  "label": "Mystic Coin",
+  "gate": {
+   "kind": "tradable",
+   "itemId": 19976
+  },
+  "isEstimatedDefault": false
+ },
+ {
+  "id": "shard-of-glory",
+  "label": "Shard of Glory",
+  "gate": {
+   "kind": "tradable",
+   "itemId": 70820
+  },
+  "isEstimatedDefault": false
+ },
+ {
+  "id": "memory-of-battle",
+  "label": "Memory of Battle",
+  "gate": {
+   "kind": "tradable",
+   "itemId": 71581
+  },
+  "isEstimatedDefault": false
+ },
+ {
+  "id": "orichalcum-ingot",
+  "label": "Orichalcum Ingot",
+  "gate": {
+   "kind": "tradable",
+   "itemId": 19685
+  },
+  "isEstimatedDefault": false
+ },
+ {
+  "id": "cured-hardened-leather-square",
+  "label": "Cured Hardened Leather Square",
+  "gate": {
+   "kind": "tradable",
+   "itemId": 19737
+  },
+  "isEstimatedDefault": false
+ },
+ {
+  "id": "charged-lodestone",
+  "label": "Charged Lodestone",
+  "gate": {
+   "kind": "tradable",
+   "itemId": 24305
+  },
+  "isEstimatedDefault": false
+ },
+ {
+  "id": "pile-of-coarse-sand",
+  "label": "Pile of Coarse Sand",
+  "gate": {
+   "kind": "tradable",
+   "itemId": 71641
+  },
+  "isEstimatedDefault": false
+ },
+ {
+  "id": "ley-infused-sand",
+  "label": "Ley-Infused Sand",
+  "gate": {
+   "kind": "tradable",
+   "itemId": 83284
+  },
+  "isEstimatedDefault": false
+ },
+ {
+  "id": "coral-orb",
+  "label": "Coral Orb",
+  "gate": {
+   "kind": "tradable",
+   "itemId": 24510
+  },
+  "isEstimatedDefault": false
+ },
+ {
+  "id": "mithril-ingot",
+  "label": "Mithril Ingot",
+  "gate": {
+   "kind": "tradable",
+   "itemId": 19684
+  },
+  "isEstimatedDefault": false
+ },
+ {
+  "id": "elder-wood-plank",
+  "label": "Elder Wood Plank",
+  "gate": {
+   "kind": "tradable",
+   "itemId": 19709
+  },
+  "isEstimatedDefault": false
+ },
+ {
+  "id": "cured-thick-leather-square",
+  "label": "Cured Thick Leather Square",
+  "gate": {
+   "kind": "tradable",
+   "itemId": 19735
+  },
+  "isEstimatedDefault": false
+ },
+ {
+  "id": "bolt-of-silk",
+  "label": "Bolt of Silk",
+  "gate": {
+   "kind": "tradable",
+   "itemId": 19747
+  },
+  "isEstimatedDefault": false
+ },
+ {
+  "id": "pile-of-recycled-siege-equipment",
+  "label": "Pile of Recycled Siege Equipment",
+  "gate": {
+   "kind": "tradable",
+   "itemId": 103913
+  },
+  "isEstimatedDefault": false
+ },
+ {
+  "id": "unbound-magic",
+  "label": "Unbound Magic",
+  "gate": {
+   "kind": "farm",
+   "unitsPerHour": 1500
+  },
+  "isEstimatedDefault": true
+ },
+ {
+  "id": "volatile-magic",
+  "label": "Volatile Magic",
+  "gate": {
+   "kind": "farm",
+   "unitsPerHour": 1500
+  },
+  "isEstimatedDefault": true
+ },
+ {
+  "id": "blood-ruby",
+  "label": "Blood Ruby",
+  "gate": {
+   "kind": "farm",
+   "unitsPerHour": 100
+  },
+  "isEstimatedDefault": true
+ },
+ {
+  "id": "jade-shard",
+  "label": "Jade Shard",
+  "gate": {
+   "kind": "farm",
+   "unitsPerHour": 100
+  },
+  "isEstimatedDefault": true
+ },
+ {
+  "id": "orrian-pearl",
+  "label": "Orrian Pearl",
+  "gate": {
+   "kind": "farm",
+   "unitsPerHour": 100
+  },
+  "isEstimatedDefault": true
+ },
+ {
+  "id": "petrified-wood",
+  "label": "Petrified Wood",
+  "gate": {
+   "kind": "farm",
+   "unitsPerHour": 100
+  },
+  "isEstimatedDefault": true
+ },
+ {
+  "id": "fresh-winterberry",
+  "label": "Fresh Winterberry",
+  "gate": {
+   "kind": "farm",
+   "unitsPerHour": 100
+  },
+  "isEstimatedDefault": true
+ },
+ {
+  "id": "fire-orchid-blossom",
+  "label": "Fire Orchid Blossom",
+  "gate": {
+   "kind": "farm",
+   "unitsPerHour": 100
+  },
+  "isEstimatedDefault": true
+ },
+ {
+  "id": "kralkatite-ore",
+  "label": "Kralkatite Ore",
+  "gate": {
+   "kind": "farm",
+   "unitsPerHour": 100
+  },
+  "isEstimatedDefault": true
+ },
+ {
+  "id": "difluorite-crystal",
+  "label": "Difluorite Crystal",
+  "gate": {
+   "kind": "farm",
+   "unitsPerHour": 100
+  },
+  "isEstimatedDefault": true
+ },
+ {
+  "id": "inscribed-shard",
+  "label": "Inscribed Shard",
+  "gate": {
+   "kind": "farm",
+   "unitsPerHour": 100
+  },
+  "isEstimatedDefault": true
+ },
+ {
+  "id": "lump-of-mistonium",
+  "label": "Lump of Mistonium",
+  "gate": {
+   "kind": "farm",
+   "unitsPerHour": 100
+  },
+  "isEstimatedDefault": true
+ },
+ {
+  "id": "branded-mass",
+  "label": "Branded Mass",
+  "gate": {
+   "kind": "farm",
+   "unitsPerHour": 100
+  },
+  "isEstimatedDefault": true
+ },
+ {
+  "id": "mistborn-mote",
+  "label": "Mistborn Mote",
+  "gate": {
+   "kind": "farm",
+   "unitsPerHour": 100
+  },
+  "isEstimatedDefault": true
+ },
+ {
+  "id": "funerary-incense",
+  "label": "Funerary Incense",
+  "gate": {
+   "kind": "farm",
+   "unitsPerHour": 10
+  },
+  "isEstimatedDefault": true
+ },
+ {
+  "id": "elegy-mosaic",
+  "label": "Elegy Mosaic",
+  "gate": {
+   "kind": "farm",
+   "unitsPerHour": 40
+  },
+  "isEstimatedDefault": true
+ },
+ {
+  "id": "ball-of-dark-energy",
+  "label": "Ball of Dark Energy",
+  "gate": {
+   "kind": "farm",
+   "unitsPerHour": 0.5
+  },
+  "isEstimatedDefault": true
+ },
+ {
+  "id": "gift-of-battle",
+  "label": "Gift of Battle",
+  "gate": {
+   "kind": "farm",
+   "unitsPerHour": 0.2
+  },
+  "isEstimatedDefault": true
+ },
+ {
+  "id": "badge-of-honor",
+  "label": "Badge of Honor",
+  "gate": {
+   "kind": "farm",
+   "unitsPerHour": 150
+  },
+  "isEstimatedDefault": true
+ },
+ {
+  "id": "testimony-of-castoran-heroics",
+  "label": "Testimony of Castoran Heroics",
+  "gate": {
+   "kind": "farm",
+   "unitsPerHour": 25
+  },
+  "isEstimatedDefault": true
+ },
+ {
+  "id": "tome-of-knowledge",
+  "label": "Tome of Knowledge",
+  "gate": {
+   "kind": "farm",
+   "unitsPerHour": 5
+  },
+  "isEstimatedDefault": true
+ },
+ {
+  "id": "mist-core-fragment",
+  "label": "Mist Core Fragment",
+  "gate": {
+   "kind": "farm",
+   "unitsPerHour": 0.3
+  },
+  "isEstimatedDefault": true
+ },
+ {
+  "id": "tales-of-dungeon-delving",
+  "label": "Tales of Dungeon Delving",
+  "gate": {
+   "kind": "farm",
+   "unitsPerHour": 120
+  },
+  "isEstimatedDefault": true
+ },
+ {
+  "id": "sun-bead",
+  "label": "Sun Bead",
+  "gate": {
+   "kind": "farm",
+   "unitsPerHour": 500
+  },
+  "isEstimatedDefault": true
+ },
+ {
+  "id": "fine-rift-essence",
+  "label": "Fine Rift Essence",
+  "gate": {
+   "kind": "farm",
+   "unitsPerHour": 500
+  },
+  "isEstimatedDefault": true
+ },
+ {
+  "id": "masterwork-rift-essence",
+  "label": "Masterwork Rift Essence",
+  "gate": {
+   "kind": "farm",
+   "unitsPerHour": 150
+  },
+  "isEstimatedDefault": true
+ },
+ {
+  "id": "rare-rift-essence",
+  "label": "Rare Rift Essence",
+  "gate": {
+   "kind": "farm",
+   "unitsPerHour": 60
+  },
+  "isEstimatedDefault": true
+ },
+ {
+  "id": "chromatic-sap",
+  "label": "Chromatic Sap",
+  "gate": {
+   "kind": "farm",
+   "unitsPerHour": 100
+  },
+  "isEstimatedDefault": true
+ },
+ {
+  "id": "aether-rich-sap",
+  "label": "Aether-Rich Sap",
+  "gate": {
+   "kind": "farm",
+   "unitsPerHour": 150
+  },
+  "isEstimatedDefault": true
+ },
+ {
+  "id": "raw-enchanting-stone",
+  "label": "Raw Enchanting Stone",
+  "gate": {
+   "kind": "farm",
+   "unitsPerHour": 100
+  },
+  "isEstimatedDefault": true
+ },
+ {
+  "id": "antiquated-ducat",
+  "label": "Antiquated Ducat",
+  "gate": {
+   "kind": "farm",
+   "unitsPerHour": 150
+  },
+  "isEstimatedDefault": true
+ },
+ {
+  "id": "karma",
+  "label": "Karma",
+  "gate": {
+   "kind": "farm",
+   "unitsPerHour": 25000
+  },
+  "isEstimatedDefault": true
+ },
+ {
+  "id": "shadowstone-fragment",
+  "label": "Shadowstone Fragment",
+  "gate": {
+   "kind": "farm",
+   "unitsPerHour": 60
+  },
+  "isEstimatedDefault": true
+ },
+ {
+  "id": "research-note",
+  "label": "Research Note",
+  "gate": {
+   "kind": "farm",
+   "unitsPerHour": 2000
+  },
+  "isEstimatedDefault": true
+ },
+ {
+  "id": "exotic-essence-of-luck",
+  "label": "Exotic Essence of Luck",
+  "gate": {
+   "kind": "farm",
+   "unitsPerHour": 20
+  },
+  "isEstimatedDefault": true
+ },
+ {
+  "id": "grandmaster-mark-shard",
+  "label": "Grandmaster Mark Shard",
+  "gate": {
+   "kind": "farm",
+   "unitsPerHour": 5
+  },
+  "isEstimatedDefault": true
+ },
+ {
+  "id": "kale-leaf",
+  "label": "Kale Leaf",
+  "gate": {
+   "kind": "tradable",
+   "itemId": 12333
+  },
+  "isEstimatedDefault": false
+ },
+ {
+  "id": "carrot",
+  "label": "Carrot",
+  "gate": {
+   "kind": "tradable",
+   "itemId": 12134
+  },
+  "isEstimatedDefault": false
+ },
+ {
+  "id": "head-of-lettuce",
+  "label": "Head of Lettuce",
+  "gate": {
+   "kind": "tradable",
+   "itemId": 12238
+  },
+  "isEstimatedDefault": false
+ },
+ {
+  "id": "strawberry",
+  "label": "Strawberry",
+  "gate": {
+   "kind": "tradable",
+   "itemId": 12253
+  },
+  "isEstimatedDefault": false
+ },
+ {
+  "id": "fine-fish-fillet",
+  "label": "Fine Fish Fillet",
+  "gate": {
+   "kind": "tradable",
+   "itemId": 96762
+  },
+  "isEstimatedDefault": false
+ },
+ {
+  "id": "fabulous-fish-fillet",
+  "label": "Fabulous Fish Fillet",
+  "gate": {
+   "kind": "tradable",
+   "itemId": 97690
+  },
+  "isEstimatedDefault": false
+ },
+ {
+  "id": "flavorful-fish-fillet",
+  "label": "Flavorful Fish Fillet",
+  "gate": {
+   "kind": "tradable",
+   "itemId": 96943
+  },
+  "isEstimatedDefault": false
+ },
+ {
+  "id": "fantastic-fish-fillet",
+  "label": "Fantastic Fish Fillet",
+  "gate": {
+   "kind": "tradable",
+   "itemId": 95663
+  },
+  "isEstimatedDefault": false
+ },
+ {
+  "id": "unidentified-dye",
+  "label": "Unidentified Dye",
+  "gate": {
+   "kind": "tradable",
+   "itemId": 20323
+  },
+  "isEstimatedDefault": false
+ }
+]"
+`;
+
 exports[`legendary goal definitions > match_the_recorded_snapshot 1`] = `
 "[
  {

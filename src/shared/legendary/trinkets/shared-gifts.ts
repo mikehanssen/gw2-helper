@@ -3,6 +3,7 @@ import type { SourceTuple } from '@shared/legendary/check-builders.ts'
 import { CURRENCY, ITEM } from '@shared/legendary/gw2-ids.ts'
 import { SHARED_ITEM, TRIBUTE_ITEM, TRINKET_RECIPE } from '@shared/legendary/trinkets/trinket-ids.ts'
 import type { MaterialTarget, Phase, Step, TrinketId } from '@shared/legendary/tracker-types.ts'
+import { T6_FAMILIES } from '@shared/legendary/materials/t6.ts'
 
 /** Crafted items that already consumed an input, as `[itemId, inputs per item]`, so owning them counts toward it. */
 export type Containers = readonly SourceTuple[]
@@ -56,35 +57,6 @@ export function mysticTributePhase(goalId: TrinketId): Phase {
     ]
   }
 }
-
-const T6_FAMILIES = [
-  { id: 'vicious-fang', label: 'Vicious Fang', raw: ITEM.viciousFang, gift: TRIBUTE_ITEM.giftOfFangs, condensed: 'might' },
-  { id: 'armored-scale', label: 'Armored Scale', raw: ITEM.armoredScale, gift: TRIBUTE_ITEM.giftOfScales, condensed: 'might' },
-  { id: 'vicious-claw', label: 'Vicious Claw', raw: ITEM.viciousClaw, gift: TRIBUTE_ITEM.giftOfClaws, condensed: 'might' },
-  { id: 'ancient-bone', label: 'Ancient Bone', raw: ITEM.ancientBone, gift: TRIBUTE_ITEM.giftOfBones, condensed: 'might' },
-  {
-    id: 'vial-of-powerful-blood',
-    label: 'Vial of Powerful Blood',
-    raw: ITEM.vialOfPowerfulBlood,
-    gift: TRIBUTE_ITEM.giftOfBlood,
-    condensed: 'magic'
-  },
-  {
-    id: 'powerful-venom-sac',
-    label: 'Powerful Venom Sac',
-    raw: ITEM.powerfulVenomSac,
-    gift: TRIBUTE_ITEM.giftOfVenom,
-    condensed: 'magic'
-  },
-  { id: 'elaborate-totem', label: 'Elaborate Totem', raw: ITEM.elaborateTotem, gift: TRIBUTE_ITEM.giftOfTotems, condensed: 'magic' },
-  {
-    id: 'pile-of-crystalline-dust',
-    label: 'Pile of Crystalline Dust',
-    raw: ITEM.pileOfCrystallineDust,
-    gift: TRIBUTE_ITEM.giftOfDust,
-    condensed: 'magic'
-  }
-] as const
 
 /** Units of a T6 material inside one family gift or one condensed gift. */
 const T6_PER_GIFT = 100

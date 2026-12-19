@@ -1,4 +1,5 @@
 import { ITEM } from '@shared/legendary/gw2-ids.ts'
+import { T6_FAMILIES } from '@shared/legendary/materials/t6.ts'
 import { COPPER_PER_GOLD } from '@shared/wallet.ts'
 import { SIEGE_TURTLE_ITEM } from '@shared/legendary/mounts/mount-ids.ts'
 import {
@@ -162,14 +163,7 @@ export const ETA_RESOURCES: readonly EtaResource[] = [
   weeklyCap('provisioner-token', 'Provisioner Token', 50, true),
   { id: 'mystic-clover', label: 'Mystic Clover', gate: { kind: 'forge' }, isEstimatedDefault: false },
   tradable('glob-of-ectoplasm', 'Glob of Ectoplasm', ITEM.globOfEctoplasm),
-  tradable('vicious-fang', 'Vicious Fang', ITEM.viciousFang),
-  tradable('armored-scale', 'Armored Scale', ITEM.armoredScale),
-  tradable('vicious-claw', 'Vicious Claw', ITEM.viciousClaw),
-  tradable('ancient-bone', 'Ancient Bone', ITEM.ancientBone),
-  tradable('vial-of-powerful-blood', 'Vial of Powerful Blood', ITEM.vialOfPowerfulBlood),
-  tradable('powerful-venom-sac', 'Powerful Venom Sac', ITEM.powerfulVenomSac),
-  tradable('elaborate-totem', 'Elaborate Totem', ITEM.elaborateTotem),
-  tradable('pile-of-crystalline-dust', 'Pile of Crystalline Dust', ITEM.pileOfCrystallineDust),
+  ...T6_FAMILIES.map((family) => tradable(family.id, family.label, family.raw)),
   farm('obsidian-shard', 'Obsidian Shard', 50),
   farm('spirit-shard', 'Spirit Shard', 10),
   farm('amalgamated-rift-essence', 'Amalgamated Rift Essence', 1),

@@ -3,6 +3,7 @@ import { ACHIEVEMENT, CURRENCY, ITEM, REFINED_ENVOY_BY_WEIGHT } from '@shared/le
 import { ENVOY_ARMOR_I_ITEMS, ENVOY_ARMOR_II_ITEMS } from '@shared/legendary/sets/envoy-collections.ts'
 import { SLOTS } from '@shared/legendary/tracker-types.ts'
 import type { LegendarySet, MaterialTarget } from '@shared/legendary/tracker-types.ts'
+import { setT6Materials } from '@shared/legendary/materials/t6.ts'
 
 const PACT_CURRENCY_SOURCES = [
   [ITEM.giftOfThePact, 250],
@@ -105,62 +106,7 @@ const MATERIALS: readonly MaterialTarget[] = [
     source: 'Tangled Depths',
     check: itemAmount(30, [[ITEM.chakEgg], [ITEM.giftOfDedication, 5]])
   },
-  {
-    id: 'vicious-fang',
-    label: 'Vicious Fang',
-    group: 'tier6',
-    source: 'Trading Post',
-    check: itemAmount(T6_PER_SET, [[ITEM.viciousFang], ...MIGHT_T6_SOURCES])
-  },
-  {
-    id: 'armored-scale',
-    label: 'Armored Scale',
-    group: 'tier6',
-    source: 'Trading Post',
-    check: itemAmount(T6_PER_SET, [[ITEM.armoredScale], ...MIGHT_T6_SOURCES])
-  },
-  {
-    id: 'vicious-claw',
-    label: 'Vicious Claw',
-    group: 'tier6',
-    source: 'Trading Post',
-    check: itemAmount(T6_PER_SET, [[ITEM.viciousClaw], ...MIGHT_T6_SOURCES])
-  },
-  {
-    id: 'ancient-bone',
-    label: 'Ancient Bone',
-    group: 'tier6',
-    source: 'Trading Post',
-    check: itemAmount(T6_PER_SET, [[ITEM.ancientBone], ...MIGHT_T6_SOURCES])
-  },
-  {
-    id: 'vial-of-powerful-blood',
-    label: 'Vial of Powerful Blood',
-    group: 'tier6',
-    source: 'Trading Post',
-    check: itemAmount(T6_PER_SET, [[ITEM.vialOfPowerfulBlood], ...MAGIC_T6_SOURCES])
-  },
-  {
-    id: 'powerful-venom-sac',
-    label: 'Powerful Venom Sac',
-    group: 'tier6',
-    source: 'Trading Post',
-    check: itemAmount(T6_PER_SET, [[ITEM.powerfulVenomSac], ...MAGIC_T6_SOURCES])
-  },
-  {
-    id: 'elaborate-totem',
-    label: 'Elaborate Totem',
-    group: 'tier6',
-    source: 'Trading Post',
-    check: itemAmount(T6_PER_SET, [[ITEM.elaborateTotem], ...MAGIC_T6_SOURCES])
-  },
-  {
-    id: 'pile-of-crystalline-dust',
-    label: 'Pile of Crystalline Dust',
-    group: 'tier6',
-    source: 'Trading Post',
-    check: itemAmount(T6_PER_SET, [[ITEM.pileOfCrystallineDust], ...MAGIC_T6_SOURCES])
-  }
+  ...setT6Materials(T6_PER_SET, { might: MIGHT_T6_SOURCES, magic: MAGIC_T6_SOURCES })
 ]
 
 export const PERFECTED_ENVOY_SET: LegendarySet = {
