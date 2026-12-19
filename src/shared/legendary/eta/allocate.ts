@@ -1,4 +1,5 @@
 import { isAchievementBitDone, remainingNeed } from '@shared/legendary/evaluate.ts'
+import { ownedItemCount } from '@shared/legendary/snapshot-access.ts'
 import type {
   ArmorSetId,
   GoalId,
@@ -38,7 +39,7 @@ function keyedSources(
   const fromItems = items.map((source) => ({
     key: `item:${source.id}`,
     units: source.units,
-    count: snapshot?.items[String(source.id)] ?? 0
+    count: ownedItemCount(snapshot, source.id)
   }))
   const fromCurrencies = currencies.map((source) => ({
     key: `currency:${source.id}`,
