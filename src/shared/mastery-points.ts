@@ -1,4 +1,6 @@
 import { matchesQueryWords, toQueryWords } from '@shared/search-text.ts'
+import { matchesUnlockStatus } from '@shared/collections.ts'
+import type { UnlockStatusFilter } from '@shared/collections.ts'
 
 /** API region keys (achievement Mastery rewards and `/account/mastery/points`) in release order. */
 export const MASTERY_REGIONS: readonly { id: string; name: string }[] = [
@@ -47,7 +49,7 @@ export interface MasteryPointsOverview {
   regions: MasteryRegion[]
 }
 
-export type MasteryStatusFilter = 'all' | 'unlocked' | 'missing'
+export type MasteryStatusFilter = UnlockStatusFilter
 
 export interface MasteryPointFilter {
   query: string
@@ -75,9 +77,7 @@ export function compareMasteryRegions(a: string, b: string): number {
 }
 
 function matchesStatus(point: Readonly<MasteryPoint>, status: MasteryStatusFilter): boolean {
-  if (status === 'unlocked') return point.isUnlocked
-  if (status === 'missing') return !point.isUnlocked
-  return true
+  return matchesUnlockStatus(point.isUnlocked, status)
 }
 
 function searchText(point: Readonly<MasteryPoint>): string {

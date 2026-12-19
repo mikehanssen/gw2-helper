@@ -1,5 +1,6 @@
 import type { ItemRef } from '@shared/characters.ts'
 import { matchesQueryWords, toQueryWords } from '@shared/search-text.ts'
+import { filterGroups } from '@shared/collections.ts'
 
 export interface MaterialSlot extends ItemRef {
   /** 0 when the slot exists in storage but holds nothing. */
@@ -36,15 +37,10 @@ export function filterMaterialStorage(
   filter: Readonly<MaterialFilter>
 ): MaterialStorageCategory[] {
   const words = toQueryWords(filter.query)
-  return categories
-    .map((category) => ({
-      ...category,
-      slots: category.slots.filter((slot) => {
-        if (filter.isInStockOnly && slot.count === 0) return false
-        return matchesQueryWords(slot.name, words)
-      })
-    }))
-    .filter((category) => category.slots.length > 0)
+  return filterGroups(categories, 'slots', (slot) => {
+    if (filter.isInStockOnly && slot.count === 0) return false
+    return matchesQueryWords(slot.name, words)
+  })
 }
 
 export function materialTotals(categories: readonly MaterialStorageCategory[]): MaterialTotals {

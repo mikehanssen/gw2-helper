@@ -1,5 +1,6 @@
 import type { ItemRef } from '@shared/characters.ts'
 import { matchesQueryWords, toQueryWords } from '@shared/search-text.ts'
+import { filterGroups } from '@shared/collections.ts'
 
 /** Every bank tab holds this many slots; the API returns all tabs as one flat list. */
 export const BANK_TAB_SIZE = 30
@@ -43,9 +44,7 @@ export interface BankTotals {
 export function filterBankTabs(tabs: readonly BankTab[], query: string): BankTab[] {
   const words = toQueryWords(query)
   if (words.length === 0) return [...tabs]
-  return tabs
-    .map((tab) => ({ ...tab, slots: tab.slots.filter((slot) => slot.item !== null && matchesQueryWords(slot.item.name, words)) }))
-    .filter((tab) => tab.slots.length > 0)
+  return filterGroups(tabs, 'slots', (slot) => slot.item !== null && matchesQueryWords(slot.item.name, words))
 }
 
 /** Merges stacks of the same item across all tabs, most plentiful first (ties by name). */

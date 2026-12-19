@@ -1,4 +1,6 @@
 import { matchesQueryWords, toQueryWords } from '@shared/search-text.ts'
+import { filterGroups, matchesUnlockStatus } from '@shared/collections.ts'
+import type { UnlockStatusFilter } from '@shared/collections.ts'
 
 export type ArmoryCategoryId =
   | 'heavy-armor'
@@ -33,7 +35,7 @@ export interface LegendaryArmory {
   categories: ArmoryCategory[]
 }
 
-export type ArmoryStatusFilter = 'all' | 'unlocked' | 'missing'
+export type ArmoryStatusFilter = UnlockStatusFilter
 
 export interface ArmoryFilter {
   query: string
@@ -48,27 +50,16 @@ export interface ArmoryTotals {
   totalItems: number
 }
 
-function matchesStatus(item: Readonly<ArmoryItem>, status: ArmoryStatusFilter): boolean {
-  if (status === 'unlocked') return item.count > 0
-  if (status === 'missing') return item.count === 0
-  return true
-}
-
 /** Keeps only matching items (every query word must appear in the name) and drops categories left empty. */
 export function filterLegendaryArmory(
   categories: readonly ArmoryCategory[],
   filter: Readonly<ArmoryFilter>
 ): ArmoryCategory[] {
   const words = toQueryWords(filter.query)
-  return categories
-    .map((category) => ({
-      ...category,
-      items: category.items.filter((item) => {
-        if (!matchesStatus(item, filter.status)) return false
-        return matchesQueryWords(item.name, words)
-      })
-    }))
-    .filter((category) => category.items.length > 0)
+  return filterGroups(categories, 'items', (item) => {
+    if (!matchesUnlockStatus(item.count > 0, filter.status)) return false
+    return matchesQueryWords(item.name, words)
+  })
 }
 
 export function armoryTotals(categories: readonly ArmoryCategory[]): ArmoryTotals {

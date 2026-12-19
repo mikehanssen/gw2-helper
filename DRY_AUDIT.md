@@ -39,8 +39,8 @@ Gate for each item: `npm test` and `npm run typecheck` exit 0. There is no lint 
 - [ ] 5
 - [ ] 6
 - [x] DONE 7 (a49ef34)
-- [x] DONE 8 (PENDING8)
-- [ ] 9
+- [x] DONE 8 (ff4d88d)
+- [x] DONE 9 (PENDING9): renderer STATUS_OPTIONS and SegmentedOption type not done
 - [ ] 10
 - [ ] 11
 - [ ] 12
