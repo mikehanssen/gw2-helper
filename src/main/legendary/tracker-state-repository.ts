@@ -1,16 +1,6 @@
-import { z } from 'zod'
 import { DEFAULT_TRACKER_STATE, trackerStateSchema } from '@shared/legendary/tracker-types.ts'
 import type { TrackerState } from '@shared/legendary/tracker-types.ts'
-import { createJsonFileStore } from '@main/storage/json-file-store.ts'
-
-const STORE_VERSION = 1
-
-const storeFileSchema = z.object({
-  version: z.literal(STORE_VERSION),
-  accounts: z.record(z.string(), trackerStateSchema)
-})
-
-type StoreFile = z.infer<typeof storeFileSchema>
+import { createFileAccountValueRepository } from '@main/storage/account-value-repository.ts'
 
 export type TrackerStateUpdater = (current: TrackerState) => TrackerState
 
@@ -22,29 +12,10 @@ export interface TrackerStateRepository {
 }
 
 export function createFileTrackerStateRepository(filePath: string): TrackerStateRepository {
-  const store = createJsonFileStore<StoreFile>({
+  return createFileAccountValueRepository({
     filePath,
-    schema: storeFileSchema,
-    emptyValue: { version: STORE_VERSION, accounts: {} },
+    schema: trackerStateSchema,
+    defaultValue: DEFAULT_TRACKER_STATE,
     label: 'Legendary tracker store'
   })
-
-  return {
-    findByAccountId: (accountId) =>
-      store.exclusive(async (file) => file.accounts[accountId] ?? DEFAULT_TRACKER_STATE),
-
-    update: (accountId, updater) =>
-      store.exclusive(async (file, save) => {
-        const next = trackerStateSchema.parse(updater(file.accounts[accountId] ?? DEFAULT_TRACKER_STATE))
-        await save({ ...file, accounts: { ...file.accounts, [accountId]: next } })
-        return next
-      }),
-
-    delete: (accountId) =>
-      store.exclusive(async (file, save) => {
-        if (!(accountId in file.accounts)) return
-        const { [accountId]: _removed, ...remaining } = file.accounts
-        await save({ ...file, accounts: remaining })
-      })
-  }
 }

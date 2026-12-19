@@ -1,9 +1,7 @@
 import { z } from 'zod'
 import { DEFAULT_DASHBOARD_PREFERENCES, dashboardPreferencesSchema, dashboardWidgetIdSchema } from '@shared/dashboard.ts'
 import type { DashboardPreferences } from '@shared/dashboard.ts'
-import { createJsonFileStore } from '@main/storage/json-file-store.ts'
-
-const STORE_VERSION = 1
+import { createFileAccountValueRepository } from '@main/storage/account-value-repository.ts'
 
 // Widgets removed in later versions are dropped on read instead of failing (and quarantining) the whole store.
 const storedPreferencesSchema = z.object({
@@ -12,13 +10,6 @@ const storedPreferencesSchema = z.object({
     .default([])
     .transform((ids) => ids.flatMap((id) => dashboardWidgetIdSchema.safeParse(id).data ?? []))
 })
-
-const storeFileSchema = z.object({
-  version: z.literal(STORE_VERSION),
-  accounts: z.record(z.string(), storedPreferencesSchema)
-})
-
-type StoreFile = z.infer<typeof storeFileSchema>
 
 export type DashboardPreferencesUpdater = (current: DashboardPreferences) => DashboardPreferences
 
@@ -30,31 +21,11 @@ export interface DashboardPreferencesRepository {
 }
 
 export function createFileDashboardPreferencesRepository(filePath: string): DashboardPreferencesRepository {
-  const store = createJsonFileStore<StoreFile>({
+  return createFileAccountValueRepository({
     filePath,
-    schema: storeFileSchema,
-    emptyValue: { version: STORE_VERSION, accounts: {} },
+    schema: dashboardPreferencesSchema,
+    storedSchema: storedPreferencesSchema,
+    defaultValue: DEFAULT_DASHBOARD_PREFERENCES,
     label: 'Dashboard preferences store'
   })
-
-  return {
-    findByAccountId: (accountId) =>
-      store.exclusive(async (file) => file.accounts[accountId] ?? DEFAULT_DASHBOARD_PREFERENCES),
-
-    update: (accountId, updater) =>
-      store.exclusive(async (file, save) => {
-        const next = dashboardPreferencesSchema.parse(
-          updater(file.accounts[accountId] ?? DEFAULT_DASHBOARD_PREFERENCES)
-        )
-        await save({ ...file, accounts: { ...file.accounts, [accountId]: next } })
-        return next
-      }),
-
-    delete: (accountId) =>
-      store.exclusive(async (file, save) => {
-        if (!(accountId in file.accounts)) return
-        const { [accountId]: _removed, ...remaining } = file.accounts
-        await save({ ...file, accounts: remaining })
-      })
-  }
 }
