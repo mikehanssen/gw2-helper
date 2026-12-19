@@ -2,20 +2,18 @@ import { useEffect, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import { Play, RefreshCw, Square } from 'lucide-react'
 import { ConfirmDialog } from '@renderer/components/ui/confirm-dialog.tsx'
-import { WalletChangeList } from '@renderer/components/wallet/wallet-change-list.tsx'
+import { SessionChanges } from '@renderer/components/wallet/session-changes.tsx'
 import { formatClockTime, formatDuration } from '@renderer/lib/format.ts'
 import { useAccountResource } from '@renderer/lib/use-account-resource.ts'
 import type { AccountResourceFetcher } from '@renderer/lib/use-account-resource.ts'
 import { useNow } from '@renderer/lib/use-now.ts'
 import { useNavigation } from '@renderer/navigation/navigation-context.tsx'
 import { useWalletSession } from '@renderer/wallet-session/wallet-session-context.tsx'
-import type { WalletOverview } from '@shared/wallet.ts'
-import { diffWallet } from '@shared/wallet-session.ts'
-import type { ActiveWalletSession, WalletSession } from '@shared/wallet-session.ts'
+import type { ActiveWalletSession, WalletSession, WalletSessionPreview } from '@shared/wallet-session.ts'
 
 const ELAPSED_REFRESH_MS = 15_000
 
-const fetchOverview: AccountResourceFetcher<WalletOverview> = (input) => window.gwHelper.wallet.getOverview(input)
+const fetchPreview: AccountResourceFetcher<WalletSessionPreview> = (input) => window.gwHelper.wallet.getSessionPreview(input)
 
 interface SessionDialogProps {
   isOpen: boolean
@@ -54,21 +52,20 @@ interface LiveSessionDialogProps {
   onStop: () => void
 }
 
-/** Changes since the session started, from the (up to 5-minute-old) wallet the API reports. */
+/** Changes since the session started, from the wallet and items the API reports (both lag a few minutes). */
 function LiveSessionDialog({ accountId, session, isOpen, onClose, onStop }: Readonly<LiveSessionDialogProps>) {
   const { discard, isBusy } = useWalletSession()
-  const { data: overview, isLoading, error, refresh } = useAccountResource(accountId, isOpen, fetchOverview)
+  const { data: preview, isLoading, error, refresh } = useAccountResource(accountId, isOpen, fetchPreview)
   const [isConfirmingDiscard, setIsConfirmingDiscard] = useState(false)
   const now = useNow(ELAPSED_REFRESH_MS)
   const startedAt = new Date(session.startedAt)
-  const changes = overview ? diffWallet(session.startBalances, overview.currencies) : []
 
   return (
     <>
       <SessionDialog
         isOpen={isOpen && !isConfirmingDiscard}
-        title="Wallet session"
-        subtitle={`Started ${formatClockTime(startedAt)} · running ${formatDuration(startedAt, now)}. The API updates wallets every few minutes.`}
+        title="Play session"
+        subtitle={`Started ${formatClockTime(startedAt)} · running ${formatDuration(startedAt, now)}. The API updates wallets and inventories every few minutes.`}
         onClose={onClose}
         actions={
           <>
@@ -86,8 +83,8 @@ function LiveSessionDialog({ accountId, session, isOpen, onClose, onStop }: Read
           </>
         }
       >
-        {error && <p className="small wallet-session-error">Couldn’t load the wallet: {error}</p>}
-        {overview ? <WalletChangeList changes={changes} /> : <p className="muted small">Loading wallet…</p>}
+        {error && <p className="small wallet-session-error">Couldn’t load session changes: {error}</p>}
+        {preview ? <SessionChanges changes={preview.changes} itemChanges={preview.itemChanges} /> : <p className="muted small">Loading changes…</p>}
       </SessionDialog>
       <ConfirmDialog
         isOpen={isConfirmingDiscard}
@@ -124,7 +121,7 @@ function SummaryDialog({ session, onClose }: Readonly<{ session: WalletSession |
             className="btn btn--compact"
             onClick={() => {
               onClose()
-              navigate({ name: 'wallet' })
+              navigate({ name: 'play-sessions' })
             }}
           >
             All sessions
@@ -135,7 +132,7 @@ function SummaryDialog({ session, onClose }: Readonly<{ session: WalletSession |
         </>
       }
     >
-      {session && <WalletChangeList changes={session.changes} />}
+      {session && <SessionChanges changes={session.changes} itemChanges={session.itemChanges} />}
     </SessionDialog>
   )
 }
@@ -185,7 +182,7 @@ export function WalletSessionControl({ accountId }: Readonly<{ accountId: string
           className="btn btn--small btn--secondary"
           onClick={() => void start()}
           disabled={isBusy}
-          title="Snapshot your wallet now and see what changes while you play"
+          title="Snapshot your wallet, inventory and material storage now and see what changes while you play"
         >
           <Play size={14} strokeWidth={2} aria-hidden="true" />
           {isBusy ? 'Starting' : 'Start session'}

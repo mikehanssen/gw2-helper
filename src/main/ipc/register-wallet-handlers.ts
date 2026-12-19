@@ -38,6 +38,12 @@ export function registerWalletHandlers(
     return walletSessionService.start(accountId)
   })
 
+  handle(IPC_CHANNELS.walletSessionPreview, 'wallet session preview', async (input) => {
+    const { accountId, force } = accountReadInputSchema.parse(input)
+    await assertAccountExists(accountService, accountId)
+    return walletSessionService.preview(accountId, { force })
+  })
+
   handle(IPC_CHANNELS.walletSessionStop, 'stop wallet session', async (input) => {
     const accountId = accountIdInputSchema.parse(input)
     await assertAccountExists(accountService, accountId)

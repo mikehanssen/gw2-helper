@@ -5,6 +5,7 @@ import {
   Coins,
   Flame,
   Gem,
+  History,
   House,
   Shield,
   Sparkles,
@@ -115,6 +116,13 @@ export const NAV_GROUPS: readonly NavGroupConfig[] = [
     label: 'Account',
     items: [
       { id: 'wallet', label: 'Wallet', icon: Coins, route: { name: 'wallet' }, status: 'ready' },
+      {
+        id: 'play-sessions',
+        label: 'Play sessions',
+        icon: History,
+        route: { name: 'play-sessions' },
+        status: 'ready'
+      },
       { id: 'materials', label: 'Materials', icon: Backpack, route: { name: 'materials' }, status: 'ready' },
       {
         id: 'legendary-armory',

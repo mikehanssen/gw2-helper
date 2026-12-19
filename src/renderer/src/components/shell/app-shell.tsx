@@ -18,6 +18,7 @@ import { LegendaryArmoryPage } from '@renderer/pages/legendary-armory-page.tsx'
 import { LegendaryTrinketsPage } from '@renderer/pages/legendary-trinkets-page.tsx'
 import { MaterialsPage } from '@renderer/pages/materials-page.tsx'
 import { MinisPage } from '@renderer/pages/minis-page.tsx'
+import { PlaySessionsPage } from '@renderer/pages/play-sessions-page.tsx'
 import { SettingsPage } from '@renderer/pages/settings-page.tsx'
 import { WalletPage } from '@renderer/pages/wallet-page.tsx'
 import { useSession } from '@renderer/session/session-context.tsx'
@@ -41,6 +42,8 @@ function CurrentPage() {
       return <DragonResponseMissionsPage />
     case 'wallet':
       return <WalletPage />
+    case 'play-sessions':
+      return <PlaySessionsPage />
     case 'minis':
       return <MinisPage />
     case 'materials':

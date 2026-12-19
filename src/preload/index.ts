@@ -30,6 +30,7 @@ const api: GwHelperApi = {
     getOverview: (input) => ipcRenderer.invoke(IPC_CHANNELS.walletOverview, input),
     getSessions: (accountId) => ipcRenderer.invoke(IPC_CHANNELS.walletSessions, accountId),
     startSession: (accountId) => ipcRenderer.invoke(IPC_CHANNELS.walletSessionStart, accountId),
+    getSessionPreview: (input) => ipcRenderer.invoke(IPC_CHANNELS.walletSessionPreview, input),
     stopSession: (accountId) => ipcRenderer.invoke(IPC_CHANNELS.walletSessionStop, accountId),
     discardSession: (accountId) => ipcRenderer.invoke(IPC_CHANNELS.walletSessionDiscard, accountId),
     removeSession: (input) => ipcRenderer.invoke(IPC_CHANNELS.walletSessionRemove, input)

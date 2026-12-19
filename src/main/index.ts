@@ -26,6 +26,7 @@ import { createGw2Client } from '@main/gw2/gw2-client.ts'
 import { createFileInventoryCacheRepository } from '@main/inventory/inventory-cache-repository.ts'
 import { createInventoryService } from '@main/inventory/inventory-service.ts'
 import { createFileItemDetailsRepository } from '@main/inventory/item-details-repository.ts'
+import { createItemDetailsResolver } from '@main/inventory/item-details-resolver.ts'
 import { registerAccountHandlers } from '@main/ipc/register-account-handlers.ts'
 import { registerAchievementHandlers } from '@main/ipc/register-achievement-handlers.ts'
 import { registerArcdpsHandlers } from '@main/ipc/register-arcdps-handlers.ts'
@@ -269,7 +270,6 @@ app.whenReady().then(() => {
   })
   const priceService = createPriceService({ gw2Client })
   const walletService = createWalletService({ gw2Client, getApiKey: accountService.getApiKey })
-  const walletSessionService = createWalletSessionService({ walletService, repository: walletSessionRepository })
   const minisService = createMinisService({
     gw2Client,
     getApiKey: accountService.getApiKey,
@@ -286,6 +286,12 @@ app.whenReady().then(() => {
     getApiKey: accountService.getApiKey,
     cache: inventoryCache,
     itemDetails
+  })
+  const walletSessionService = createWalletSessionService({
+    walletService,
+    inventoryService,
+    resolveItemDetails: createItemDetailsResolver(gw2Client, itemDetails),
+    repository: walletSessionRepository
   })
   const materialStorageService = createMaterialStorageService({
     gw2Client,

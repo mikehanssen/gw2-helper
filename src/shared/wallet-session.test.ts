@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { WalletCurrency } from '@shared/wallet.ts'
-import { MAX_WALLET_SESSIONS, completeSession, diffWallet, toBalances } from '@shared/wallet-session.ts'
+import { MAX_WALLET_SESSIONS, completeSession, countSessionChanges, diffWallet, toBalances } from '@shared/wallet-session.ts'
 import type { WalletSession, WalletSessionState } from '@shared/wallet-session.ts'
 
 function currency(id: number, amount: number, order = id): WalletCurrency {
@@ -37,21 +37,23 @@ describe('completeSession', () => {
   it('test_completeSession_noActiveSession_returnsStateUnchanged', () => {
     const state: WalletSessionState = { active: null, history: [] }
 
-    expect(completeSession(state, [currency(1, 5)], ended)).toBe(state)
+    expect(completeSession(state, [currency(1, 5)], null, ended)).toBe(state)
   })
 
   it('test_completeSession_activeSession_storesChangesNewestFirst', () => {
-    const previous: WalletSession = { id: 'old', startedAt: ended, endedAt: ended, changes: [] }
+    const previous: WalletSession = { id: 'old', startedAt: ended, endedAt: ended, changes: [], itemChanges: null }
     const state: WalletSessionState = {
-      active: { id: 'new', startedAt: '2026-12-18T10:00:00.000Z', startBalances: { '1': 100 } },
+      active: { id: 'new', startedAt: '2026-12-18T10:00:00.000Z', startBalances: { '1': 100 }, startItems: null },
       history: [previous]
     }
 
-    const next = completeSession(state, [currency(1, 150)], ended)
+    const itemChanges = { inventory: [], materials: [] }
+
+    const next = completeSession(state, [currency(1, 150)], itemChanges, ended)
 
     expect(next.active).toBeNull()
     expect(next.history.map((session) => session.id)).toEqual(['new', 'old'])
-    expect(next.history[0]).toMatchObject({ endedAt: ended, changes: [{ id: 1, before: 100, after: 150 }] })
+    expect(next.history[0]).toMatchObject({ endedAt: ended, changes: [{ id: 1, before: 100, after: 150 }], itemChanges })
   })
 
   it('test_completeSession_fullHistory_dropsOldest', () => {
@@ -59,14 +61,27 @@ describe('completeSession', () => {
       id: `s${index}`,
       startedAt: ended,
       endedAt: ended,
-      changes: []
+      changes: [],
+      itemChanges: null
     }))
-    const state: WalletSessionState = { active: { id: 'new', startedAt: ended, startBalances: {} }, history }
+    const state: WalletSessionState = { active: { id: 'new', startedAt: ended, startBalances: {}, startItems: null }, history }
 
-    const next = completeSession(state, [], ended)
+    const next = completeSession(state, [], null, ended)
 
     expect(next.history).toHaveLength(MAX_WALLET_SESSIONS)
     expect(next.history[0]?.id).toBe('new')
     expect(next.history.at(-1)?.id).toBe(`s${MAX_WALLET_SESSIONS - 2}`)
+  })
+})
+
+describe('countSessionChanges', () => {
+  const item = { itemId: 1, name: 'Item', icon: null, rarity: null, before: 0, after: 1 }
+
+  it('test_countSessionChanges_untrackedItems_countsWalletOnly', () => {
+    expect(countSessionChanges({ changes: diffWallet({}, [currency(1, 5)]), itemChanges: null })).toBe(1)
+  })
+
+  it('test_countSessionChanges_trackedItems_addsInventoryAndMaterials', () => {
+    expect(countSessionChanges({ changes: [], itemChanges: { inventory: [item, item], materials: [item] } })).toBe(3)
   })
 })

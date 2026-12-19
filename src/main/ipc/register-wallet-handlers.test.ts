@@ -26,6 +26,7 @@ describe('registerWalletHandlers', () => {
     sessionService = {
       get: vi.fn(async () => EMPTY_WALLET_SESSION_STATE),
       start: vi.fn(async () => EMPTY_WALLET_SESSION_STATE),
+      preview: vi.fn(async () => ({ fetchedAt: '', changes: [], itemChanges: null })),
       stop: vi.fn(async () => EMPTY_WALLET_SESSION_STATE),
       discard: vi.fn(async () => EMPTY_WALLET_SESSION_STATE),
       remove: vi.fn(async () => EMPTY_WALLET_SESSION_STATE)
@@ -51,6 +52,20 @@ describe('registerWalletHandlers', () => {
   it('test_startSession_unknownAccount_failsWithoutStarting', async () => {
     await expect(invoke(IPC_CHANNELS.walletSessionStart, 'removed')).resolves.toMatchObject({ success: false })
     expect(sessionService.start).not.toHaveBeenCalled()
+  })
+
+  it('test_getSessionPreview_validInput_passesForce', async () => {
+    await expect(invoke(IPC_CHANNELS.walletSessionPreview, { accountId: ACCOUNT_ID, force: true })).resolves.toMatchObject({
+      success: true
+    })
+    expect(sessionService.preview).toHaveBeenCalledWith(ACCOUNT_ID, { force: true })
+  })
+
+  it('test_getSessionPreview_unknownAccount_failsWithoutPreviewing', async () => {
+    await expect(invoke(IPC_CHANNELS.walletSessionPreview, { accountId: 'removed', force: false })).resolves.toMatchObject({
+      success: false
+    })
+    expect(sessionService.preview).not.toHaveBeenCalled()
   })
 
   it('test_removeSession_missingSessionId_failsWithoutRemoving', async () => {

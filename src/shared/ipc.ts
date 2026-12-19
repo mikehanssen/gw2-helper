@@ -21,7 +21,7 @@ import type { MaterialStorage } from '@shared/materials.ts'
 import type { HistoryEntry } from '@shared/legendary/eta/rates.ts'
 import type { MiniOverview } from '@shared/minis.ts'
 import type { WalletOverview } from '@shared/wallet.ts'
-import type { WalletSessionState } from '@shared/wallet-session.ts'
+import type { WalletSessionPreview, WalletSessionState } from '@shared/wallet-session.ts'
 import type { WizardsVaultOverview } from '@shared/wizards-vault.ts'
 import type {
   ArmorSetId,
@@ -69,6 +69,7 @@ export const IPC_CHANNELS = {
   walletOverview: 'wallet:overview',
   walletSessions: 'wallet:sessions',
   walletSessionStart: 'wallet:sessionStart',
+  walletSessionPreview: 'wallet:sessionPreview',
   walletSessionStop: 'wallet:sessionStop',
   walletSessionDiscard: 'wallet:sessionDiscard',
   walletSessionRemove: 'wallet:sessionRemove',
@@ -151,9 +152,11 @@ export interface GwHelperApi {
     getOverview: (input: { accountId: string; force: boolean }) => Promise<IpcResult<WalletOverview>>
     /** The running play session (if any) and completed sessions, newest first; saved per account. */
     getSessions: (accountId: string) => Promise<IpcResult<WalletSessionState>>
-    /** Snapshots the wallet as the session's starting point; a running session is kept as is. */
+    /** Snapshots the wallet and items as the session's starting point; a running session is kept as is. */
     startSession: (accountId: string) => Promise<IpcResult<WalletSessionState>>
-    /** Snapshots the wallet again and stores what changed as a completed session. */
+    /** Wallet and item changes since the running session started; cached unless `force`. */
+    getSessionPreview: (input: { accountId: string; force: boolean }) => Promise<IpcResult<WalletSessionPreview>>
+    /** Snapshots the wallet and items again and stores what changed as a completed session. */
     stopSession: (accountId: string) => Promise<IpcResult<WalletSessionState>>
     discardSession: (accountId: string) => Promise<IpcResult<WalletSessionState>>
     removeSession: (input: { accountId: string; sessionId: string }) => Promise<IpcResult<WalletSessionState>>

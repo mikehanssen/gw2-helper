@@ -1,9 +1,10 @@
 import { useState } from 'react'
 import { Trash2 } from 'lucide-react'
 import { ConfirmDialog } from '@renderer/components/ui/confirm-dialog.tsx'
-import { WalletChangeList } from '@renderer/components/wallet/wallet-change-list.tsx'
+import { SessionChanges } from '@renderer/components/wallet/session-changes.tsx'
 import { formatClockTime, formatDate, formatDuration } from '@renderer/lib/format.ts'
 import { useWalletSession } from '@renderer/wallet-session/wallet-session-context.tsx'
+import { countSessionChanges } from '@shared/wallet-session.ts'
 import type { WalletSession } from '@shared/wallet-session.ts'
 
 function sessionLabel(session: Readonly<WalletSession>): string {
@@ -12,18 +13,19 @@ function sessionLabel(session: Readonly<WalletSession>): string {
   return `${formatDate(startedAt)} · ${formatClockTime(startedAt)}–${formatClockTime(endedAt)} (${formatDuration(startedAt, endedAt)})`
 }
 
+function changeLabel(count: number): string {
+  return `${count} ${count === 1 ? 'change' : 'changes'}`
+}
+
 /** Stored play sessions, newest first; each expands to show its wallet changes. */
 export function WalletSessionHistory() {
   const { state, isBusy, remove } = useWalletSession()
   const [pendingRemoval, setPendingRemoval] = useState<WalletSession | null>(null)
 
   return (
-    <section className="wallet-sessions" aria-labelledby="wallet-sessions-heading">
-      <h2 id="wallet-sessions-heading" className="section-label">
-        Play sessions
-      </h2>
+    <section className="wallet-sessions" aria-label="Play sessions">
       {state.history.length === 0 ? (
-        <p className="muted small">Start a session from the top bar to see what you earn and spend while playing.</p>
+        <p className="muted small">Start a session from the top bar to see what you earn, spend and loot while playing.</p>
       ) : (
         <ul className="wallet-session-list">
           {state.history.map((session, index) => (
@@ -32,10 +34,10 @@ export function WalletSessionHistory() {
                 <summary>
                   <span className="wallet-session-label">{sessionLabel(session)}</span>
                   <span className="faint small">
-                    {session.changes.length} {session.changes.length === 1 ? 'change' : 'changes'}
+                    {changeLabel(countSessionChanges(session))}
                   </span>
                 </summary>
-                <WalletChangeList changes={session.changes} />
+                <SessionChanges changes={session.changes} itemChanges={session.itemChanges} />
                 <div className="wallet-session-card-actions">
                   <button
                     type="button"

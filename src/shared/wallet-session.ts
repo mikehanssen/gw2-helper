@@ -1,4 +1,6 @@
 import { z } from 'zod'
+import { itemChangesSchema, itemSnapshotSchema } from '@shared/item-session.ts'
+import type { ItemChanges } from '@shared/item-session.ts'
 import { COIN_CURRENCY_ID } from '@shared/wallet.ts'
 import type { WalletCurrency } from '@shared/wallet.ts'
 
@@ -21,7 +23,9 @@ export const walletChangeSchema = z.object({
 export const activeWalletSessionSchema = z.object({
   id: walletSessionIdSchema,
   startedAt: z.string(),
-  startBalances: walletBalancesSchema
+  startBalances: walletBalancesSchema,
+  /** Null when items couldn't be read at the start (e.g. the key lacks inventory access) or for older sessions. */
+  startItems: itemSnapshotSchema.nullable().default(null)
 })
 
 export const walletSessionSchema = z.object({
@@ -29,7 +33,16 @@ export const walletSessionSchema = z.object({
   startedAt: z.string(),
   endedAt: z.string(),
   /** Only currencies whose balance changed, in wallet order with coin first. */
-  changes: z.array(walletChangeSchema)
+  changes: z.array(walletChangeSchema),
+  /** Null when items weren't tracked for this session. */
+  itemChanges: itemChangesSchema.nullable().default(null)
+})
+
+/** What changed so far in the running session. */
+export const walletSessionPreviewSchema = z.object({
+  fetchedAt: z.string(),
+  changes: z.array(walletChangeSchema),
+  itemChanges: itemChangesSchema.nullable()
 })
 
 export const walletSessionStateSchema = z.object({
@@ -43,6 +56,7 @@ export type WalletChange = z.infer<typeof walletChangeSchema>
 export type ActiveWalletSession = z.infer<typeof activeWalletSessionSchema>
 export type WalletSession = z.infer<typeof walletSessionSchema>
 export type WalletSessionState = z.infer<typeof walletSessionStateSchema>
+export type WalletSessionPreview = z.infer<typeof walletSessionPreviewSchema>
 
 export const EMPTY_WALLET_SESSION_STATE: WalletSessionState = { active: null, history: [] }
 
@@ -77,6 +91,7 @@ export function changeDelta(change: Readonly<WalletChange>): number {
 export function completeSession(
   state: Readonly<WalletSessionState>,
   currencies: readonly WalletCurrency[],
+  itemChanges: ItemChanges | null,
   endedAt: string
 ): WalletSessionState {
   if (!state.active) return state
@@ -84,7 +99,14 @@ export function completeSession(
     id: state.active.id,
     startedAt: state.active.startedAt,
     endedAt,
-    changes: diffWallet(state.active.startBalances, currencies)
+    changes: diffWallet(state.active.startBalances, currencies),
+    itemChanges
   }
   return { active: null, history: [session, ...state.history].slice(0, MAX_WALLET_SESSIONS) }
+}
+
+/** Wallet plus item changes, e.g. for a session's summary line. */
+export function countSessionChanges(session: Readonly<Pick<WalletSession, 'changes' | 'itemChanges'>>): number {
+  const { changes, itemChanges } = session
+  return changes.length + (itemChanges ? itemChanges.inventory.length + itemChanges.materials.length : 0)
 }
