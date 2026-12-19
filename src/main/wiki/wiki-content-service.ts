@@ -2,6 +2,7 @@ import { z } from 'zod'
 import { WIKI_ORIGIN, toWikiPagePath } from '@shared/wiki.ts'
 import type { WikiArticle, WikiSearchResult } from '@shared/wiki.ts'
 import { DEFAULT_REQUEST_TIMEOUT_MS, DEFAULT_USER_AGENT } from '@main/http/defaults.ts'
+import { fetchJson } from '@main/http/fetch-json.ts'
 
 export { DEFAULT_USER_AGENT }
 
@@ -142,22 +143,17 @@ export function createWikiContentService({
   const inFlight = new Map<string, Promise<WikiArticle>>()
   const searches = new Map<string, Cached<WikiSearchResult[]>>()
 
-  async function fetchJson(url: string): Promise<unknown> {
-    let response: Response
-    try {
-      response = await fetchImpl(url, {
-        headers: { 'User-Agent': userAgent },
-        signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS)
-      })
-    } catch {
-      throw new WikiContentError('Could not reach the Guild Wars 2 wiki. Check your connection.')
-    }
-    if (!response.ok) throw new WikiContentError(`The wiki returned an error (HTTP ${response.status}).`)
-    return response.json().catch(() => null)
+  function fetchWikiJson(url: string): Promise<unknown> {
+    return fetchJson(fetchImpl, url, {
+      headers: { 'User-Agent': userAgent },
+      timeoutMs: REQUEST_TIMEOUT_MS,
+      networkError: () => new WikiContentError('Could not reach the Guild Wars 2 wiki. Check your connection.'),
+      statusError: (status) => new WikiContentError(`The wiki returned an error (HTTP ${status}).`)
+    })
   }
 
   async function download(wikiPath: string): Promise<WikiArticle> {
-    const parsed = parseResponseSchema.safeParse(await fetchJson(buildParseUrl(wikiPath)))
+    const parsed = parseResponseSchema.safeParse(await fetchWikiJson(buildParseUrl(wikiPath)))
     if (!parsed.success) throw new WikiContentError('Unexpected response from the wiki.')
     if ('error' in parsed.data) {
       throw new WikiContentError(
@@ -170,7 +166,7 @@ export function createWikiContentService({
   async function downloadSearch(query: string): Promise<WikiSearchResult[]> {
     const urls = buildSearchUrls(query)
     // Either list alone is still useful, so one failing request only drops its half.
-    const [prefix, fullText] = await Promise.allSettled([fetchJson(urls.prefix), fetchJson(urls.fullText)])
+    const [prefix, fullText] = await Promise.allSettled([fetchWikiJson(urls.prefix), fetchWikiJson(urls.fullText)])
     if (prefix.status === 'rejected' && fullText.status === 'rejected') throw prefix.reason
     const prefixTitles =
       prefix.status === 'fulfilled'

@@ -3,6 +3,7 @@ import { KILLPROOF_ORIGIN } from '@shared/killproof.ts'
 import type { KillproofProfile, KillproofTotals } from '@shared/killproof.ts'
 import { createTtlCache } from '@main/cache/ttl-cache.ts'
 import { DEFAULT_REQUEST_TIMEOUT_MS, DEFAULT_USER_AGENT } from '@main/http/defaults.ts'
+import { fetchResponse } from '@main/http/fetch-json.ts'
 
 const REQUEST_TIMEOUT_MS = DEFAULT_REQUEST_TIMEOUT_MS
 /** killproof.me itself refreshes accounts from the GW2 API at most about every hour. */
@@ -107,15 +108,11 @@ export function createKillproofService({
 
   async function download(accountId: string): Promise<KillproofProfile> {
     const accountName = await getAccountName(accountId)
-    let response: Response
-    try {
-      response = await fetchImpl(buildProfileUrl(accountName), {
-        headers: { 'User-Agent': userAgent, Accept: 'application/json' },
-        signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS)
-      })
-    } catch {
-      throw new KillproofError('Could not reach killproof.me. Check your connection.')
-    }
+    const response = await fetchResponse(fetchImpl, buildProfileUrl(accountName), {
+      headers: { 'User-Agent': userAgent, Accept: 'application/json' },
+      timeoutMs: REQUEST_TIMEOUT_MS,
+      networkError: () => new KillproofError('Could not reach killproof.me. Check your connection.')
+    })
     const fetchedAt = now().toISOString()
     if (response.status === HTTP_NOT_FOUND) return { status: 'not-found', fetchedAt, accountName }
     if (!response.ok) throw new KillproofError(`killproof.me returned an error (HTTP ${response.status}).`)
