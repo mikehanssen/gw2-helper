@@ -1,5 +1,5 @@
-const MS_PER_DAY = 24 * 60 * 60 * 1000
-const MS_PER_WEEK = 7 * MS_PER_DAY
+import { MS_PER_DAY, MS_PER_WEEK, nextUtcTimeOfDay } from '@shared/time.ts'
+
 const MONDAY = 1
 const RESET_HOUR_UTC = 7
 const RESET_MINUTE_UTC = 30
@@ -16,7 +16,7 @@ export function nextWeeklyReset(now: Date): Date {
 
 /** Next daily reset (00:00 UTC) strictly after `now`. */
 export function nextDailyReset(now: Date): Date {
-  return new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + 1))
+  return nextUtcTimeOfDay(now, 0)
 }
 
 /**

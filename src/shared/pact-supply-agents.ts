@@ -1,6 +1,6 @@
 import { encodeMapChatLink } from '@shared/map-chat-link.ts'
+import { MS_PER_DAY, nextUtcTimeOfDay } from '@shared/time.ts'
 
-const MS_PER_DAY = 24 * 60 * 60 * 1000
 /** The wiki's rotation anchor (Template:Pact Supply Network Agent row): index 0, agents move daily at 08:00 UTC. */
 const ROTATION_ANCHOR_MS = Date.UTC(2015, 9, 29, 8)
 const MOVE_HOUR_UTC = 8
@@ -115,8 +115,7 @@ export function pactAgentRotationIndex(now: Date): number {
 
 /** Next time the agents move (08:00 UTC) strictly after `now`. */
 export function nextPactAgentMove(now: Date): Date {
-  const today = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate(), MOVE_HOUR_UTC)
-  return new Date(today > now.getTime() ? today : today + MS_PER_DAY)
+  return nextUtcTimeOfDay(now, MOVE_HOUR_UTC)
 }
 
 export function pactAgentsToday(now: Date): PactAgentToday[] {

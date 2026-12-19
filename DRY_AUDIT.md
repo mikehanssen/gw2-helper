@@ -35,7 +35,7 @@ Gate for each item: `npm test` and `npm run typecheck` exit 0. There is no lint 
 - [ ] 1
 - [ ] 2
 - [ ] 3
-- [ ] 4
+- [x] DONE 4 (0ebe877)
 - [ ] 5
 - [ ] 6
 - [ ] 7
