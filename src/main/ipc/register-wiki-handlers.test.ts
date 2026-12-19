@@ -6,14 +6,9 @@ import { registerWikiHandlers } from '@main/ipc/register-wiki-handlers.ts'
 import type { WikiContentService } from '@main/wiki/wiki-content-service.ts'
 import { WikiContentError } from '@main/wiki/wiki-content-service.ts'
 import type { WikiPanel } from '@main/wiki/wiki-panel.ts'
+import { ipcHandlers as handlers } from '@main/test-ipc.ts'
 
-type Handler = (event: IpcMainInvokeEvent, input: unknown) => Promise<IpcResult<unknown>>
-
-const handlers = vi.hoisted(() => new Map<string, Handler>())
-
-vi.mock('electron', () => ({
-  ipcMain: { handle: (channel: string, handler: Handler) => handlers.set(channel, handler) }
-}))
+vi.mock('electron', async () => (await import('@main/test-ipc.ts')).electronMock)
 
 function buildPanel(): WikiPanel {
   return {

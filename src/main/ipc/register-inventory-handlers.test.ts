@@ -5,14 +5,9 @@ import type { IpcResult } from '@shared/ipc.ts'
 import type { InventoryCleanupService } from '@main/inventory/inventory-cleanup-service.ts'
 import type { InventoryService } from '@main/inventory/inventory-service.ts'
 import { registerInventoryHandlers } from '@main/ipc/register-inventory-handlers.ts'
+import { ipcHandlers as handlers } from '@main/test-ipc.ts'
 
-type Handler = (event: IpcMainInvokeEvent, input: unknown) => Promise<IpcResult<unknown>>
-
-const handlers = vi.hoisted(() => new Map<string, Handler>())
-
-vi.mock('electron', () => ({
-  ipcMain: { handle: (channel: string, handler: Handler) => handlers.set(channel, handler) }
-}))
+vi.mock('electron', async () => (await import('@main/test-ipc.ts')).electronMock)
 
 const PLAN = { fetchedAt: '2026-12-19T10:00:00.000Z', groups: [] }
 

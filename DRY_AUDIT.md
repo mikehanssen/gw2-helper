@@ -44,7 +44,7 @@ Gate for each item: `npm test` and `npm run typecheck` exit 0. There is no lint 
 - [x] DONE 10 (17e27e4, 9b37543): T6 families and the shared material registry, pinned by snapshots of the goal definitions and the ETA catalog; goal-specific headers, the catalog label lookup and mapCurrencyMaterial (2 copies) not done
 - [x] DONE 11 (68efbe8): achievementCheck (30 sites) and craftPhase (7 trinkets), pinned by a new definitions snapshot test; collectionStep and giftPart not done
 - [ ] SKIPPED 12: any version that checks `instanceof UserFacingError` makes the killproof and wiki-ask messages visible (behaviour change)
-- [x] DONE 13 (PENDING13): fetchJson/fetchResponse for both wiki clients and killproof; dps.report, gw2-client and the release checker keep their own fetch code because their error handling differs
+- [x] DONE 13 (1f90ccc): fetchJson/fetchResponse for both wiki clients and killproof; dps.report, gw2-client and the release checker keep their own fetch code because their error handling differs
 - [ ] SKIPPED 14: renderer hooks have no tests (node env only) and differ in race handling; can't be verified without a manual check
 - [ ] SKIPPED 15: visual components (font sizes, heading levels, spacing differ per use); can't be verified without a manual visual check
 - [x] DONE 16 (221fd4c): createTtlValue for the 10 single-value caches; createInFlight, shouldCache, createAccountCache and the shared dependency types not done

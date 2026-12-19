@@ -13,14 +13,9 @@ import { createFileProgressHistoryRepository } from '@main/legendary/progress-hi
 import { createProgressService } from '@main/legendary/progress-service.ts'
 import { createFileTrackerStateRepository } from '@main/legendary/tracker-state-repository.ts'
 import { VALID_API_KEY, buildGw2Client, fakeCipher } from '@main/test-fixtures.ts'
+import { ipcHandlers as handlers } from '@main/test-ipc.ts'
 
-type Handler = (event: IpcMainInvokeEvent, input: unknown) => Promise<IpcResult<unknown>>
-
-const handlers = vi.hoisted(() => new Map<string, Handler>())
-
-vi.mock('electron', () => ({
-  ipcMain: { handle: (channel: string, handler: Handler) => handlers.set(channel, handler) }
-}))
+vi.mock('electron', async () => (await import('@main/test-ipc.ts')).electronMock)
 
 const TRUSTED_EVENT = {} as IpcMainInvokeEvent
 const MANUAL_STEP_ID = 'obsidian.access.soto'

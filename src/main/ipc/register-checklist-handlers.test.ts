@@ -5,14 +5,9 @@ import type { IpcResult } from '@shared/ipc.ts'
 import type { ChecklistRepository } from '@main/dashboard/checklist-repository.ts'
 import { registerChecklistHandlers } from '@main/ipc/register-checklist-handlers.ts'
 import { buildGw2Account } from '@main/test-fixtures.ts'
+import { ipcHandlers as handlers } from '@main/test-ipc.ts'
 
-type Handler = (event: IpcMainInvokeEvent, input: unknown) => Promise<IpcResult<unknown>>
-
-const handlers = vi.hoisted(() => new Map<string, Handler>())
-
-vi.mock('electron', () => ({
-  ipcMain: { handle: (channel: string, handler: Handler) => handlers.set(channel, handler) }
-}))
+vi.mock('electron', async () => (await import('@main/test-ipc.ts')).electronMock)
 
 const ACCOUNT_ID = buildGw2Account().id
 const PROGRESS = { periodStart: '2026-12-09T00:00:00.000Z', done: ['The Fox'] }
