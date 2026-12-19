@@ -1,5 +1,5 @@
 import { ETA_PRICED_ITEM_IDS } from '@shared/legendary/eta/catalog.ts'
-import { createTtlCache } from '@main/cache/ttl-cache.ts'
+import { createTtlValue } from '@main/cache/ttl-cache.ts'
 import type { Gw2Client } from '@main/gw2/gw2-client.ts'
 import { TRADING_POST_TTL_MS } from '@main/cache/ttl-presets.ts'
 
@@ -23,11 +23,11 @@ export function createPriceService({
   cacheTtlMs = DEFAULT_CACHE_TTL_MS,
   now = () => new Date()
 }: Readonly<PriceServiceDeps>): PriceService {
-  const cache = createTtlCache<'all', Record<string, number>>({ ttlMs: cacheTtlMs, now })
+  const cache = createTtlValue<Record<string, number>>({ ttlMs: cacheTtlMs, now })
 
   return {
     getPrices: () =>
-      cache.getOrLoad('all', async () => {
+      cache.getOrLoad(async () => {
         const quotes = await gw2Client.getPrices(itemIds)
         return Object.fromEntries(quotes.map((quote) => [String(quote.id), quote.sells.unit_price]))
       })

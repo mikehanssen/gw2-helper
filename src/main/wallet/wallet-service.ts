@@ -1,5 +1,5 @@
 import type { WalletOverview } from '@shared/wallet.ts'
-import { createTtlCache } from '@main/cache/ttl-cache.ts'
+import { createTtlCache, createTtlValue } from '@main/cache/ttl-cache.ts'
 import type { Gw2Client } from '@main/gw2/gw2-client.ts'
 import type { CurrencyDefinition } from '@main/gw2/gw2-schemas.ts'
 import { ACCOUNT_DATA_TTL_MS, GAME_DEFINITIONS_TTL_MS } from '@main/cache/ttl-presets.ts'
@@ -28,11 +28,11 @@ export function createWalletService({
   definitionsTtlMs = DEFAULT_DEFINITIONS_TTL_MS,
   now = () => new Date()
 }: Readonly<WalletServiceDeps>): WalletService {
-  const definitions = createTtlCache<'all', CurrencyDefinition[]>({ ttlMs: definitionsTtlMs, now })
+  const definitions = createTtlValue<CurrencyDefinition[]>({ ttlMs: definitionsTtlMs, now })
   const overviews = createTtlCache<string, WalletOverview>({ ttlMs: walletTtlMs, now })
 
   function getDefinitions(): Promise<CurrencyDefinition[]> {
-    return definitions.getOrLoad('all', () => gw2Client.getCurrencies())
+    return definitions.getOrLoad(() => gw2Client.getCurrencies())
   }
 
   async function build(accountId: string): Promise<WalletOverview> {

@@ -1,7 +1,7 @@
 import { nextWeeklyReset } from '@shared/legendary/eta/reset.ts'
 import { buildRaidWings } from '@shared/raids.ts'
 import type { WeeklyRaids } from '@shared/raids.ts'
-import { createTtlCache } from '@main/cache/ttl-cache.ts'
+import { createTtlCache, createTtlValue } from '@main/cache/ttl-cache.ts'
 import type { Gw2Client } from '@main/gw2/gw2-client.ts'
 import type { Raid } from '@main/gw2/gw2-schemas.ts'
 import { ACCOUNT_DATA_TTL_MS, GAME_DEFINITIONS_TTL_MS } from '@main/cache/ttl-presets.ts'
@@ -29,12 +29,12 @@ export function createWeeklyRaidsService({
   now = () => new Date()
 }: Readonly<WeeklyRaidsServiceDeps>): WeeklyRaidsService {
   // Definitions are the same for every account.
-  const definitions = createTtlCache<'all', Raid[]>({ ttlMs: DEFINITIONS_TTL_MS, now })
+  const definitions = createTtlValue<Raid[]>({ ttlMs: DEFINITIONS_TTL_MS, now })
   // Never serve last week's clears after reset, even inside the TTL.
   const weeklies = createTtlCache<string, WeeklyRaids>({ ttlMs: progressTtlMs, now, notAfter: nextWeeklyReset })
 
   function getDefinitions(): Promise<Raid[]> {
-    return definitions.getOrLoad('all', () => gw2Client.getRaids())
+    return definitions.getOrLoad(() => gw2Client.getRaids())
   }
 
   async function build(accountId: string): Promise<WeeklyRaids> {
