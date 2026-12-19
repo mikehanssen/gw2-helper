@@ -48,7 +48,7 @@ Gate for each item: `npm test` and `npm run typecheck` exit 0. There is no lint 
 - [ ] 14
 - [ ] 15
 - [ ] 16
-- [ ] 17
+- [x] DONE 17 (11478e1): onRemoved loops and broadcast reuse only; dataFile, accountDeps and findAccountOrThrow not done
 - [ ] 18
 - [ ] 19
 - [ ] 20
@@ -58,6 +58,8 @@ Gate for each item: `npm test` and `npm run typecheck` exit 0. There is no lint 
 - [ ] SKIPPED D4: renames a public type (public API rename)
 - [ ] SKIPPED D5: each caller orders its list differently, so a shared helper would change behaviour or need per-caller flags that remove the benefit
 - [ ] Test-fixture duplication
+
+Stopped at the 40-turn budget on 2026-12-19. The unchecked items above were not started; none was judged unsafe.
 
 ---
 
