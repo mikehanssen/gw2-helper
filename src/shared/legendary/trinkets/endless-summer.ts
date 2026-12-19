@@ -19,6 +19,7 @@ import {
 } from '@shared/legendary/trinkets/trinket-ids.ts'
 import { RADIANCE_OF_THE_SUN_GOD_ITEMS } from '@shared/legendary/trinkets/endless-summer-collections.ts'
 import type { LegendaryTrinket, MaterialTarget } from '@shared/legendary/tracker-types.ts'
+import { material } from '@shared/legendary/materials/registry.ts'
 
 const RAYS: Containers = [[ES.giftOfRays]]
 const SUN: Containers = [[ES.giftOfTheSun], ...RAYS]
@@ -135,13 +136,7 @@ const MATERIALS: readonly MaterialTarget[] = [
     containers: [ES.giftOfInfusedGems, ES.giftOfRays]
   }),
   spiritShardMaterial(1, GEMS),
-  {
-    id: 'mystic-clover',
-    label: 'Mystic Clover',
-    group: 'crafting',
-    source: 'Mystic Forge',
-    check: itemAmount(10, [[ITEM.mysticClover], [ES.purifiedRiftEssence, 1], [ES.giftOfRays, 10]])
-  },
+  material('mystic-clover', itemAmount(10, [[ITEM.mysticClover], [ES.purifiedRiftEssence, 1], [ES.giftOfRays, 10]])),
   {
     id: 'glob-of-ectoplasm',
     label: 'Glob of Ectoplasm',
@@ -202,19 +197,13 @@ const MATERIALS: readonly MaterialTarget[] = [
     source: 'Starlit Weald',
     check: currencyAmount(500, TRINKET_CURRENCY.antiquatedDucat, scaled(PEOPLE, 500))
   },
-  {
-    id: 'karma',
-    label: 'Karma',
-    group: 'wallet',
-    source: 'Wallet',
-    // 300,000 each for the Concentrated Chromatic Sap and the Patron of the Magical Arts Plaque.
-    check: currencyAmount(600_000, TRINKET_CURRENCY.karma, [
-      [ES.concentratedChromaticSap, 300_000],
-      [ES.giftOfTheSurvivors, 300_000],
-      [ES.patronOfTheMagicalArtsPlaque, 300_000],
-      [ES.giftOfThePeople, 300_000]
-    ])
-  }
+  // 300,000 each for the Concentrated Chromatic Sap and the Patron of the Magical Arts Plaque.
+  material('karma', currencyAmount(600_000, TRINKET_CURRENCY.karma, [
+    [ES.concentratedChromaticSap, 300_000],
+    [ES.giftOfTheSurvivors, 300_000],
+    [ES.patronOfTheMagicalArtsPlaque, 300_000],
+    [ES.giftOfThePeople, 300_000]
+  ]))
 ]
 
 export const ENDLESS_SUMMER: LegendaryTrinket = {

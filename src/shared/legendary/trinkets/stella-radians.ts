@@ -18,6 +18,7 @@ import {
 } from '@shared/legendary/trinkets/trinket-ids.ts'
 import { GLIMMERING_RESIN_WEAPON_COLLECTOR_ITEMS } from '@shared/legendary/trinkets/stella-radians-collections.ts'
 import type { LegendaryTrinket, MaterialTarget } from '@shared/legendary/tracker-types.ts'
+import { material } from '@shared/legendary/materials/registry.ts'
 
 const GALDRA: Containers = [[SR.giftOfGaldra]]
 const RESEARCH: Containers = [[SHARED_ITEM.giftOfResearch], ...GALDRA]
@@ -81,16 +82,10 @@ const MATERIALS: readonly MaterialTarget[] = [
       ...scaled(RESEARCH, 2500)
     ])
   },
-  {
-    id: 'karma',
-    label: 'Karma',
-    group: 'wallet',
-    source: 'Wallet',
-    check: currencyAmount(SEER_RUNESTONES * 35_000, TRINKET_CURRENCY.karma, [
-      [SR.seerRunestone, 35_000],
-      ...scaled(SHADOWSTONES, SEER_RUNESTONES * 35_000)
-    ])
-  },
+  material('karma', currencyAmount(SEER_RUNESTONES * 35_000, TRINKET_CURRENCY.karma, [
+    [SR.seerRunestone, 35_000],
+    ...scaled(SHADOWSTONES, SEER_RUNESTONES * 35_000)
+  ])),
   itemMaterial({
     id: 'thermocatalytic-reagent',
     label: 'Thermocatalytic Reagent',

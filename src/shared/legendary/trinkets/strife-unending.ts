@@ -22,6 +22,7 @@ import {
   MISTS_RESEARCH_STRIFE_UNENDING_ITEMS
 } from '@shared/legendary/trinkets/strife-unending-collections.ts'
 import type { LegendaryTrinket, MaterialTarget } from '@shared/legendary/tracker-types.ts'
+import { material } from '@shared/legendary/materials/registry.ts'
 
 const WARRIOR: Containers = [[SU.giftOfTheMistWarrior]]
 const MISTWALKER: Containers = [[SU.giftOfTheMistwalker]]
@@ -33,26 +34,14 @@ const INFUSION: Containers = [...MISTWALKER_INFUSION_IDS.map((id) => [id] as con
 
 const MATERIALS: readonly MaterialTarget[] = [
   ...condensedT6Materials(WAR_PROSPERITY_COUNT, PROSPERITY),
-  {
-    id: 'mystic-clover',
-    label: 'Mystic Clover',
-    group: 'crafting',
-    source: 'Mystic Forge',
-    check: itemAmount(15 * WAR_PROSPERITY_COUNT, [[ITEM.mysticClover], ...scaled(PROSPERITY, 15)])
-  },
-  {
-    id: 'gift-of-battle',
-    label: 'Gift of Battle',
-    group: 'crafting',
-    source: 'WvW reward track',
-    // Three in the Gifts of War Prosperity, two in the Gifts of the Mists.
-    check: itemAmount(5, [
-      [SHARED_ITEM.giftOfBattle],
-      [SHARED_ITEM.giftOfTheMists],
-      ...PROSPERITY,
-      ...scaled(MISTWALKER, 2)
-    ])
-  },
+  material('mystic-clover', itemAmount(15 * WAR_PROSPERITY_COUNT, [[ITEM.mysticClover], ...scaled(PROSPERITY, 15)])),
+  // Three in the Gifts of War Prosperity, two in the Gifts of the Mists.
+  material('gift-of-battle', itemAmount(5, [
+    [SHARED_ITEM.giftOfBattle],
+    [SHARED_ITEM.giftOfTheMists],
+    ...PROSPERITY,
+    ...scaled(MISTWALKER, 2)
+  ])),
   ...giftOfTheMistsMaterials(2, scaled(MISTWALKER, 2)),
   {
     id: 'wvw-skirmish-claim-ticket',

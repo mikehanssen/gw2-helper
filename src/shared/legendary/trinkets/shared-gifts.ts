@@ -4,6 +4,7 @@ import { CURRENCY, ITEM } from '@shared/legendary/gw2-ids.ts'
 import { SHARED_ITEM, TRIBUTE_ITEM, TRINKET_RECIPE } from '@shared/legendary/trinkets/trinket-ids.ts'
 import type { MaterialTarget, Phase, Step, TrinketId } from '@shared/legendary/tracker-types.ts'
 import { T6_FAMILIES } from '@shared/legendary/materials/t6.ts'
+import { material } from '@shared/legendary/materials/registry.ts'
 
 /** Crafted items that already consumed an input, as `[itemId, inputs per item]`, so owning them counts toward it. */
 export type Containers = readonly SourceTuple[]
@@ -83,13 +84,7 @@ export function condensedT6Materials(condensedEach: number, containers: Containe
 /** Clovers, coins and T6 materials for one Mystic Tribute. */
 export function mysticTributeMaterials(): MaterialTarget[] {
   return [
-    {
-      id: 'mystic-clover',
-      label: 'Mystic Clover',
-      group: 'crafting',
-      source: 'Mystic Forge',
-      check: itemAmount(77, [[ITEM.mysticClover], ...scaled(MYSTIC_TRIBUTE_CONTAINERS, 77)])
-    },
+    material('mystic-clover', itemAmount(77, [[ITEM.mysticClover], ...scaled(MYSTIC_TRIBUTE_CONTAINERS, 77)])),
     {
       id: 'mystic-coin',
       label: 'Mystic Coin',
@@ -155,17 +150,11 @@ export function giftOfTheMistsMaterials(
 ): MaterialTarget[] {
   const held: Containers = [[SHARED_ITEM.giftOfTheMists], ...containers]
   return [
-    {
-      id: 'shard-of-glory',
-      label: 'Shard of Glory',
-      group: 'crafting',
-      source: 'PvP reward tracks',
-      check: itemAmount(250 * count + (extra.shardOfGlory ?? 0), [
-        [SHARED_ITEM.shardOfGlory],
-        [SHARED_ITEM.giftOfGlory, 250],
-        ...scaled(held, 250)
-      ])
-    },
+    material('shard-of-glory', itemAmount(250 * count + (extra.shardOfGlory ?? 0), [
+      [SHARED_ITEM.shardOfGlory],
+      [SHARED_ITEM.giftOfGlory, 250],
+      ...scaled(held, 250)
+    ])),
     {
       id: 'memory-of-battle',
       label: 'Memory of Battle',

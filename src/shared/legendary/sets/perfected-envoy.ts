@@ -4,6 +4,7 @@ import { ENVOY_ARMOR_I_ITEMS, ENVOY_ARMOR_II_ITEMS } from '@shared/legendary/set
 import { SLOTS } from '@shared/legendary/tracker-types.ts'
 import type { LegendarySet, MaterialTarget } from '@shared/legendary/tracker-types.ts'
 import { setT6Materials } from '@shared/legendary/materials/t6.ts'
+import { material } from '@shared/legendary/materials/registry.ts'
 
 const PACT_CURRENCY_SOURCES = [
   [ITEM.giftOfThePact, 250],
@@ -30,30 +31,12 @@ const MATERIALS: readonly MaterialTarget[] = [
     source: 'Raids',
     check: currencyAmount(150, CURRENCY.legendaryInsight, [[ITEM.giftOfProwess, 25]])
   },
-  {
-    id: 'mystic-clover',
-    label: 'Mystic Clover',
-    group: 'crafting',
-    source: 'Mystic Forge',
-    check: itemAmount(90, [[ITEM.mysticClover], [ITEM.giftOfProsperity, 15]])
-  },
-  {
-    id: 'obsidian-shard',
-    label: 'Obsidian Shard',
-    group: 'crafting',
-    source: 'Karma vendors',
-    check: itemAmount(300, [[ITEM.obsidianShard], [ITEM.giftOfProwess, 50]])
-  },
-  {
-    id: 'spirit-shard',
-    label: 'Spirit Shard',
-    group: 'wallet',
-    source: 'Wallet',
-    check: currencyAmount(300, CURRENCY.spiritShard, [
-      [ITEM.eldritchScroll, 50],
-      [ITEM.giftOfProwess, 50]
-    ])
-  },
+  material('mystic-clover', itemAmount(90, [[ITEM.mysticClover], [ITEM.giftOfProsperity, 15]])),
+  material('obsidian-shard', itemAmount(300, [[ITEM.obsidianShard], [ITEM.giftOfProwess, 50]])),
+  material('spirit-shard', currencyAmount(300, CURRENCY.spiritShard, [
+    [ITEM.eldritchScroll, 50],
+    [ITEM.giftOfProwess, 50]
+  ])),
   {
     id: 'provisioner-token',
     label: 'Provisioner Token',

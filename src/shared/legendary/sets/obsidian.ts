@@ -23,6 +23,7 @@ import {
 import { SLOTS } from '@shared/legendary/tracker-types.ts'
 import type { LegendarySet, MaterialTarget, Step, SubStep } from '@shared/legendary/tracker-types.ts'
 import { setT6Materials } from '@shared/legendary/materials/t6.ts'
+import { material } from '@shared/legendary/materials/registry.ts'
 
 /** Each Arcanum collection: three armor skins for the slot plus the Lifeblood of a Kryptis boss. */
 function arcanumStep(
@@ -62,17 +63,11 @@ const MAGIC_T6_SOURCES = [
 const T6_PER_SET = 300
 
 const MATERIALS: readonly MaterialTarget[] = [
-  {
-    id: 'mystic-clover',
-    label: 'Mystic Clover',
-    group: 'crafting',
-    source: 'Mystic Forge',
-    check: itemAmount(54, [
-      [ITEM.mysticClover],
-      [ITEM.giftOfMagicalProsperity, 9],
-      [ITEM.giftOfMightyProsperity, 9]
-    ])
-  },
+  material('mystic-clover', itemAmount(54, [
+    [ITEM.mysticClover],
+    [ITEM.giftOfMagicalProsperity, 9],
+    [ITEM.giftOfMightyProsperity, 9]
+  ])),
   {
     id: 'amalgamated-rift-essence',
     label: 'Amalgamated Rift Essence',
@@ -91,23 +86,11 @@ const MATERIALS: readonly MaterialTarget[] = [
       [ITEM.giftOfExpertise, 600]
     ])
   },
-  {
-    id: 'obsidian-shard',
-    label: 'Obsidian Shard',
-    group: 'crafting',
-    source: 'Karma vendors',
-    check: itemAmount(300, [[ITEM.obsidianShard], [ITEM.giftOfExpertise, 50]])
-  },
-  {
-    id: 'spirit-shard',
-    label: 'Spirit Shard',
-    group: 'wallet',
-    source: 'Wallet',
-    check: currencyAmount(300, CURRENCY.spiritShard, [
-      [ITEM.eldritchScroll, 50],
-      [ITEM.giftOfExpertise, 50]
-    ])
-  },
+  material('obsidian-shard', itemAmount(300, [[ITEM.obsidianShard], [ITEM.giftOfExpertise, 50]])),
+  material('spirit-shard', currencyAmount(300, CURRENCY.spiritShard, [
+    [ITEM.eldritchScroll, 50],
+    [ITEM.giftOfExpertise, 50]
+  ])),
   {
     id: 'provisioner-token',
     label: 'Provisioner Token',
