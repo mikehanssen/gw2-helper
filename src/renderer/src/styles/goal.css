@@ -49,6 +49,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 6px;
+  flex-wrap: wrap;
 }
 
 .piece-card-name {
@@ -83,15 +84,6 @@
 
 .trinket-components .piece-card--untracked {
   border-style: dashed;
-}
-
-/* The footer keeps full contrast so the Track toggle stays readable. */
-.piece-card--untracked > :not(.piece-card-foot) {
-  opacity: 0.5;
-}
-
-.piece-card-head {
-  flex-wrap: wrap;
 }
 
 /* Columns */

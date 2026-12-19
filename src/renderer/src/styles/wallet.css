@@ -35,15 +35,6 @@
   max-width: 420px;
 }
 
-.wallet-search input {
-  flex: 1;
-  min-width: 0;
-  border: 0;
-  background: transparent;
-  color: var(--text);
-  outline: none;
-}
-
 .currency-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
