@@ -16,6 +16,7 @@ import type { KillproofProfile } from '@shared/killproof.ts'
 import type { DashboardPreferences, DashboardWidgetId } from '@shared/dashboard.ts'
 import type { ChecklistId, ChecklistProgress } from '@shared/dashboard-checklists.ts'
 import type { InventoryIndex } from '@shared/inventory.ts'
+import type { CleanupPlan } from '@shared/inventory-cleanup.ts'
 import type { LegendaryArmory } from '@shared/legendary-armory.ts'
 import type { MasteryPointsOverview } from '@shared/mastery-points.ts'
 import type { MaterialStorage } from '@shared/materials.ts'
@@ -67,6 +68,7 @@ export const IPC_CHANNELS = {
   /** Main → renderer push of the panel's navigation state. */
   wikiState: 'wiki:state',
   inventoryIndex: 'inventory:index',
+  inventoryCleanup: 'inventory:cleanup',
   walletOverview: 'wallet:overview',
   walletSessions: 'wallet:sessions',
   walletSessionStart: 'wallet:sessionStart',
@@ -148,6 +150,8 @@ export interface GwHelperApi {
   inventory: {
     /** Cached item index across characters, bank, shared slots and material storage; rebuilt when 15+ minutes old. */
     getIndex: (input: { accountId: string; force: boolean }) => Promise<IpcResult<InventoryIndex>>
+    /** Sell, salvage and use-up suggestions built on the inventory index and current Trading Post prices. */
+    getCleanupPlan: (input: { accountId: string; force: boolean }) => Promise<IpcResult<CleanupPlan>>
   }
   wallet: {
     /** All currencies with the account's balances; cached for 5 minutes unless `force`. */

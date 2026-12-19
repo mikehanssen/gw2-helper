@@ -8,18 +8,18 @@ import {
 } from '@shared/mastery-points.ts'
 import type { MasteryPoint } from '@shared/mastery-points.ts'
 
-function point(masteryId: number, name: string, categoryName: string, isUnlocked: boolean): MasteryPoint {
+function point(masteryId: number, name: string, categoryName: string, isUnlocked: boolean, categoryId: number | null = null): MasteryPoint {
   return {
     masteryId,
     isUnlocked,
-    sources: [{ achievementId: masteryId, name, categoryId: null, categoryName, requirement: '', isDone: false }]
+    sources: [{ achievementId: masteryId, name, categoryId, categoryName, requirement: '', isDone: false }]
   }
 }
 
 const POINTS: MasteryPoint[] = [
   point(1, 'Verdant Brink Insight: Creaking Cavern', 'Insights', true),
   point(2, 'Auric Basin Insight: Southwatch Creep', 'Insights', false),
-  point(3, 'Hero of Tarir', 'Story', false)
+  point(3, 'Hero of Tarir', 'Story', false, 42)
 ]
 
 describe('filterMasteryPoints', () => {
@@ -40,9 +40,14 @@ describe('filterMasteryPoints', () => {
 describe('groupMasteryPoints', () => {
   it('test_group_byFirstSourceCategory_keepsOrder', () => {
     expect(groupMasteryPoints(POINTS)).toEqual([
-      { categoryName: 'Insights', points: [POINTS[0], POINTS[1]] },
-      { categoryName: 'Story', points: [POINTS[2]] }
+      { categoryId: null, categoryName: 'Insights', points: [POINTS[0], POINTS[1]] },
+      { categoryId: 42, categoryName: 'Story', points: [POINTS[2]] }
     ])
+  })
+
+  it('test_group_firstSourceWithoutCategory_usesLaterCategoryId', () => {
+    const points = [point(1, 'A', 'Story', false), point(2, 'B', 'Story', false, 7)]
+    expect(groupMasteryPoints(points)[0]?.categoryId).toBe(7)
   })
 })
 

@@ -55,6 +55,8 @@ export interface MasteryPointFilter {
 }
 
 export interface MasteryPointGroup {
+  /** Achievement category of the group's first source; null when no category lists it. */
+  categoryId: number | null
   categoryName: string
   points: MasteryPoint[]
 }
@@ -90,12 +92,18 @@ export function filterMasteryPoints(points: readonly MasteryPoint[], filter: Rea
 
 /** Groups by the first source's category, keeping the order in which categories first appear. */
 export function groupMasteryPoints(points: readonly MasteryPoint[]): MasteryPointGroup[] {
-  const groups = new Map<string, MasteryPoint[]>()
+  const groups = new Map<string, MasteryPointGroup>()
   for (const point of points) {
-    const categoryName = point.sources[0]?.categoryName ?? ''
-    groups.set(categoryName, [...(groups.get(categoryName) ?? []), point])
+    const source = point.sources[0]
+    const categoryName = source?.categoryName ?? ''
+    const group = groups.get(categoryName)
+    groups.set(categoryName, {
+      categoryId: group?.categoryId ?? source?.categoryId ?? null,
+      categoryName,
+      points: [...(group?.points ?? []), point]
+    })
   }
-  return [...groups].map(([categoryName, grouped]) => ({ categoryName, points: grouped }))
+  return [...groups.values()]
 }
 
 export function unlockedCount(points: readonly MasteryPoint[]): number {

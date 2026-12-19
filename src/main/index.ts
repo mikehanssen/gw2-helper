@@ -24,6 +24,7 @@ import { createDailyFractalsService } from '@main/fractals/daily-fractals-servic
 import { withAccountResponseCache } from '@main/gw2/account-response-cache.ts'
 import { createGw2Client } from '@main/gw2/gw2-client.ts'
 import { createFileInventoryCacheRepository } from '@main/inventory/inventory-cache-repository.ts'
+import { createInventoryCleanupService } from '@main/inventory/inventory-cleanup-service.ts'
 import { createInventoryService } from '@main/inventory/inventory-service.ts'
 import { createFileItemDetailsRepository } from '@main/inventory/item-details-repository.ts'
 import { createItemDetailsResolver } from '@main/inventory/item-details-resolver.ts'
@@ -56,6 +57,7 @@ import { createFileProgressHistoryRepository } from '@main/legendary/progress-hi
 import { createProgressService } from '@main/legendary/progress-service.ts'
 import { createFileTrackerStateRepository } from '@main/legendary/tracker-state-repository.ts'
 import { logger } from '@main/logger.ts'
+import { createItemPriceService } from '@main/prices/item-price-service.ts'
 import { createWalletService } from '@main/wallet/wallet-service.ts'
 import { createFileWalletSessionRepository } from '@main/wallet/wallet-session-repository.ts'
 import { createWalletSessionService } from '@main/wallet/wallet-session-service.ts'
@@ -290,11 +292,17 @@ app.whenReady().then(() => {
     cache: inventoryCache,
     itemDetails
   })
+  const resolveItemDetails = createItemDetailsResolver(gw2Client, itemDetails)
   const walletSessionService = createWalletSessionService({
     walletService,
     inventoryService,
-    resolveItemDetails: createItemDetailsResolver(gw2Client, itemDetails),
+    resolveItemDetails,
     repository: walletSessionRepository
+  })
+  const inventoryCleanupService = createInventoryCleanupService({
+    inventoryService,
+    resolveItemDetails,
+    priceService: createItemPriceService({ gw2Client })
   })
   const materialStorageService = createMaterialStorageService({
     gw2Client,
@@ -335,7 +343,7 @@ app.whenReady().then(() => {
   })
   const wikiContentService = createWikiContentService({ userAgent })
   registerWikiHandlers(() => wikiPanel, wikiContentService, isTrustedSender)
-  registerInventoryHandlers(inventoryService, isTrustedSender)
+  registerInventoryHandlers({ inventoryService, inventoryCleanupService }, isTrustedSender)
   registerWalletHandlers({ accountService, walletService, walletSessionService }, isTrustedSender)
   registerMinisHandlers(minisService, isTrustedSender)
   registerMaterialsHandlers(materialStorageService, isTrustedSender)

@@ -12,19 +12,41 @@ export function toItemRef(itemId: number, details: Readonly<Partial<CachedItemDe
   }
 }
 
-export type ItemDetailsResolver = (itemIds: readonly number[]) => Promise<Map<number, CachedItemDetails>>
+export interface ItemDetailsResolveOptions {
+  /** Refetch cached entries saved before classification fields were stored. */
+  requireClassification?: boolean
+}
 
-/** Serves item names and icons from the disk cache and only asks the API for IDs it has never seen. */
+export type ItemDetailsResolver = (
+  itemIds: readonly number[],
+  options?: Readonly<ItemDetailsResolveOptions>
+) => Promise<Map<number, CachedItemDetails>>
+
+function isUsable(details: Readonly<CachedItemDetails> | undefined, requireClassification: boolean): boolean {
+  if (!details) return false
+  return !requireClassification || details.type !== undefined
+}
+
+/** Serves item details from the disk cache and only asks the API for IDs it has never seen (or that lack classification). */
 export function createItemDetailsResolver(gw2Client: Gw2Client, itemDetails: ItemDetailsRepository): ItemDetailsResolver {
-  return async (itemIds) => {
+  return async (itemIds, options = {}) => {
+    const requireClassification = options.requireClassification ?? false
     const known = await itemDetails.findMany(itemIds)
-    const missing = itemIds.filter((id) => !known.has(id))
+    const missing = itemIds.filter((id) => !isUsable(known.get(id), requireClassification))
     if (missing.length === 0) return known
 
-    const fetched = new Map(
+    const fetched = new Map<number, CachedItemDetails>(
       (await gw2Client.getItems(missing)).map((item) => [
         item.id,
-        { name: item.name, icon: item.icon ?? null, rarity: item.rarity ?? null }
+        {
+          name: item.name,
+          icon: item.icon ?? null,
+          rarity: item.rarity ?? null,
+          type: item.type ?? null,
+          flags: item.flags ?? [],
+          vendorValue: item.vendor_value ?? null,
+          detailsType: item.details?.type ?? null
+        }
       ])
     )
     await itemDetails.saveMany(fetched)

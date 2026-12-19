@@ -103,6 +103,7 @@ function PointRow({ point }: Readonly<{ point: MasteryPoint }>) {
 
 function RegionPoints({ points }: Readonly<{ points: readonly MasteryPoint[] }>) {
   const groups = useMemo(() => groupMasteryPoints(points), [points])
+  const { navigate } = useNavigation()
   return groups.map((group) => {
     const headingId = `mastery-category-${group.categoryName}`
     return (
@@ -114,6 +115,16 @@ function RegionPoints({ points }: Readonly<{ points: readonly MasteryPoint[] }>)
           <span className="faint small">
             {unlockedCount(group.points)} / {group.points.length} unlocked
           </span>
+          {group.categoryId !== null && (
+            <button
+              type="button"
+              className="link-button"
+              aria-label={`Open ${group.categoryName} in achievements`}
+              onClick={() => navigate({ name: 'achievements', categoryId: group.categoryId ?? undefined })}
+            >
+              View achievements
+            </button>
+          )}
         </div>
         <ul className="mastery-point-list">
           {group.points.map((point) => (

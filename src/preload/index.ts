@@ -24,7 +24,8 @@ const api: GwHelperApi = {
     getPrices: () => ipcRenderer.invoke(IPC_CHANNELS.trackerPrices)
   },
   inventory: {
-    getIndex: (input) => ipcRenderer.invoke(IPC_CHANNELS.inventoryIndex, input)
+    getIndex: (input) => ipcRenderer.invoke(IPC_CHANNELS.inventoryIndex, input),
+    getCleanupPlan: (input) => ipcRenderer.invoke(IPC_CHANNELS.inventoryCleanup, input)
   },
   wallet: {
     getOverview: (input) => ipcRenderer.invoke(IPC_CHANNELS.walletOverview, input),

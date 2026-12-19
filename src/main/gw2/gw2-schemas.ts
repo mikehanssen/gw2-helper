@@ -345,8 +345,18 @@ export const materialCategoriesSchema = z.array(
   z.object({ id: z.number().int(), name: z.string(), items: z.array(z.number().int()), order: z.number().int() })
 )
 
+/** Display fields plus the classification the inventory cleanup needs (type, flags, vendor value). */
 export const itemDetailsSchema = z.array(
-  z.object({ id: z.number().int(), name: z.string(), icon: z.string().optional(), rarity: z.string().optional() })
+  z.object({
+    id: z.number().int(),
+    name: z.string(),
+    icon: z.string().optional(),
+    rarity: z.string().optional(),
+    type: z.string().optional(),
+    flags: z.array(z.string()).optional(),
+    vendor_value: z.number().int().optional(),
+    details: z.object({ type: z.string().optional() }).optional()
+  })
 )
 
 /** Item details with the fields needed to group items: armor slot and weight, upgrade kind. */

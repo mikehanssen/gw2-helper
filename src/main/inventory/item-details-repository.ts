@@ -3,7 +3,16 @@ import { createJsonFileStore } from '@main/storage/json-file-store.ts'
 
 const STORE_VERSION = 1
 
-const detailsSchema = z.object({ name: z.string(), icon: z.string().nullable(), rarity: z.string().nullable() })
+/** Classification fields are absent on entries cached before the inventory cleanup existed. */
+const detailsSchema = z.object({
+  name: z.string(),
+  icon: z.string().nullable(),
+  rarity: z.string().nullable(),
+  type: z.string().nullable().optional(),
+  flags: z.array(z.string()).optional(),
+  vendorValue: z.number().int().nullable().optional(),
+  detailsType: z.string().nullable().optional()
+})
 
 const storeFileSchema = z.object({
   version: z.literal(STORE_VERSION),
