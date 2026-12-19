@@ -47,7 +47,7 @@ Gate for each item: `npm test` and `npm run typecheck` exit 0. There is no lint 
 - [ ] 13
 - [ ] 14
 - [ ] 15
-- [x] DONE 16 (PENDING16): createTtlValue for the 10 single-value caches; createInFlight, shouldCache, createAccountCache and the shared dependency types not done
+- [x] DONE 16 (221fd4c): createTtlValue for the 10 single-value caches; createInFlight, shouldCache, createAccountCache and the shared dependency types not done
 - [x] DONE 17 (11478e1): onRemoved loops and broadcast reuse only; dataFile, accountDeps and findAccountOrThrow not done
 - [x] DONE 18 (d116099): subscribe helper only; the invoke lambdas are already one line each and a generic invoke helper would need an `any` return
 - [ ] 19

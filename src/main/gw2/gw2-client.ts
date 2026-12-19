@@ -83,6 +83,7 @@ import type {
   WizardsVaultProgress
 } from '@main/gw2/gw2-schemas.ts'
 import { DEFAULT_REQUEST_TIMEOUT_MS } from '@main/http/defaults.ts'
+import { chunk } from '@shared/collections.ts'
 
 const GW2_API_BASE_URL = 'https://api.guildwars2.com/v2'
 const REQUEST_TIMEOUT_MS = DEFAULT_REQUEST_TIMEOUT_MS
@@ -254,10 +255,7 @@ async function getPaged<T>(
   ids: readonly number[],
   schema: z.ZodType<T[]>
 ): Promise<T[]> {
-  const pages: number[][] = []
-  for (let start = 0; start < ids.length; start += BULK_PAGE_SIZE) {
-    pages.push(ids.slice(start, start + BULK_PAGE_SIZE))
-  }
+  const pages = chunk(ids, BULK_PAGE_SIZE)
   // A rolling pool instead of fixed batches: one slow page no longer stalls the next five.
   const results: T[][] = new Array<T[]>(pages.length)
   let next = 0

@@ -19,3 +19,8 @@ export function matchesUnlockStatus(isUnlocked: boolean, status: UnlockStatusFil
   if (status === 'missing' || status === 'locked') return !isUnlocked
   return true
 }
+
+/** Splits `values` into consecutive slices of at most `size`. */
+export function chunk<T>(values: readonly T[], size: number): T[][] {
+  return Array.from({ length: Math.ceil(values.length / size) }, (_, index) => values.slice(index * size, (index + 1) * size))
+}

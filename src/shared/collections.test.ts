@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { filterGroups, matchesUnlockStatus } from '@shared/collections.ts'
+import { chunk, filterGroups, matchesUnlockStatus } from '@shared/collections.ts'
 
 describe('filterGroups', () => {
   it('filters_items_and_drops_empty_groups', () => {
@@ -27,5 +27,15 @@ describe('matchesUnlockStatus', () => {
   it('keeps_everything_for_all', () => {
     expect(matchesUnlockStatus(true, 'all')).toBe(true)
     expect(matchesUnlockStatus(false, 'all')).toBe(true)
+  })
+})
+
+describe('chunk', () => {
+  it('splits_into_slices_with_a_shorter_last_slice', () => {
+    expect(chunk([1, 2, 3, 4, 5], 2)).toEqual([[1, 2], [3, 4], [5]])
+  })
+
+  it('returns_no_slices_for_an_empty_list', () => {
+    expect(chunk([], 3)).toEqual([])
   })
 })

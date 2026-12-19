@@ -6,6 +6,7 @@ import type { ArcdpsIniPatch, ArcdpsIniSettings } from '@shared/arcdps/ini.ts'
 import type { ArcdpsStatus, CapturedBossLists, FolderKind, LogDirSource } from '@shared/arcdps/arcdps-status.ts'
 import type { ArcdpsSettingsRepository } from '@main/arcdps/arcdps-settings-repository.ts'
 import { findArcdpsDll, findBottleDocumentsDir, isGw2Dir, toBottlePath } from '@main/arcdps/gw2-locator.ts'
+import { createSerialQueue } from '@main/async/serial-queue.ts'
 
 const INI_RELATIVE_PATH = join('addons', 'arcdps', 'arcdps.ini')
 /** `.bak` holds the state before the latest change; the original is kept once, before the first change. */
@@ -68,22 +69,13 @@ async function readIni(iniPath: string): Promise<ArcdpsIniSettings | null> {
   return bytes === null ? null : parseArcdpsIni(bytes.toString('utf8'))
 }
 
-/** Runs async tasks one at a time, so two edits never read the same ini and overwrite each other. */
-function createSerialQueue(): <T>(task: () => Promise<T>) => Promise<T> {
-  let tail: Promise<unknown> = Promise.resolve()
-  return (task) => {
-    const run = tail.then(task, task)
-    tail = run.catch(() => undefined)
-    return run
-  }
-}
-
 export function createArcdpsService({
   settings,
   locateGw2Dir,
   isGameRunning,
   documentsDir
 }: Readonly<ArcdpsServiceDeps>): ArcdpsService {
+  // One edit at a time, so two edits never read the same ini and overwrite each other.
   const serializeWrites = createSerialQueue()
 
   async function resolveGw2Dir(): Promise<{ dir: string | null; source: ArcdpsStatus['gw2DirSource'] }> {

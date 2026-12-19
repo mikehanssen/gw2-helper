@@ -3,6 +3,7 @@ import { mkdir, readFile, rename, writeFile } from 'node:fs/promises'
 import { dirname } from 'node:path'
 import type { z } from 'zod'
 import { logger } from '@main/logger.ts'
+import { createSerialQueue } from '@main/async/serial-queue.ts'
 
 export type SaveFn<T> = (next: T) => Promise<void>
 
@@ -24,16 +25,6 @@ interface JsonFileStoreOptions<T> {
 
 function isMissingFileError(error: unknown): boolean {
   return error instanceof Error && 'code' in error && error.code === 'ENOENT'
-}
-
-/** Runs async tasks one at a time, in call order. */
-function createSerialQueue(): <T>(task: () => Promise<T>) => Promise<T> {
-  let tail: Promise<unknown> = Promise.resolve()
-  return (task) => {
-    const run = tail.then(task, task)
-    tail = run.catch(() => undefined)
-    return run
-  }
 }
 
 export function createJsonFileStore<T>({
