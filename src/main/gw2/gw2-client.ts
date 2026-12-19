@@ -8,6 +8,7 @@ import {
   achievementDefinitionsSchema,
   achievementGroupsSchema,
   accountMasteriesSchema,
+  accountMasteryPointsSchema,
   accountMinisSchema,
   accountRecipesSchema,
   accountSchema,
@@ -50,6 +51,7 @@ import type {
   AchievementDefinition,
   AchievementGroup,
   AccountMastery,
+  AccountMasteryPoints,
   BackstoryAnswer,
   BackstoryQuestion,
   CurrencyDefinition,
@@ -131,6 +133,8 @@ export interface Gw2Client {
   /** IDs of the miniatures unlocked on the account; needs the `unlocks` scope. */
   getAccountMinis: (apiKey: string) => Promise<number[]>
   getAccountMasteries: (apiKey: string) => Promise<AccountMastery[]>
+  /** Mastery points earned and spent per region, and the IDs of the unlocked points; needs `progression`. */
+  getAccountMasteryPoints: (apiKey: string) => Promise<AccountMasteryPoints>
   getAccountRecipes: (apiKey: string) => Promise<number[]>
   getLegendaryArmory: (apiKey: string) => Promise<ItemStack[]>
   /** Public list of every Legendary Armory item with its maximum count. */
@@ -319,6 +323,8 @@ export function createGw2Client(fetchImpl: typeof fetch = fetch): Gw2Client {
     getMiniDefinitions: () => get(fetchImpl, '/minis?ids=all', null, miniDefinitionsSchema),
     getAccountMinis: (apiKey) => authorizedGet(fetchImpl, '/account/minis', apiKey, accountMinisSchema),
     getAccountMasteries: (apiKey) => authorizedGet(fetchImpl, '/account/masteries', apiKey, accountMasteriesSchema),
+    getAccountMasteryPoints: (apiKey) =>
+      authorizedGet(fetchImpl, '/account/mastery/points', apiKey, accountMasteryPointsSchema),
     getAccountRecipes: (apiKey) => authorizedGet(fetchImpl, '/account/recipes', apiKey, accountRecipesSchema),
     getLegendaryArmory: (apiKey) =>
       authorizedGet(fetchImpl, '/account/legendaryarmory', apiKey, legendaryArmorySchema),

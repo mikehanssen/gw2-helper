@@ -1,0 +1,99 @@
+/* Mastery points */
+.mastery-region-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.mastery-region {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 12px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border);
+  background: var(--surface);
+  text-align: left;
+  cursor: pointer;
+}
+
+.mastery-region:hover {
+  border-color: var(--border-strong);
+  background: var(--surface-2);
+}
+
+.mastery-region--selected,
+.mastery-region--selected:hover {
+  border-color: var(--accent-border);
+  background: var(--accent-soft);
+}
+
+.mastery-region-name {
+  font-weight: 600;
+  color: var(--text);
+}
+
+.mastery-region-count {
+  font-family: var(--font-display);
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--accent);
+}
+
+.mastery-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+.mastery-category .section-head {
+  margin-bottom: 10px;
+}
+
+.mastery-point-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.mastery-point {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  gap: 12px;
+  padding: 10px 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+}
+
+.mastery-point--unlocked {
+  border-color: var(--done-border);
+  background: var(--done-bg);
+}
+
+.mastery-point-body {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.mastery-source-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.mastery-source-requirement {
+  margin: 2px 0 0;
+}

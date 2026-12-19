@@ -5,6 +5,7 @@ import {
   Coins,
   Flame,
   Gem,
+  GraduationCap,
   History,
   House,
   Shield,
@@ -129,6 +130,13 @@ export const NAV_GROUPS: readonly NavGroupConfig[] = [
         label: 'Legendary Armory',
         icon: Gem,
         route: { name: 'legendary-armory' },
+        status: 'ready'
+      },
+      {
+        id: 'mastery-points',
+        label: 'Mastery points',
+        icon: GraduationCap,
+        route: { name: 'mastery-points' },
         status: 'ready'
       },
       { id: 'bank', label: 'Bank', icon: Vault, route: { name: 'bank' }, status: 'ready' },

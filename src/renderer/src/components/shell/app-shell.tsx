@@ -16,6 +16,7 @@ import { HomePage } from '@renderer/pages/home-page.tsx'
 import { KillproofPage } from '@renderer/pages/killproof-page.tsx'
 import { LegendaryArmoryPage } from '@renderer/pages/legendary-armory-page.tsx'
 import { LegendaryTrinketsPage } from '@renderer/pages/legendary-trinkets-page.tsx'
+import { MasteryPointsPage } from '@renderer/pages/mastery-points-page.tsx'
 import { MaterialsPage } from '@renderer/pages/materials-page.tsx'
 import { MinisPage } from '@renderer/pages/minis-page.tsx'
 import { PlaySessionsPage } from '@renderer/pages/play-sessions-page.tsx'
@@ -50,6 +51,8 @@ function CurrentPage() {
       return <MaterialsPage />
     case 'legendary-armory':
       return <LegendaryArmoryPage />
+    case 'mastery-points':
+      return <MasteryPointsPage />
     case 'killproof':
       return <KillproofPage />
     case 'combat-logs':

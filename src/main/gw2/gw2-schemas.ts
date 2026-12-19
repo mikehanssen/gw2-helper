@@ -320,6 +320,12 @@ export const accountAchievementsSchema = z.array(
 /** `level` is omitted when the mastery has not been started. */
 export const accountMasteriesSchema = z.array(z.object({ id: z.number().int(), level: z.number().int().optional() }))
 
+/** `unlocked` holds mastery point IDs (the `id` of an achievement's Mastery reward), not achievement IDs. */
+export const accountMasteryPointsSchema = z.object({
+  totals: z.array(z.object({ region: z.string(), spent: z.number().int(), earned: z.number().int() })).default([]),
+  unlocked: z.array(z.number().int()).default([])
+})
+
 export const accountRecipesSchema = z.array(z.number().int())
 
 export const accountMinisSchema = z.array(z.number().int())
@@ -505,6 +511,7 @@ export type Guild = z.infer<typeof guildSchema>
 export type WalletEntry = z.infer<typeof walletSchema>[number]
 export type AccountAchievement = z.infer<typeof accountAchievementsSchema>[number]
 export type AccountMastery = z.infer<typeof accountMasteriesSchema>[number]
+export type AccountMasteryPoints = z.infer<typeof accountMasteryPointsSchema>
 export type ItemPrice = z.infer<typeof pricesSchema>[number]
 export type ItemDetails = z.infer<typeof itemDetailsSchema>[number]
 export type ItemSummary = z.infer<typeof itemSummariesSchema>[number]

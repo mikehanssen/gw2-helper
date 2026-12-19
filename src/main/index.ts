@@ -43,12 +43,14 @@ import { registerWalletHandlers } from '@main/ipc/register-wallet-handlers.ts'
 import { registerMinisHandlers } from '@main/ipc/register-minis-handlers.ts'
 import { registerMaterialsHandlers } from '@main/ipc/register-materials-handlers.ts'
 import { registerLegendaryArmoryHandlers } from '@main/ipc/register-legendary-armory-handlers.ts'
+import { registerMasteryPointsHandlers } from '@main/ipc/register-mastery-points-handlers.ts'
 import { registerBankHandlers } from '@main/ipc/register-bank-handlers.ts'
 import { registerTrackerHandlers } from '@main/ipc/register-tracker-handlers.ts'
 import { registerWikiHandlers } from '@main/ipc/register-wiki-handlers.ts'
 import { registerWizardsVaultHandlers } from '@main/ipc/register-wizards-vault-handlers.ts'
 import { createSenderValidator } from '@main/ipc/trusted-sender.ts'
 import { createLegendaryArmoryService } from '@main/legendary-armory/legendary-armory-service.ts'
+import { createMasteryPointsService } from '@main/mastery-points/mastery-points-service.ts'
 import { createPriceService } from '@main/legendary/price-service.ts'
 import { createFileProgressHistoryRepository } from '@main/legendary/progress-history-repository.ts'
 import { createProgressService } from '@main/legendary/progress-service.ts'
@@ -251,6 +253,7 @@ app.whenReady().then(() => {
       weeklyRaidsService.clear(accountId)
       killproofService.clear(accountId)
       achievementService.clear(accountId)
+      masteryPointsService.clear(accountId)
       charactersService.clear(accountId)
       await trackerStateRepository.delete(accountId)
       await historyRepository.delete(accountId)
@@ -306,6 +309,11 @@ app.whenReady().then(() => {
     catalogRepository: createFileAchievementCatalogRepository(join(userDataPath, ACHIEVEMENT_CATALOG_FILE_NAME)),
     itemDetails
   })
+  const masteryPointsService = createMasteryPointsService({
+    gw2Client,
+    getApiKey: accountService.getApiKey,
+    achievementService
+  })
 
   const charactersService = createCharactersService({
     gw2Client,
@@ -332,6 +340,7 @@ app.whenReady().then(() => {
   registerMinisHandlers(minisService, isTrustedSender)
   registerMaterialsHandlers(materialStorageService, isTrustedSender)
   registerLegendaryArmoryHandlers(legendaryArmoryService, isTrustedSender)
+  registerMasteryPointsHandlers(masteryPointsService, isTrustedSender)
   registerBankHandlers(bankService, isTrustedSender)
   registerWizardsVaultHandlers(wizardsVaultService, isTrustedSender)
   registerFractalsHandlers(dailyFractalsService, isTrustedSender)

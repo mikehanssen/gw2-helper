@@ -14,6 +14,7 @@ export type Route =
   | { name: 'minis' }
   | { name: 'materials' }
   | { name: 'legendary-armory' }
+  | { name: 'mastery-points' }
   | { name: 'bank' }
   | { name: 'killproof' }
   /** Without `uploadId` the page lists local combat logs; with it, that upload's dps.report summary. */

@@ -17,6 +17,7 @@ import type { DashboardPreferences, DashboardWidgetId } from '@shared/dashboard.
 import type { ChecklistId, ChecklistProgress } from '@shared/dashboard-checklists.ts'
 import type { InventoryIndex } from '@shared/inventory.ts'
 import type { LegendaryArmory } from '@shared/legendary-armory.ts'
+import type { MasteryPointsOverview } from '@shared/mastery-points.ts'
 import type { MaterialStorage } from '@shared/materials.ts'
 import type { HistoryEntry } from '@shared/legendary/eta/rates.ts'
 import type { MiniOverview } from '@shared/minis.ts'
@@ -76,6 +77,7 @@ export const IPC_CHANNELS = {
   minisOverview: 'minis:overview',
   materialStorage: 'materials:storage',
   legendaryArmory: 'legendaryArmory:get',
+  masteryPoints: 'masteryPoints:overview',
   bankContents: 'bank:contents',
   wizardsVaultOverview: 'wizardsVault:overview',
   fractalsDaily: 'fractals:daily',
@@ -172,6 +174,10 @@ export interface GwHelperApi {
   legendaryArmory: {
     /** Every Legendary Armory item grouped by category, with the account's unlocked counts. */
     get: (accountId: string) => Promise<IpcResult<LegendaryArmory>>
+  }
+  masteryPoints: {
+    /** Every mastery point by region with the account's unlock state; cached for 5 minutes unless `force`. */
+    getOverview: (input: { accountId: string; force: boolean }) => Promise<IpcResult<MasteryPointsOverview>>
   }
   bank: {
     /** Current bank contents split into 30-slot tabs, including empty slots. */
