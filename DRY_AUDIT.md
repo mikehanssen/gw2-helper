@@ -36,21 +36,21 @@ Gate for each item: `npm test` and `npm run typecheck` exit 0. There is no lint 
 - [x] DONE 2 (5a4c3e9)
 - [x] DONE 3 (1f19808)
 - [x] DONE 4 (0ebe877)
-- [ ] 5
-- [ ] 6
+- [ ] SKIPPED 5: renderer markup refactor; only node-env `.test.ts` tests exist, so identical DOM output can't be verified without a manual visual check
+- [ ] SKIPPED 6: moving rules into shared classes changes the cascade order across stylesheets; can't be verified without a manual visual check
 - [x] DONE 7 (a49ef34)
 - [x] DONE 8 (ff4d88d)
 - [x] DONE 9 (3da9974): renderer STATUS_OPTIONS and SegmentedOption type not done
 - [ ] 10
 - [x] DONE 11 (68efbe8): achievementCheck (30 sites) and craftPhase (7 trinkets), pinned by a new definitions snapshot test; collectionStep and giftPart not done
-- [ ] 12
+- [ ] SKIPPED 12: any version that checks `instanceof UserFacingError` makes the killproof and wiki-ask messages visible (behaviour change)
 - [ ] 13
-- [ ] 14
-- [ ] 15
+- [ ] SKIPPED 14: renderer hooks have no tests (node env only) and differ in race handling; can't be verified without a manual check
+- [ ] SKIPPED 15: visual components (font sizes, heading levels, spacing differ per use); can't be verified without a manual visual check
 - [x] DONE 16 (221fd4c): createTtlValue for the 10 single-value caches; createInFlight, shouldCache, createAccountCache and the shared dependency types not done
 - [x] DONE 17 (11478e1): onRemoved loops and broadcast reuse only; dataFile, accountDeps and findAccountOrThrow not done
 - [x] DONE 18 (d116099): subscribe helper only; the invoke lambdas are already one line each and a generic invoke helper would need an `any` return
-- [ ] 19
+- [x] DONE 19 (cc7c842, 8c9a659): serial queue, chunk and emptyOn404 only; the renderer utilities and the smaller shared helpers in the table are not done
 - [x] DONE 20 (00c61d8): giftOfResearch, COPPER_PER_GOLD, runestone, weeklyCap, goal-order test; armor-set key and widget-id typing not done
 - [ ] SKIPPED D1: changes IPC channel strings and touches the preload sandbox (public API change, high risk)
 - [ ] SKIPPED D2: merging the files moves 9 test files and rewrites them, which the no-test-churn constraint forbids
@@ -59,7 +59,7 @@ Gate for each item: `npm test` and `npm run typecheck` exit 0. There is no lint 
 - [ ] SKIPPED D5: each caller orders its list differently, so a shared helper would change behaviour or need per-caller flags that remove the benefit
 - [ ] Test-fixture duplication
 
-Stopped at the 40-turn budget on 2026-12-19. The unchecked items above were not started; none was judged unsafe.
+Second pass stopped at the 40-turn budget on 2026-12-19. Items 10, 13 and the test-fixture item were not started; none was judged unsafe. Items 5, 6, 14 and 15 could be done with a manual visual check in `npm run dev` after each change.
 
 ---
 
