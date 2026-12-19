@@ -1,0 +1,10 @@
+import { describe, expect, it } from 'vitest'
+import { LEGENDARY_GOALS } from '@shared/legendary/goals.ts'
+
+// Step and phase IDs are persisted (tracker state, notes), and the definitions were verified against the
+// live API. Refactors of the definition builders must leave this output byte-identical.
+describe('legendary goal definitions', () => {
+  it('match_the_recorded_snapshot', () => {
+    expect(JSON.stringify(LEGENDARY_GOALS, null, 1)).toMatchSnapshot()
+  })
+})

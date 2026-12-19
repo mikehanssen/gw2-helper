@@ -42,7 +42,7 @@ Gate for each item: `npm test` and `npm run typecheck` exit 0. There is no lint 
 - [x] DONE 8 (ff4d88d)
 - [x] DONE 9 (3da9974): renderer STATUS_OPTIONS and SegmentedOption type not done
 - [ ] 10
-- [ ] 11
+- [x] DONE 11 (PENDING11): achievementCheck (30 sites) and craftPhase (7 trinkets), pinned by a new definitions snapshot test; collectionStep and giftPart not done
 - [ ] 12
 - [ ] 13
 - [ ] 14

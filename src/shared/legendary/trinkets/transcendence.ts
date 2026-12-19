@@ -1,7 +1,7 @@
 import { currencyAmount, itemAmount } from '@shared/legendary/check-builders.ts'
 import { CURRENCY } from '@shared/legendary/gw2-ids.ts'
 import {
-  forgeStep,
+  craftPhase,
   giftOfTheMistsSteps,
   itemMaterial,
   mysticTributeMaterials,
@@ -274,11 +274,7 @@ export const TRANSCENDENCE: LegendaryTrinket = {
       ]
     },
     mysticTributePhase('transcendence'),
-    {
-      id: 'craft',
-      title: 'Craft',
-      steps: [forgeStep('transcendence', 'Forge Transcendence in the Mystic Forge', 'Transcendence')]
-    }
+    craftPhase('transcendence', 'Transcendence')
   ],
   materials: MATERIALS
 }

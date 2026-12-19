@@ -1,4 +1,4 @@
-import { INFO, MANUAL, currencyAmount, itemAmount } from '@shared/legendary/check-builders.ts'
+import { achievementCheck, currencyAmount, INFO, itemAmount, MANUAL } from '@shared/legendary/check-builders.ts'
 import {
   ACHIEVEMENT,
   AMALGAMATED_RIFT_ESSENCE_RECIPE,
@@ -35,7 +35,7 @@ function arcanumStep(
     id: `obsidian.precursors.arcanum-${key}`,
     label: `Arcanum collection: ${name} (${slot})`,
     detail: 'Unlock the Astral Ward, Rift Hunter and Oneiros-Spun skins for this slot, then defeat the boss.',
-    check: { kind: 'achievement', ids: [achievementId] },
+    check: achievementCheck(achievementId),
     wikiPath: name.replace(' ', '_'),
     subSteps,
     etaResource: 'collection-item'
@@ -266,7 +266,7 @@ export const OBSIDIAN_SET: LegendarySet = {
           id: 'obsidian.collection.astral-gifts',
           label: 'Work through A Legendary Path: Astral Gifts',
           detail: 'Doubles as a checklist. Items count once each, but you need one of most per piece.',
-          check: { kind: 'achievement', ids: [ACHIEVEMENT.legendaryPathAstralGifts] },
+          check: achievementCheck(ACHIEVEMENT.legendaryPathAstralGifts),
           wikiPath: 'A_Legendary_Path:_Astral_Gifts',
           subSteps: ASTRAL_GIFTS_ITEMS
         }
@@ -427,7 +427,7 @@ export const OBSIDIAN_SET: LegendarySet = {
           id: 'obsidian.craft.quality-armor',
           label: "Achievement: That's Quality Armor",
           detail: 'Tracks all 18 Obsidian skins across weights.',
-          check: { kind: 'achievement', ids: [ACHIEVEMENT.thatsQualityArmor] },
+          check: achievementCheck(ACHIEVEMENT.thatsQualityArmor),
           subSteps: QUALITY_ARMOR_SKINS
         },
         {

@@ -294,6 +294,15 @@ export function itemMaterial(spec: Readonly<ItemMaterialSpec>): MaterialTarget {
   }
 }
 
+/** The usual last phase: forge `name` in the Mystic Forge; its wiki page is the name with underscores. */
+export function craftPhase(goalId: TrinketId, name: string): Phase {
+  return {
+    id: 'craft',
+    title: 'Craft',
+    steps: [forgeStep(goalId, `Forge ${name} in the Mystic Forge`, name.replace(/ /g, '_'))]
+  }
+}
+
 /** Shared final step: the trinket in the Legendary Armory. */
 export function forgeStep(goalId: TrinketId, label: string, wikiPath: string): Step {
   return { id: `${goalId}.craft.forge`, label, check: { kind: 'legendary' }, wikiPath }

@@ -1,8 +1,8 @@
-import { MANUAL, currencyAmount, itemAmount } from '@shared/legendary/check-builders.ts'
+import { achievementCheck, currencyAmount, itemAmount, MANUAL } from '@shared/legendary/check-builders.ts'
 import { CURRENCY } from '@shared/legendary/gw2-ids.ts'
 import {
   bloodstoneShardStep,
-  forgeStep,
+  craftPhase,
   itemMaterial,
   mysticTributeMaterials,
   mysticTributePhase,
@@ -134,7 +134,7 @@ export const COALESCENCE: LegendaryTrinket = {
           id: 'coalescence.unbridled.collection',
           label: 'Coalescence I: Unbridled',
           detail: 'Visit a spot in each Path of Fire map with the Logbook → Hateful Sworl.',
-          check: { kind: 'achievement', ids: [TRINKET_ACHIEVEMENT.coalescenceUnbridled] },
+          check: achievementCheck(TRINKET_ACHIEVEMENT.coalescenceUnbridled),
           wikiPath: 'Coalescence_I:_Unbridled',
           subSteps: COALESCENCE_I_UNBRIDLED_ITEMS,
           etaResource: 'collection-item'
@@ -160,7 +160,7 @@ export const COALESCENCE: LegendaryTrinket = {
           id: 'coalescence.the-gift.collection',
           label: 'Coalescence II: The Gift',
           detail: 'Fill eight emotion bottles across Tyria → Gift of Complex Emotions.',
-          check: { kind: 'achievement', ids: [TRINKET_ACHIEVEMENT.coalescenceTheGift] },
+          check: achievementCheck(TRINKET_ACHIEVEMENT.coalescenceTheGift),
           wikiPath: 'Coalescence_II:_The_Gift',
           subSteps: COALESCENCE_II_THE_GIFT_ITEMS,
           etaResource: 'collection-item'
@@ -175,7 +175,7 @@ export const COALESCENCE: LegendaryTrinket = {
           id: 'coalescence.culmination.collection',
           label: 'Coalescence III: Culmination',
           detail: 'Twisted essences drop from the Key of Ahdashim bosses (weekly) → Gift of Patience.',
-          check: { kind: 'achievement', ids: [TRINKET_ACHIEVEMENT.coalescenceCulmination] },
+          check: achievementCheck(TRINKET_ACHIEVEMENT.coalescenceCulmination),
           wikiPath: 'Coalescence_III:_Culmination',
           subSteps: COALESCENCE_III_CULMINATION_ITEMS,
           etaResource: 'collection-item'
@@ -238,7 +238,7 @@ export const COALESCENCE: LegendaryTrinket = {
       ]
     },
     mysticTributePhase('coalescence'),
-    { id: 'craft', title: 'Craft', steps: [forgeStep('coalescence', 'Forge Coalescence in the Mystic Forge', 'Coalescence')] }
+    craftPhase('coalescence', 'Coalescence')
   ],
   materials: MATERIALS
 }

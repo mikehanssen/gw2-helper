@@ -1,7 +1,7 @@
 import { currencyAmount, itemAmount } from '@shared/legendary/check-builders.ts'
 import { CURRENCY } from '@shared/legendary/gw2-ids.ts'
 import {
-  forgeStep,
+  craftPhase,
   giftOfTheMistsSteps,
   icyRunestoneMaterial,
   icyRunestonesStep,
@@ -259,7 +259,7 @@ export const CONFLUX: LegendaryTrinket = {
       ]
     },
     mysticTributePhase('conflux'),
-    { id: 'craft', title: 'Craft', steps: [forgeStep('conflux', 'Forge Conflux in the Mystic Forge', 'Conflux')] }
+    craftPhase('conflux', 'Conflux')
   ],
   materials: MATERIALS
 }

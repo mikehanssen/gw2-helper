@@ -1,4 +1,4 @@
-import { currencyAmount, itemAmount } from '@shared/legendary/check-builders.ts'
+import { achievementCheck, currencyAmount, itemAmount } from '@shared/legendary/check-builders.ts'
 import { ITEM } from '@shared/legendary/gw2-ids.ts'
 import {
   condensedT6Materials,
@@ -117,7 +117,7 @@ export const STRIFE_UNENDING: LegendaryTrinket = {
           id: 'strife-unending.research.places',
           label: 'Mists Research',
           detail: 'Speak to Dugan and investigate seven places of power in WvW.',
-          check: { kind: 'achievement', ids: [TRINKET_ACHIEVEMENT.mistsResearch] },
+          check: achievementCheck(TRINKET_ACHIEVEMENT.mistsResearch),
           wikiPath: 'Mists_Research',
           subSteps: MISTS_RESEARCH_ITEMS,
           etaResource: 'collection-item'
@@ -135,7 +135,7 @@ export const STRIFE_UNENDING: LegendaryTrinket = {
           id: 'strife-unending.research.collection',
           label: 'Mists Research: Strife Unending',
           detail: 'With the infusion equipped: 100 kills, the Warclaw spirits and three keep captures → Gift of the Warclaw.',
-          check: { kind: 'achievement', ids: [TRINKET_ACHIEVEMENT.mistsResearchStrifeUnending] },
+          check: achievementCheck(TRINKET_ACHIEVEMENT.mistsResearchStrifeUnending),
           wikiPath: 'Mists_Research:_Strife_Unending',
           subSteps: MISTS_RESEARCH_STRIFE_UNENDING_ITEMS,
           etaResource: 'collection-item'
