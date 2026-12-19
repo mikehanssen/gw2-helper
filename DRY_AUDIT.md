@@ -49,9 +49,9 @@ Gate for each item: `npm test` and `npm run typecheck` exit 0. There is no lint 
 - [ ] 15
 - [ ] 16
 - [x] DONE 17 (11478e1): onRemoved loops and broadcast reuse only; dataFile, accountDeps and findAccountOrThrow not done
-- [ ] 18
+- [x] DONE 18 (PENDING18): subscribe helper only; the invoke lambdas are already one line each and a generic invoke helper would need an `any` return
 - [ ] 19
-- [x] DONE 20 (PENDING20): giftOfResearch, COPPER_PER_GOLD, runestone, weeklyCap, goal-order test; armor-set key and widget-id typing not done
+- [x] DONE 20 (00c61d8): giftOfResearch, COPPER_PER_GOLD, runestone, weeklyCap, goal-order test; armor-set key and widget-id typing not done
 - [ ] SKIPPED D1: changes IPC channel strings and touches the preload sandbox (public API change, high risk)
 - [ ] SKIPPED D2: merging the files moves 9 test files and rewrites them, which the no-test-churn constraint forbids
 - [ ] SKIPPED D3: changes search matching results (behaviour change)
