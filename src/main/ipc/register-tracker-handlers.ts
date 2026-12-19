@@ -10,9 +10,9 @@ import {
 } from '@shared/legendary/tracker-types.ts'
 import type { TrackerState } from '@shared/legendary/tracker-types.ts'
 import type { AccountService } from '@main/accounts/account-service.ts'
-import { assertAccountExists } from '@main/ipc/assert-account-exists.ts'
+import { handleAccountId, handleAccountRead, handleAccountWrite } from '@main/ipc/account-handlers.ts'
 import { createHandlerRegistrar } from '@main/ipc/create-handler-registrar.ts'
-import { accountIdInputSchema, accountReadInputSchema } from '@main/ipc/input-schemas.ts'
+import { accountIdInputSchema } from '@main/ipc/input-schemas.ts'
 import type { SenderValidator } from '@main/ipc/trusted-sender.ts'
 import type { PriceService } from '@main/legendary/price-service.ts'
 import type { ProgressHistoryRepository } from '@main/legendary/progress-history-repository.ts'
@@ -48,53 +48,74 @@ export function registerTrackerHandlers(
 ): void {
   const handle = createHandlerRegistrar(isTrustedSender)
 
-  handle(IPC_CHANNELS.trackerSnapshot, 'tracker snapshot', (input) => {
-    const { accountId, force } = accountReadInputSchema.parse(input)
-    return progressService.getSnapshot(accountId, { force })
-  })
-
-  handle(IPC_CHANNELS.trackerState, 'tracker state', (input) =>
-    trackerStateRepository.findByAccountId(accountIdInputSchema.parse(input))
+  handleAccountRead(handle, IPC_CHANNELS.trackerSnapshot, 'tracker snapshot', (accountId, options) =>
+    progressService.getSnapshot(accountId, options)
   )
 
-  handle(IPC_CHANNELS.trackerSetManual, 'tracker set manual', async (input) => {
-    const { accountId, stepId, isDone } = setManualInputSchema.parse(input)
-    await assertAccountExists(accountService, accountId)
-    return trackerStateRepository.update(accountId, (state) => toggleManual(state, stepId, isDone))
-  })
+  handleAccountId(handle, IPC_CHANNELS.trackerState, 'tracker state', (accountId) =>
+    trackerStateRepository.findByAccountId(accountId)
+  )
 
-  handle(IPC_CHANNELS.trackerSetWeight, 'tracker set weight', async (input) => {
-    const { accountId, setId, weight } = setWeightInputSchema.parse(input)
-    await assertAccountExists(accountService, accountId)
-    return trackerStateRepository.update(accountId, (state) => ({
-      ...state,
-      weights: { ...state.weights, [setId]: weight }
-    }))
-  })
+  handleAccountWrite(
+    handle,
+    accountService,
+    IPC_CHANNELS.trackerSetManual,
+    'tracker set manual',
+    setManualInputSchema,
+    async ({ accountId, stepId, isDone }) =>
+      trackerStateRepository.update(accountId, (state) => toggleManual(state, stepId, isDone))
+  )
 
-  handle(IPC_CHANNELS.trackerSetSlots, 'tracker set slots', async (input) => {
-    const { accountId, setId, slots } = setSlotsInputSchema.parse(input)
-    await assertAccountExists(accountService, accountId)
-    return trackerStateRepository.update(accountId, (state) => ({
-      ...state,
-      slots: { ...state.slots, [setId]: slots }
-    }))
-  })
+  handleAccountWrite(
+    handle,
+    accountService,
+    IPC_CHANNELS.trackerSetWeight,
+    'tracker set weight',
+    setWeightInputSchema,
+    async ({ accountId, setId, weight }) => {
+      return trackerStateRepository.update(accountId, (state) => ({
+        ...state,
+        weights: { ...state.weights, [setId]: weight }
+      }))
+    }
+  )
 
-  handle(IPC_CHANNELS.trackerSetPriority, 'tracker set priority', async (input) => {
-    const { accountId, goalId } = setPriorityInputSchema.parse(input)
-    await assertAccountExists(accountService, accountId)
-    return trackerStateRepository.update(accountId, (state) => ({ ...state, priority: goalId }))
-  })
+  handleAccountWrite(
+    handle,
+    accountService,
+    IPC_CHANNELS.trackerSetSlots,
+    'tracker set slots',
+    setSlotsInputSchema,
+    async ({ accountId, setId, slots }) => {
+      return trackerStateRepository.update(accountId, (state) => ({
+        ...state,
+        slots: { ...state.slots, [setId]: slots }
+      }))
+    }
+  )
 
-  handle(IPC_CHANNELS.trackerSetEtaSettings, 'tracker set eta settings', async (input) => {
-    const { accountId, settings } = setEtaSettingsInputSchema.parse(input)
-    await assertAccountExists(accountService, accountId)
-    return trackerStateRepository.update(accountId, (state) => ({ ...state, eta: settings }))
-  })
+  handleAccountWrite(
+    handle,
+    accountService,
+    IPC_CHANNELS.trackerSetPriority,
+    'tracker set priority',
+    setPriorityInputSchema,
+    async ({ accountId, goalId }) =>
+      trackerStateRepository.update(accountId, (state) => ({ ...state, priority: goalId }))
+  )
 
-  handle(IPC_CHANNELS.trackerHistory, 'tracker history', (input) =>
-    historyRepository.findByAccountId(accountIdInputSchema.parse(input))
+  handleAccountWrite(
+    handle,
+    accountService,
+    IPC_CHANNELS.trackerSetEtaSettings,
+    'tracker set eta settings',
+    setEtaSettingsInputSchema,
+    async ({ accountId, settings }) =>
+      trackerStateRepository.update(accountId, (state) => ({ ...state, eta: settings }))
+  )
+
+  handleAccountId(handle, IPC_CHANNELS.trackerHistory, 'tracker history', (accountId) =>
+    historyRepository.findByAccountId(accountId)
   )
 
   handle(IPC_CHANNELS.trackerPrices, 'tracker prices', () => priceService.getPrices())

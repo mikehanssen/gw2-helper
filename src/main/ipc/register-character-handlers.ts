@@ -4,7 +4,7 @@ import { mapIdSchema } from '@shared/map-completion-maps.ts'
 import type { AccountService } from '@main/accounts/account-service.ts'
 import type { CharactersService } from '@main/characters/characters-service.ts'
 import type { MapCompletionRepository } from '@main/characters/map-completion-repository.ts'
-import { assertAccountExists } from '@main/ipc/assert-account-exists.ts'
+import { handleAccountId, handleAccountRead, handleAccountWrite } from '@main/ipc/account-handlers.ts'
 import { createHandlerRegistrar } from '@main/ipc/create-handler-registrar.ts'
 import { accountIdInputSchema, accountReadInputSchema, characterNameInputSchema } from '@main/ipc/input-schemas.ts'
 import type { SenderValidator } from '@main/ipc/trusted-sender.ts'
@@ -30,10 +30,9 @@ export function registerCharacterHandlers(
 ): void {
   const handle = createHandlerRegistrar(isTrustedSender)
 
-  handle(IPC_CHANNELS.charactersOverview, 'character overview', (input) => {
-    const { accountId, force } = accountReadInputSchema.parse(input)
-    return charactersService.getOverview(accountId, { force })
-  })
+  handleAccountRead(handle, IPC_CHANNELS.charactersOverview, 'character overview', (accountId, options) =>
+    charactersService.getOverview(accountId, options)
+  )
 
   handle(IPC_CHANNELS.charactersDetail, 'character detail', (input) => {
     const { accountId, characterName, force } = characterInputSchema.parse(input)
@@ -45,13 +44,17 @@ export function registerCharacterHandlers(
     return charactersService.getStoryJournal(accountId, characterName, { force })
   })
 
-  handle(IPC_CHANNELS.charactersMapCompletion, 'map completion', (input) =>
-    mapCompletionRepository.findByAccountId(accountIdInputSchema.parse(input))
+  handleAccountId(handle, IPC_CHANNELS.charactersMapCompletion, 'map completion', (accountId) =>
+    mapCompletionRepository.findByAccountId(accountId)
   )
 
-  handle(IPC_CHANNELS.charactersSetMapCompleted, 'set map completed', async (input) => {
-    const { accountId, ...change } = setMapCompletedInputSchema.parse(input)
-    await assertAccountExists(accountService, accountId)
-    return mapCompletionRepository.setCompleted(accountId, change)
-  })
+  handleAccountWrite(
+    handle,
+    accountService,
+    IPC_CHANNELS.charactersSetMapCompleted,
+    'set map completed',
+    setMapCompletedInputSchema,
+    async ({ accountId, ...change }) =>
+      mapCompletionRepository.setCompleted(accountId, change)
+  )
 }

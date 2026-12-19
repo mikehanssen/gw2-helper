@@ -1,6 +1,7 @@
 import { z } from 'zod'
 import { IPC_CHANNELS } from '@shared/ipc.ts'
 import type { AccountService } from '@main/accounts/account-service.ts'
+import { handleAccountId } from '@main/ipc/account-handlers.ts'
 import { createHandlerRegistrar } from '@main/ipc/create-handler-registrar.ts'
 import { accountIdInputSchema } from '@main/ipc/input-schemas.ts'
 import type { SenderValidator } from '@main/ipc/trusted-sender.ts'
@@ -17,5 +18,5 @@ export function registerAccountHandlers(accountService: AccountService, isTruste
     await accountService.remove(accountIdInputSchema.parse(accountId))
     return null
   })
-  handle(IPC_CHANNELS.login, 'login', (accountId) => accountService.login(accountIdInputSchema.parse(accountId)))
+  handleAccountId(handle, IPC_CHANNELS.login, 'login', (accountId) => accountService.login(accountId))
 }

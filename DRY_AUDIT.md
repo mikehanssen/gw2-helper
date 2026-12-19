@@ -32,7 +32,7 @@ Gate for each item: `npm test` and `npm run typecheck` exit 0. There is no lint 
 - [ ] SKIPPED B4: changes the HTTP User-Agent sent to the wiki (behaviour change)
 - [ ] SKIPPED B5: changes generated wiki paths for any future three-word name (behaviour change; harmless today)
 - [x] DONE B6 (bc93910)
-- [ ] 1
+- [x] DONE 1 (8da77de)
 - [ ] 2
 - [x] DONE 3 (1f19808)
 - [x] DONE 4 (0ebe877)

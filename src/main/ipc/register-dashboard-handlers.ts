@@ -3,7 +3,7 @@ import { dashboardWidgetIdSchema, withWidgetVisibility } from '@shared/dashboard
 import { IPC_CHANNELS } from '@shared/ipc.ts'
 import type { AccountService } from '@main/accounts/account-service.ts'
 import type { DashboardPreferencesRepository } from '@main/dashboard/dashboard-preferences-repository.ts'
-import { assertAccountExists } from '@main/ipc/assert-account-exists.ts'
+import { handleAccountId, handleAccountWrite } from '@main/ipc/account-handlers.ts'
 import { createHandlerRegistrar } from '@main/ipc/create-handler-registrar.ts'
 import { accountIdInputSchema } from '@main/ipc/input-schemas.ts'
 import type { SenderValidator } from '@main/ipc/trusted-sender.ts'
@@ -25,15 +25,20 @@ export function registerDashboardHandlers(
 ): void {
   const handle = createHandlerRegistrar(isTrustedSender)
 
-  handle(IPC_CHANNELS.dashboardPreferences, 'dashboard preferences', (input) =>
-    preferencesRepository.findByAccountId(accountIdInputSchema.parse(input))
+  handleAccountId(handle, IPC_CHANNELS.dashboardPreferences, 'dashboard preferences', (accountId) =>
+    preferencesRepository.findByAccountId(accountId)
   )
 
-  handle(IPC_CHANNELS.dashboardSetWidgetVisible, 'dashboard set widget visible', async (input) => {
-    const { accountId, widgetId, isVisible } = setWidgetVisibleInputSchema.parse(input)
-    await assertAccountExists(accountService, accountId)
-    return preferencesRepository.update(accountId, (preferences) =>
-      withWidgetVisibility(preferences, widgetId, isVisible)
-    )
-  })
+  handleAccountWrite(
+    handle,
+    accountService,
+    IPC_CHANNELS.dashboardSetWidgetVisible,
+    'dashboard set widget visible',
+    setWidgetVisibleInputSchema,
+    async ({ accountId, widgetId, isVisible }) => {
+      return preferencesRepository.update(accountId, (preferences) =>
+        withWidgetVisibility(preferences, widgetId, isVisible)
+      )
+    }
+  )
 }

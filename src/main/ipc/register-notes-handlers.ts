@@ -2,7 +2,7 @@ import { z } from 'zod'
 import { IPC_CHANNELS } from '@shared/ipc.ts'
 import { noteKeySchema, noteTextSchema, withNote } from '@shared/notes.ts'
 import type { AccountService } from '@main/accounts/account-service.ts'
-import { assertAccountExists } from '@main/ipc/assert-account-exists.ts'
+import { handleAccountId, handleAccountWrite } from '@main/ipc/account-handlers.ts'
 import { createHandlerRegistrar } from '@main/ipc/create-handler-registrar.ts'
 import { accountIdInputSchema } from '@main/ipc/input-schemas.ts'
 import type { SenderValidator } from '@main/ipc/trusted-sender.ts'
@@ -21,11 +21,15 @@ export function registerNotesHandlers(
 ): void {
   const handle = createHandlerRegistrar(isTrustedSender)
 
-  handle(IPC_CHANNELS.notesGet, 'notes', (input) => notesRepository.findByAccountId(accountIdInputSchema.parse(input)))
+  handleAccountId(handle, IPC_CHANNELS.notesGet, 'notes', (accountId) => notesRepository.findByAccountId(accountId))
 
-  handle(IPC_CHANNELS.notesSet, 'set note', async (input) => {
-    const { accountId, key, text } = setNoteInputSchema.parse(input)
-    await assertAccountExists(accountService, accountId)
-    return notesRepository.update(accountId, (notes) => withNote(notes, key, text))
-  })
+  handleAccountWrite(
+    handle,
+    accountService,
+    IPC_CHANNELS.notesSet,
+    'set note',
+    setNoteInputSchema,
+    async ({ accountId, key, text }) =>
+      notesRepository.update(accountId, (notes) => withNote(notes, key, text))
+  )
 }
