@@ -1,6 +1,7 @@
 import { useDeferredValue, useMemo, useState } from 'react'
 import { FilterField } from '@renderer/components/ui/filter-field.tsx'
 import { ItemTile } from '@renderer/components/ui/item-tile.tsx'
+import { ItemWorthSummary } from '@renderer/components/ui/item-worth-summary.tsx'
 import { LoadError } from '@renderer/components/ui/load-error.tsx'
 import { RefreshButton } from '@renderer/components/ui/refresh-button.tsx'
 import { SegmentedControl } from '@renderer/components/ui/segmented-control.tsx'
@@ -8,6 +9,8 @@ import { Skeleton } from '@renderer/components/ui/skeleton.tsx'
 import { relativeTime } from '@renderer/lib/account-format.ts'
 import { useAccountResource } from '@renderer/lib/use-account-resource.ts'
 import type { AccountResourceFetcher } from '@renderer/lib/use-account-resource.ts'
+import { formatWorthSuffix, useItemWorth } from '@renderer/lib/use-item-worth.ts'
+import type { ItemWorth } from '@renderer/lib/use-item-worth.ts'
 import { useNow } from '@renderer/lib/use-now.ts'
 import { useSession } from '@renderer/session/session-context.tsx'
 import { filterMaterialStorage, materialTotals } from '@shared/materials.ts'
@@ -26,7 +29,7 @@ const SKELETON_HEIGHT = 180
 const fetchStorage: AccountResourceFetcher<MaterialStorage> = ({ accountId }) =>
   window.gwHelper.materials.getStorage(accountId)
 
-function CategorySection({ category }: Readonly<{ category: MaterialStorageCategory }>) {
+function CategorySection({ category, worth }: Readonly<{ category: MaterialStorageCategory; worth: ItemWorth }>) {
   const { filledSlots, totalSlots } = materialTotals([category])
   const headingId = `material-category-${category.id}`
   return (
@@ -37,11 +40,18 @@ function CategorySection({ category }: Readonly<{ category: MaterialStorageCateg
         </h2>
         <span className="faint small">
           {filledSlots} / {totalSlots} in stock
+          {formatWorthSuffix(worth.totalOf(category.slots))}
         </span>
       </div>
       <ul className="material-grid">
         {category.slots.map((slot) => (
-          <ItemTile key={slot.itemId} item={slot} count={slot.count} isEmpty={slot.count === 0} />
+          <ItemTile
+            key={slot.itemId}
+            item={slot}
+            count={slot.count}
+            isEmpty={slot.count === 0}
+            worth={slot.count > 0 ? worth.worthOf(slot.itemId, slot.count) : undefined}
+          />
         ))}
       </ul>
     </section>
@@ -63,6 +73,12 @@ function MaterialStorageView({ accountId }: Readonly<{ accountId: string }>) {
     [storage, deferredQuery, stockFilter]
   )
   const totals = useMemo(() => materialTotals(storage?.categories ?? []), [storage])
+  // Empty slots are worth nothing, so they are left out of the price lookup.
+  const stocked = useMemo(
+    () => storage?.categories.flatMap((category) => category.slots.filter((slot) => slot.count > 0)) ?? [],
+    [storage]
+  )
+  const worth = useItemWorth(stocked)
 
   return (
     <div className="page">
@@ -83,6 +99,8 @@ function MaterialStorageView({ accountId }: Readonly<{ accountId: string }>) {
         <SegmentedControl label="Show" options={STOCK_OPTIONS} value={stockFilter} onChange={setStockFilter} size="small" />
       </div>
 
+      {storage && <ItemWorthSummary worth={worth} label="Material storage worth" />}
+
       <LoadError subject="material storage" error={error} hasData={storage !== null} />
 
       {!storage && isLoading && <Skeleton count={SKELETON_CATEGORIES} height={SKELETON_HEIGHT} />}
@@ -96,7 +114,7 @@ function MaterialStorageView({ accountId }: Readonly<{ accountId: string }>) {
       )}
 
       {visible.map((category) => (
-        <CategorySection key={category.id} category={category} />
+        <CategorySection key={category.id} category={category} worth={worth} />
       ))}
     </div>
   )

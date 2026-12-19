@@ -64,6 +64,13 @@
   color: var(--text-2);
 }
 
+.material-tile-worth {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-3);
+  white-space: nowrap;
+}
+
 .material-tile--empty .material-tile-icon {
   filter: grayscale(1);
   opacity: 0.35;

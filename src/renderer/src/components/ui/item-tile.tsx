@@ -1,3 +1,4 @@
+import { formatGold } from '@renderer/lib/format.ts'
 import { useWiki } from '@renderer/wiki/wiki-context.tsx'
 import { toWikiPagePath, toWikiUrl } from '@shared/wiki.ts'
 
@@ -23,6 +24,8 @@ interface ItemTileProps {
   variant?: 'card' | 'icon'
   /** Overrides the hover text; defaults to the name and count. */
   title?: string
+  /** What the whole stack is worth in copper; shown on card tiles and in the hover text of icon tiles. */
+  worth?: number
 }
 
 function rarityAttribute(rarity: string | null | undefined): string | undefined {
@@ -30,12 +33,22 @@ function rarityAttribute(rarity: string | null | undefined): string | undefined 
 }
 
 /** One item that opens its wiki page when clicked. Renders the `<li>` so grids stay a plain list. */
-export function ItemTile({ item, count, detail, isEmpty = false, variant = 'card', title }: Readonly<ItemTileProps>) {
+export function ItemTile({
+  item,
+  count,
+  detail,
+  isEmpty = false,
+  variant = 'card',
+  title,
+  worth
+}: Readonly<ItemTileProps>) {
   const { open } = useWiki()
   const countLabel = count?.toLocaleString()
+  const worthLabel = worth === undefined ? undefined : formatGold(worth)
   const summary = countLabel === undefined ? item.name : `${item.name}: ${countLabel}`
-  const hoverText = title ?? (detail ? `${summary} (${detail})` : summary)
-  const ariaLabel = `${item.name}${countLabel === undefined ? '' : `, ${countLabel}`}${detail ? ` in ${detail}` : ''}. Open on the wiki`
+  const worthSuffix = worthLabel === undefined ? '' : `, worth ${worthLabel}`
+  const hoverText = title ?? `${detail ? `${summary} (${detail})` : summary}${worthSuffix}`
+  const ariaLabel = `${item.name}${countLabel === undefined ? '' : `, ${countLabel}`}${detail ? ` in ${detail}` : ''}${worthSuffix}. Open on the wiki`
   const onClick = () => open(toWikiUrl(toWikiPagePath(item.name)))
 
   if (variant === 'icon') {
@@ -85,6 +98,7 @@ export function ItemTile({ item, count, detail, isEmpty = false, variant = 'card
         {countLabel !== undefined && <span className="material-tile-count">{countLabel}</span>}
         <span className="material-tile-name">{item.name}</span>
         {detail && <span className="bank-tile-detail">{detail}</span>}
+        {worthLabel !== undefined && <span className="material-tile-worth">{worthLabel}</span>}
       </button>
     </li>
   )

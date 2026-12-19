@@ -17,6 +17,7 @@ export type Route =
   | { name: 'mastery-points' }
   | { name: 'bank' }
   | { name: 'killproof' }
+  | { name: 'useful-links' }
   /** Without `uploadId` the page lists local combat logs; with it, that upload's dps.report summary. */
   | { name: 'combat-logs'; uploadId?: string }
   /**

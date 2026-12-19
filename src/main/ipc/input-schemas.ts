@@ -1,1 +1,6 @@
-export { accountIdInputSchema, accountReadInputSchema, characterNameInputSchema } from '@shared/ipc-inputs.ts'
+export {
+  accountIdInputSchema,
+  accountReadInputSchema,
+  characterNameInputSchema,
+  itemIdsInputSchema
+} from '@shared/ipc-inputs.ts'

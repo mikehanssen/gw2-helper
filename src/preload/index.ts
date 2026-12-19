@@ -64,6 +64,9 @@ const api: GwHelperApi = {
   bank: {
     getContents: (accountId) => ipcRenderer.invoke(IPC_CHANNELS.bankContents, accountId)
   },
+  prices: {
+    getItemValues: (itemIds) => ipcRenderer.invoke(IPC_CHANNELS.pricesItemValues, itemIds)
+  },
   wizardsVault: {
     getOverview: (input) => ipcRenderer.invoke(IPC_CHANNELS.wizardsVaultOverview, input)
   },

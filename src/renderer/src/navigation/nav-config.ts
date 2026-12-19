@@ -8,6 +8,7 @@ import {
   GraduationCap,
   History,
   House,
+  Link,
   Shield,
   Sparkles,
   Swords,
@@ -149,7 +150,8 @@ export const NAV_GROUPS: readonly NavGroupConfig[] = [
     label: 'Third-party',
     items: [
       { id: 'killproof', label: 'killproof.me', icon: BadgeCheck, route: { name: 'killproof' }, status: 'ready' },
-      { id: 'combat-logs', label: 'Combat logs', icon: Swords, route: { name: 'combat-logs' }, status: 'ready' }
+      { id: 'combat-logs', label: 'Combat logs', icon: Swords, route: { name: 'combat-logs' }, status: 'ready' },
+      { id: 'useful-links', label: 'Useful links', icon: Link, route: { name: 'useful-links' }, status: 'ready' }
     ]
   }
 ]

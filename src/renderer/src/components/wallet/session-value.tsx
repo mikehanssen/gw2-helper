@@ -2,17 +2,11 @@ import { useState } from 'react'
 import { SegmentedControl } from '@renderer/components/ui/segmented-control.tsx'
 import { formatGold, formatSignedGold } from '@renderer/lib/format.ts'
 import { useSync } from '@renderer/sync/sync-context.tsx'
+import { VALUATION_MODE_OPTIONS } from '@renderer/wallet-session/valuation-mode.ts'
 import { useWalletSession } from '@renderer/wallet-session/wallet-session-context.tsx'
 import { goldPerHour } from '@shared/loot-value.ts'
-import type { ValuationMode } from '@shared/loot-value.ts'
 import { summarizeSessionValue } from '@shared/wallet-session.ts'
 import type { WalletSession } from '@shared/wallet-session.ts'
-
-const MODE_OPTIONS: readonly { value: ValuationMode; label: string }[] = [
-  { value: 'instant-sell', label: 'Instant sell' },
-  { value: 'listing', label: 'Sell listing' },
-  { value: 'vendor', label: 'Vendor' }
-]
 
 interface SessionValueProps {
   session: Pick<WalletSession, 'changes' | 'itemChanges' | 'itemValues'>
@@ -59,7 +53,7 @@ export function SessionValue({ session, startedAt, endedAt }: Readonly<SessionVa
         <h3 className="section-label">Value</h3>
         <SegmentedControl
           label="Value items at"
-          options={MODE_OPTIONS}
+          options={VALUATION_MODE_OPTIONS}
           value={valuationMode}
           onChange={setValuationMode}
           size="small"

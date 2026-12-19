@@ -81,6 +81,41 @@ export function valueItemChanges(
   return { byItemId, itemTotal }
 }
 
+export interface ItemStack {
+  itemId: number
+  count: number
+}
+
+export interface StackValuation {
+  /** Copper per unit for every item that has a saved value. */
+  unitValues: ReadonlyMap<number, Omit<ItemValue, 'total'>>
+  /** Count × unit value over every stack, in copper. */
+  total: number
+}
+
+/** Values item stacks held in storage (bank, bags, materials); items without a value count as 0. */
+export function valueItemStacks(
+  stacks: readonly ItemStack[],
+  values: Readonly<ItemValues>,
+  mode: ValuationMode
+): StackValuation {
+  const unitValues = new Map<number, Omit<ItemValue, 'total'>>()
+  let total = 0
+  for (const stack of stacks) {
+    const input = values[String(stack.itemId)]
+    if (!input) continue
+    const unit = unitValues.get(stack.itemId) ?? unitValue(input, mode)
+    unitValues.set(stack.itemId, unit)
+    total += unit.unitValue * stack.count
+  }
+  return { unitValues, total }
+}
+
+/** Distinct item IDs, ascending, so the same contents always ask for the same prices. */
+export function distinctItemIds(stacks: readonly ItemStack[]): number[] {
+  return [...new Set(stacks.map((stack) => stack.itemId))].sort((a, b) => a - b)
+}
+
 /** Copper per hour, or null for sessions too short to give a meaningful rate. */
 export function goldPerHour(totalCopper: number, startedAt: string, endedAt: string): number | null {
   const durationMs = new Date(endedAt).getTime() - new Date(startedAt).getTime()

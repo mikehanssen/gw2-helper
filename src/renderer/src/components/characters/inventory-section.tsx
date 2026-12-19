@@ -1,8 +1,16 @@
+import { useMemo } from 'react'
 import { ItemTile } from '@renderer/components/ui/item-tile.tsx'
-import type { CharacterBag } from '@shared/characters.ts'
+import { ItemWorthSummary } from '@renderer/components/ui/item-worth-summary.tsx'
+import { formatWorthSuffix, useItemWorth } from '@renderer/lib/use-item-worth.ts'
+import type { ItemWorth } from '@renderer/lib/use-item-worth.ts'
+import type { BagSlotItem, CharacterBag } from '@shared/characters.ts'
 
-function BagSection({ bag }: Readonly<{ bag: CharacterBag }>) {
-  const used = bag.slots.filter((slot) => slot !== null).length
+function bagItems(bag: Readonly<CharacterBag>): BagSlotItem[] {
+  return bag.slots.filter((slot) => slot !== null)
+}
+
+function BagSection({ bag, worth }: Readonly<{ bag: CharacterBag; worth: ItemWorth }>) {
+  const items = bagItems(bag)
   const headingId = `character-bag-${bag.index}`
   return (
     <section aria-labelledby={headingId} className="character-bag">
@@ -12,7 +20,8 @@ function BagSection({ bag }: Readonly<{ bag: CharacterBag }>) {
         </h3>
         {bag.bag && (
           <span className="faint small">
-            {used} / {bag.slots.length} slots used
+            {items.length} / {bag.slots.length} slots used
+            {formatWorthSuffix(worth.totalOf(items))}
           </span>
         )}
       </div>
@@ -20,7 +29,13 @@ function BagSection({ bag }: Readonly<{ bag: CharacterBag }>) {
         <ul className="item-icon-grid">
           {bag.slots.map((slot, index) =>
             slot ? (
-              <ItemTile key={index} variant="icon" item={slot} count={slot.count} />
+              <ItemTile
+                key={index}
+                variant="icon"
+                item={slot}
+                count={slot.count}
+                worth={worth.worthOf(slot.itemId, slot.count)}
+              />
             ) : (
               <li key={index} className="item-icon-slot--empty" aria-hidden="true" />
             )
@@ -32,13 +47,16 @@ function BagSection({ bag }: Readonly<{ bag: CharacterBag }>) {
 }
 
 export function InventorySection({ bags }: Readonly<{ bags: readonly CharacterBag[] }>) {
+  const items = useMemo(() => bags.flatMap(bagItems), [bags])
+  const worth = useItemWorth(items)
   if (bags.length === 0) {
     return <p className="muted">No bags to show. Inventory needs an API key with the “inventories” permission.</p>
   }
   return (
     <div className="character-section">
+      <ItemWorthSummary worth={worth} label="Inventory worth" />
       {bags.map((bag) => (
-        <BagSection key={bag.index} bag={bag} />
+        <BagSection key={bag.index} bag={bag} worth={worth} />
       ))}
     </div>
   )

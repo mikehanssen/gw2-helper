@@ -1,0 +1,42 @@
+.useful-links-section {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.useful-links-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.useful-link {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  height: 100%;
+  padding: 14px 16px;
+  color: var(--text);
+  text-decoration: none;
+}
+
+.useful-link:hover {
+  border-color: var(--accent-border);
+  background: var(--surface-2);
+}
+
+.useful-link-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  color: var(--link);
+}
+
+.useful-link-name {
+  font-weight: 600;
+  color: var(--text);
+}

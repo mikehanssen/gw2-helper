@@ -22,6 +22,7 @@ import type { InventoryIndex } from '@shared/inventory.ts'
 import type { CleanupPlan } from '@shared/inventory-cleanup.ts'
 import type { LegendaryArmory } from '@shared/legendary-armory.ts'
 import type { MasteryPointsOverview } from '@shared/mastery-points.ts'
+import type { ItemValues } from '@shared/loot-value.ts'
 import type { MaterialStorage } from '@shared/materials.ts'
 import type { HistoryEntry } from '@shared/legendary/eta/rates.ts'
 import type { MiniOverview } from '@shared/minis.ts'
@@ -84,6 +85,7 @@ export const IPC_CHANNELS = {
   legendaryArmory: 'legendaryArmory:get',
   masteryPoints: 'masteryPoints:overview',
   bankContents: 'bank:contents',
+  pricesItemValues: 'prices:itemValues',
   wizardsVaultOverview: 'wizardsVault:overview',
   fractalsDaily: 'fractals:daily',
   raidsWeekly: 'raids:weekly',
@@ -196,6 +198,10 @@ export interface GwHelperApi {
   bank: {
     /** Current bank contents split into 30-slot tabs, including empty slots. */
     getContents: (accountId: string) => Promise<IpcResult<BankContents>>
+  }
+  prices: {
+    /** Trading Post prices, vendor value and flags per item ID; prices are cached 15 minutes. */
+    getItemValues: (itemIds: readonly number[]) => Promise<IpcResult<ItemValues>>
   }
   wizardsVault: {
     /** Daily, weekly and special objectives; cached for 5 minutes unless `force`. */

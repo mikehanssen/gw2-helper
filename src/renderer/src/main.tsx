@@ -32,6 +32,7 @@ import '@renderer/styles/characters.css'
 import '@renderer/styles/event-timers.css'
 import '@renderer/styles/killproof.css'
 import '@renderer/styles/combat-logs.css'
+import '@renderer/styles/useful-links.css'
 
 const rootElement = document.getElementById('root')
 if (!rootElement) throw new Error('Root element #root not found')

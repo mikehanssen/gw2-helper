@@ -125,7 +125,8 @@ src/
   storage is unavailable the app refuses to save keys rather than storing them in plain text.
 - Account store: `<userData>/accounts.json`, written atomically with `0600` permissions.
 - Renderer runs with `contextIsolation`, `sandbox`, no Node integration, a strict CSP, and navigation /
-  `window.open` blocked (except an allowlist of GW2 sites, opened in the system browser).
+  `window.open` blocked (except an allowlist of GW2 sites, including the Useful links sites, opened in the system
+  browser).
 - The wiki panel never shares a session, preload or IPC with the app; the renderer can only ask the main process to
   open a validated wiki URL and tell it where to draw the panel.
 
@@ -182,6 +183,12 @@ src/
   to **All items** to see every distinct item with its total count across tabs and which tabs hold it. Filter by
   name. The bank is fetched fresh each time the page opens (or on **Refresh**); item names and icons come from the
   shared item details cache. Item tiles open on the wiki panel.
+- **Item worth** (Material storage, Bank and a character's Inventory): every stack shows what it is worth (on icon
+  tiles, in the hover text), each category, tab or bag shows its subtotal, and the page shows the total in gold.
+  Valued the same way as play sessions (instant sell, sell listing or vendor, after the 15% Trading Post fees;
+  account-bound items at vendor value, no-sell items at nothing), and the mode choice is shared with them. Prices come
+  from `/v2/commerce/prices` through the same 15-minute cache (`prices:itemValues`, no API key needed). If prices fail
+  the items still show, without worth.
 - **Item search** (top bar, ⌘K): type any item name (or item ID) to see how many you own and where: material
   storage, bank, shared inventory slots, each character's bags, and equipped gear. The index is cached in memory and in
   `<userData>/inventory-cache.json`; a search reloads it from the API only when it is 15 minutes old or more, and
@@ -214,6 +221,9 @@ src/
   edge; back/forward, open in browser, close). It is an isolated Electron `WebContentsView` with its own session and no
   preload, locked to `https://wiki.guildwars2.com`; links to other https sites open in your browser, everything else is
   blocked. Pages use the full window width.
+- **Useful links** (sidebar › Third-party › Useful links): community sites (gw2efficiency, MetaForge inventory cleanup,
+  Blish HUD, Fast Farming Community, Snow Crows, Hardstuck, MetaBattle), opened in your browser. The list lives in
+  `src/shared/useful-links.ts`, and its origins are added to the external-link allowlist automatically.
 
 Design rules: violet for progress and actions, gold for materials, teal for done, and red only for "Remove account".
 Colours come from `styles/tokens.css`; fonts (Inter, Space Grotesk) and icons (Lucide) are bundled, so the CSP needs no

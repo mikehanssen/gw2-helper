@@ -696,3 +696,29 @@
   font-size: 14px;
   box-shadow: 0 12px 32px rgb(0 0 0 / 0.45);
 }
+
+/* Item worth: total value of the bank, material storage or a character's bags */
+.item-worth-summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+}
+
+.item-worth-figure {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.item-worth-total {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--gold);
+  white-space: nowrap;
+}
+
+.item-worth-note {
+  flex-basis: 100%;
+  margin: 0;
+}

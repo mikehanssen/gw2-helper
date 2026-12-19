@@ -24,6 +24,7 @@ import { MaterialsPage } from '@renderer/pages/materials-page.tsx'
 import { MinisPage } from '@renderer/pages/minis-page.tsx'
 import { PlaySessionsPage } from '@renderer/pages/play-sessions-page.tsx'
 import { SettingsPage } from '@renderer/pages/settings-page.tsx'
+import { UsefulLinksPage } from '@renderer/pages/useful-links-page.tsx'
 import { WalletPage } from '@renderer/pages/wallet-page.tsx'
 import { useSession } from '@renderer/session/session-context.tsx'
 import { SyncProvider } from '@renderer/sync/sync-context.tsx'
@@ -58,6 +59,8 @@ function CurrentPage() {
       return <MasteryPointsPage />
     case 'killproof':
       return <KillproofPage />
+    case 'useful-links':
+      return <UsefulLinksPage />
     case 'combat-logs':
       return <CombatLogsPage key={route.uploadId ?? 'list'} uploadId={route.uploadId} />
     case 'bank':

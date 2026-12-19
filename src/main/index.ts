@@ -3,6 +3,7 @@ import { IPC_CHANNELS } from '@shared/ipc.ts'
 import { DPS_REPORT_ORIGIN } from '@shared/combat-logs.ts'
 import { KILLPROOF_ORIGIN } from '@shared/killproof.ts'
 import { RELEASES_URL_PREFIX } from '@shared/updates.ts'
+import { usefulLinkOrigins } from '@shared/useful-links.ts'
 import { EVENT_METAS } from '@shared/event-timers/event-metas.ts'
 import type { EventReminderOpened } from '@shared/event-timers/event-reminders.ts'
 import type { EventOccurrence } from '@shared/event-timers/event-schedule.ts'
@@ -52,6 +53,7 @@ import { registerMaterialsHandlers } from '@main/ipc/register-materials-handlers
 import { registerLegendaryArmoryHandlers } from '@main/ipc/register-legendary-armory-handlers.ts'
 import { registerMasteryPointsHandlers } from '@main/ipc/register-mastery-points-handlers.ts'
 import { registerBankHandlers } from '@main/ipc/register-bank-handlers.ts'
+import { registerPriceHandlers } from '@main/ipc/register-price-handlers.ts'
 import { registerTrackerHandlers } from '@main/ipc/register-tracker-handlers.ts'
 import { registerWikiHandlers } from '@main/ipc/register-wiki-handlers.ts'
 import { registerWizardsVaultHandlers } from '@main/ipc/register-wizards-vault-handlers.ts'
@@ -110,13 +112,17 @@ const EVENT_REMINDERS_FILE_NAME = 'event-reminders.json'
 /** Matches `appId` in electron-builder.yml; Windows only shows notifications for an app with this ID. */
 const APP_USER_MODEL_ID = 'com.gwhelper.app'
 const WINDOW_SIZE = { width: 1100, height: 720, minWidth: 820, minHeight: 560 }
-/** Only these origins (or the release pages, for update notes) may be opened in the user's browser from the app. */
+/**
+ * Only these origins (or the release pages, for update notes) may be opened in the user's browser from the app.
+ * The Useful links page adds its sites' origins.
+ */
 const EXTERNAL_LINK_ALLOWLIST = [
   'https://account.arena.net',
   'https://wiki.guildwars2.com',
   KILLPROOF_ORIGIN,
   DPS_REPORT_ORIGIN,
-  RELEASES_URL_PREFIX.replace(/\/$/, '')
+  RELEASES_URL_PREFIX.replace(/\/$/, ''),
+  ...usefulLinkOrigins()
 ]
 
 /** Wiki handlers are registered once; each window (macOS can recreate it) gets its own panel. */
@@ -364,12 +370,13 @@ app.whenReady().then(() => {
   const resolveItemDetails = createItemDetailsResolver(gw2Client, itemDetails)
   // One price cache for every feature that prices arbitrary items.
   const itemPriceService = createItemPriceService({ gw2Client })
+  const loadItemValues = createItemValueLoader({ resolveItemDetails, priceService: itemPriceService })
   const walletSessionService = createWalletSessionService({
     walletService,
     inventoryService,
     resolveItemDetails,
     repository: walletSessionRepository,
-    loadItemValues: createItemValueLoader({ resolveItemDetails, priceService: itemPriceService })
+    loadItemValues
   })
   const inventoryCleanupService = createInventoryCleanupService({
     inventoryService,
@@ -422,6 +429,7 @@ app.whenReady().then(() => {
   registerLegendaryArmoryHandlers(legendaryArmoryService, isTrustedSender)
   registerMasteryPointsHandlers(masteryPointsService, isTrustedSender)
   registerBankHandlers(bankService, isTrustedSender)
+  registerPriceHandlers(loadItemValues, isTrustedSender)
   registerWizardsVaultHandlers(wizardsVaultService, isTrustedSender)
   registerFractalsHandlers(dailyFractalsService, isTrustedSender)
   registerRaidsHandlers(weeklyRaidsService, isTrustedSender)
