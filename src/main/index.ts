@@ -247,25 +247,31 @@ app.whenReady().then(() => {
     gw2Client,
     cipher: createSafeStorageCipher(),
     onRemoved: async (accountId) => {
-      progressService.clear(accountId)
-      walletService.clear(accountId)
-      minisService.clear(accountId)
-      wizardsVaultService.clear(accountId)
-      dailyFractalsService.clear(accountId)
-      weeklyRaidsService.clear(accountId)
-      killproofService.clear(accountId)
-      achievementService.clear(accountId)
-      masteryPointsService.clear(accountId)
-      charactersService.clear(accountId)
-      await trackerStateRepository.delete(accountId)
-      await historyRepository.delete(accountId)
-      await inventoryCache.delete(accountId)
-      await dashboardPreferences.delete(accountId)
-      await trackedAchievements.delete(accountId)
-      await notesRepository.delete(accountId)
-      await mapCompletionRepository.delete(accountId)
-      await checklistRepository.delete(accountId)
-      await walletSessionRepository.delete(accountId)
+      const caches = [
+        progressService,
+        walletService,
+        minisService,
+        wizardsVaultService,
+        dailyFractalsService,
+        weeklyRaidsService,
+        killproofService,
+        achievementService,
+        masteryPointsService,
+        charactersService
+      ]
+      for (const cache of caches) cache.clear(accountId)
+      const stores = [
+        trackerStateRepository,
+        historyRepository,
+        inventoryCache,
+        dashboardPreferences,
+        trackedAchievements,
+        notesRepository,
+        mapCompletionRepository,
+        checklistRepository,
+        walletSessionRepository
+      ]
+      for (const store of stores) await store.delete(accountId)
     }
   })
   const progressService = createProgressService({
@@ -378,11 +384,7 @@ app.whenReady().then(() => {
     }),
     settingsRepository: createFileAppSettingsRepository(join(userDataPath, APP_SETTINGS_FILE_NAME)),
     currentVersion: app.getVersion(),
-    onState: (state) => {
-      for (const window of BrowserWindow.getAllWindows()) {
-        if (!window.isDestroyed()) window.webContents.send(IPC_CHANNELS.updatesChanged, state)
-      }
-    }
+    onState: (state) => broadcast(IPC_CHANNELS.updatesChanged, state)
   })
   registerUpdateHandlers(updateService, isTrustedSender)
   const { logWatcher } = registerArcdps({ userDataPath, userAgent, isTrustedSender })
