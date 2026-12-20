@@ -5,10 +5,16 @@ import {
   completeSession,
   countSessionChanges,
   diffWallet,
-  summarizeSessionValue,
   toBalances
 } from '@shared/wallet-session.ts'
-import type { WalletSession, WalletSessionState } from '@shared/wallet-session.ts'
+import type { WalletSessionState } from '@shared/wallet-session.ts'
+import {
+  buildActiveSession,
+  buildItemChanges,
+  buildWalletSession,
+  SESSION_END,
+  SESSION_START
+} from '@shared/session-test-fixtures.ts'
 
 function currency(id: number, amount: number, order = id): WalletCurrency {
   return { id, name: `Currency ${id}`, description: '', icon: `icon-${id}`, order, amount }
@@ -39,41 +45,38 @@ describe('diffWallet', () => {
 })
 
 describe('completeSession', () => {
-  const ended = '2026-12-18T12:00:00.000Z'
+  const result = { changes: [], itemChanges: null, checkpoints: [], trades: null, crafts: [], itemRefs: [] }
 
   it('test_completeSession_noActiveSession_returnsStateUnchanged', () => {
     const state: WalletSessionState = { active: null, history: [] }
 
-    expect(completeSession(state, [currency(1, 5)], null, ended)).toBe(state)
+    expect(completeSession(state, result, SESSION_END)).toBe(state)
   })
 
-  it('test_completeSession_activeSession_storesChangesNewestFirst', () => {
-    const previous: WalletSession = { id: 'old', startedAt: ended, endedAt: ended, changes: [], itemChanges: null }
+  it('test_completeSession_activeSession_storesResultNewestFirst', () => {
     const state: WalletSessionState = {
-      active: { id: 'new', startedAt: '2026-12-18T10:00:00.000Z', startBalances: { '1': 100 }, startItems: null },
-      history: [previous]
+      active: buildActiveSession({ id: 'new' }),
+      history: [buildWalletSession({ id: 'old' })]
     }
+    const changes = diffWallet({ '1': 100 }, [currency(1, 150)])
 
-    const itemChanges = { inventory: [], materials: [] }
-
-    const next = completeSession(state, [currency(1, 150)], itemChanges, ended)
+    const next = completeSession(state, { ...result, changes, itemChanges: buildItemChanges() }, SESSION_END)
 
     expect(next.active).toBeNull()
     expect(next.history.map((session) => session.id)).toEqual(['new', 'old'])
-    expect(next.history[0]).toMatchObject({ endedAt: ended, changes: [{ id: 1, before: 100, after: 150 }], itemChanges })
+    expect(next.history[0]).toMatchObject({
+      startedAt: SESSION_START,
+      endedAt: SESSION_END,
+      changes: [{ id: 1, before: 100, after: 150 }],
+      itemChanges: buildItemChanges()
+    })
   })
 
   it('test_completeSession_fullHistory_dropsOldest', () => {
-    const history = Array.from({ length: MAX_WALLET_SESSIONS }, (_, index) => ({
-      id: `s${index}`,
-      startedAt: ended,
-      endedAt: ended,
-      changes: [],
-      itemChanges: null
-    }))
-    const state: WalletSessionState = { active: { id: 'new', startedAt: ended, startBalances: {}, startItems: null }, history }
+    const history = Array.from({ length: MAX_WALLET_SESSIONS }, (_, index) => buildWalletSession({ id: `s${index}` }))
+    const state: WalletSessionState = { active: buildActiveSession({ id: 'new' }), history }
 
-    const next = completeSession(state, [], null, ended)
+    const next = completeSession(state, result, SESSION_END)
 
     expect(next.history).toHaveLength(MAX_WALLET_SESSIONS)
     expect(next.history[0]?.id).toBe('new')
@@ -88,32 +91,7 @@ describe('countSessionChanges', () => {
     expect(countSessionChanges({ changes: diffWallet({}, [currency(1, 5)]), itemChanges: null })).toBe(1)
   })
 
-  it('test_countSessionChanges_trackedItems_addsInventoryAndMaterials', () => {
-    expect(countSessionChanges({ changes: [], itemChanges: { inventory: [item, item], materials: [item] } })).toBe(3)
-  })
-})
-
-describe('summarizeSessionValue', () => {
-  const coinChange = { id: 1, name: 'Coin', icon: 'coin.png', before: 1_000, after: 1_500 }
-  const itemChanges = {
-    inventory: [{ itemId: 7, name: 'Ectoplasm', icon: null, rarity: 'Exotic', before: 0, after: 2 }],
-    materials: []
-  }
-
-  it('test_summarizeSessionValue_pricedItems_addsItemValueToCoin', () => {
-    const value = summarizeSessionValue(
-      { changes: [coinChange], itemChanges, itemValues: { '7': { buy: 100, sell: 200, vendorValue: 1, flags: [] } } },
-      'instant-sell'
-    )
-
-    expect(value).toEqual({ coin: 500, items: 170, total: 670 })
-  })
-
-  it('test_summarizeSessionValue_noValues_reportsItemsUnavailable', () => {
-    expect(summarizeSessionValue({ changes: [coinChange], itemChanges }, 'listing')).toEqual({
-      coin: 500,
-      items: null,
-      total: 500
-    })
+  it('test_countSessionChanges_trackedItems_addsEveryItemPart', () => {
+    expect(countSessionChanges({ changes: [], itemChanges: buildItemChanges({ inventory: [item, item], materials: [item], delivery: [item] }) })).toBe(4)
   })
 })

@@ -142,6 +142,10 @@ export function buildGw2Client(overrides: Partial<Gw2Client> = {}): Gw2Client {
     getItemAttributeDetails: async () => [],
     getItemStats: async () => [],
     getGuild: async (guildId) => ({ id: guildId, name: 'Test Guild', tag: 'TEST' }),
+    getDelivery: async () => ({ coins: 0, items: [] }),
+    getTransactions: async () => [],
+    searchRecipesByOutput: async () => [],
+    getRecipes: async () => [],
     ...overrides
   }
 }

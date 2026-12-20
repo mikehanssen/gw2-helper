@@ -187,3 +187,16 @@
 .reminder-lead-field input {
   width: 64px;
 }
+
+/* Play sessions: export and import */
+.session-transfer-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.session-transfer-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}

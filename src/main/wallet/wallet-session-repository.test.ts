@@ -4,8 +4,9 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { EMPTY_WALLET_SESSION_STATE } from '@shared/wallet-session.ts'
 import { createFileWalletSessionRepository } from '@main/wallet/wallet-session-repository.ts'
 import { createTempDirectory, removeTempDirectory } from '@main/test-fixtures.ts'
+import { buildActiveSession, buildWalletSession } from '@shared/session-test-fixtures.ts'
 
-const ACTIVE = { id: 's1', startedAt: '2026-12-18T10:00:00.000Z', startBalances: { '1': 100 }, startItems: null }
+const ACTIVE = buildActiveSession({ id: 's1', startBalances: { '1': 100 } })
 
 describe('createFileWalletSessionRepository', () => {
   let directory: string
@@ -46,7 +47,7 @@ describe('createFileWalletSessionRepository', () => {
   })
 
   it('test_findByAccountId_storeWithoutItemFields_defaultsToUntracked', async () => {
-    const { startItems: _startItems, ...legacyActive } = ACTIVE
+    const legacyActive = { id: ACTIVE.id, startedAt: ACTIVE.startedAt, startBalances: ACTIVE.startBalances }
     const legacySession = { id: 'old', startedAt: ACTIVE.startedAt, endedAt: ACTIVE.startedAt, changes: [] }
     await writeFile(
       filePath,
@@ -55,8 +56,20 @@ describe('createFileWalletSessionRepository', () => {
 
     await expect(createFileWalletSessionRepository(filePath).findByAccountId('a')).resolves.toEqual({
       active: ACTIVE,
-      history: [{ ...legacySession, itemChanges: null }]
+      history: [buildWalletSession(legacySession)]
     })
+  })
+
+  it('test_findByAccountId_sessionWithoutTradingPostParts_defaultsThemEmpty', async () => {
+    const itemChanges = { inventory: [], materials: [] }
+    const session = { id: 'old', startedAt: ACTIVE.startedAt, endedAt: ACTIVE.startedAt, changes: [], itemChanges }
+    const active = { ...ACTIVE, startItems: { inventory: { '1': 2 }, materials: {} } }
+    await writeFile(filePath, JSON.stringify({ version: 1, accounts: { a: { active, history: [session] } } }))
+
+    const state = await createFileWalletSessionRepository(filePath).findByAccountId('a')
+
+    expect(state.active?.startItems).toEqual({ inventory: { '1': 2 }, materials: {}, delivery: {}, listings: {} })
+    expect(state.history[0]?.itemChanges).toEqual({ ...itemChanges, delivery: [], listings: [] })
   })
 
   it('test_delete_removesOnlyThatAccount', async () => {

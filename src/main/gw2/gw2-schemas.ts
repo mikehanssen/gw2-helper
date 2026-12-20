@@ -341,6 +341,35 @@ const priceQuoteSchema = z.object({ unit_price: z.number().int().nonnegative() }
 
 export const pricesSchema = z.array(z.object({ id: z.number().int(), buys: priceQuoteSchema, sells: priceQuoteSchema }))
 
+export const deliverySchema = z.object({
+  coins: z.number().int().nonnegative(),
+  items: z.array(z.object({ id: z.number().int(), count: z.number().int().positive() }))
+})
+
+/** Open orders (`current`) and filled ones (`history`, last 90 days, newest first; `purchased` set). */
+export const transactionsSchema = z.array(
+  z.object({
+    id: z.number().int(),
+    item_id: z.number().int(),
+    price: z.number().int().nonnegative(),
+    quantity: z.number().int().positive(),
+    created: z.string(),
+    purchased: z.string().optional()
+  })
+)
+
+export const recipeIdsSchema = z.array(z.number().int())
+
+export const recipesSchema = z.array(
+  z.object({
+    id: z.number().int(),
+    output_item_id: z.number().int(),
+    output_item_count: z.number().int().positive(),
+    /** `type` is Item, Currency or GuildUpgrade. */
+    ingredients: z.array(z.object({ type: z.string(), id: z.number().int(), count: z.number().int().positive() }))
+  })
+)
+
 export const materialCategoriesSchema = z.array(
   z.object({ id: z.number().int(), name: z.string(), items: z.array(z.number().int()), order: z.number().int() })
 )
@@ -541,3 +570,6 @@ export type AchievementCategoryDetails = z.infer<typeof achievementCategoriesSch
 export type AchievementGroup = z.infer<typeof achievementGroupsSchema>[number]
 export type NamedIcon = z.infer<typeof namedIconsSchema>[number]
 export type Raid = z.infer<typeof raidsSchema>[number]
+export type Delivery = z.infer<typeof deliverySchema>
+export type Transaction = z.infer<typeof transactionsSchema>[number]
+export type Recipe = z.infer<typeof recipesSchema>[number]

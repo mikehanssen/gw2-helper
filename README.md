@@ -106,6 +106,9 @@ src/
     event-loot/ World bosses and meta chests looted today
     event-reminders/ Reminder settings repository and the main-process scheduler
     prices/     Trading Post prices per item, and item values for play sessions
+    trading-post/ Delivery box, open orders and filled trades (play sessions)
+    recipes/    Craft detection for play sessions (recipe lookups cached for the app's lifetime)
+    wallet/     Wallet overview, play sessions and the background snapshot scheduler
     updates/    Update service: electron-updater on Windows, GitHub release check on macOS; app settings repository
     storage/    Serialized, atomic JSON file store shared by the repositories
     ipc/        IPC handlers, all returning { success, data, error }
@@ -208,15 +211,41 @@ src/
   (bells are kept) and sets the lead time (1–30 minutes, default 5). Saved app-wide in
   `<userData>/event-reminders.json` (`0600`). On Windows the app sets its AppUserModelID (`com.gwhelper.app`) so
   notifications show.
-- **Play sessions** (sidebar › Account › Play sessions, started from the top bar): wallet and item changes between
-  start and stop. Each session is valued: coin change plus the net value of item changes, and gold per hour (sessions
-  under a minute get no rate). Choose instant sell (highest buy order) or sell listing (lowest listing), both after
-  the 15% Trading Post fees, or vendor value; account-bound and bind-on-use items count at vendor value, no-sell items
-  at nothing. The choice is remembered. Prices (`/v2/commerce/prices`, cached 15 minutes, shared with inventory
-  cleanup) and vendor values are saved with the session when it stops, so old sessions keep their value; the live
-  view uses current prices. If prices fail the session is stored without them and shows coin only. "Use as my gold
-  per hour" copies a session's rate into the legendary time-remaining calculator. Stored per account in
-  `<userData>/wallet-sessions.json` (last 50) and deleted with the account.
+- **Play sessions** (sidebar › Account › Play sessions, started from the top bar): what you earned and spent between
+  start and stop. At the start and then every 5 minutes (in the main process, so also while the window is hidden or
+  the session dialog is closed) a snapshot records the wallet, items and the Trading Post: coin and items in the
+  delivery box (`/v2/commerce/delivery`), coin held by open buy orders and items listed for sale
+  (`/v2/commerce/transactions/current/buys|sells`). Moving items between bags, storage and the Trading Post therefore
+  nets to zero. Each snapshot stores only what changed since the one before; past 288 snapshots, older ones are merged
+  in pairs so totals stay exact. At stop, trades filled during the session are read from
+  `/v2/commerce/transactions/history/buys|sells`, and crafts are found by looking up recipes for gained items whose
+  ingredients went down (`/v2/recipes/search?output=` + `/v2/recipes`, at most 40 lookups, cached for the app's
+  lifetime; Mystic Forge recipes aren't in the API). Keys without the `tradingpost` scope get sessions without the
+  Trading Post; a snapshot that fails is skipped and the next one covers the gap.
+  - **Value:** *Earned* = coin income (summed per interval between snapshots, with Trading Post purchases added back)
+    plus looted items. *Bought* = coin paid on the Trading Post; bought items count at the price paid, so buying neither
+    earns nor loses. A craft counts at the value of its ingredients. *Sold* = owned items sold on the Trading Post,
+    *Used up* = items consumed, salvaged or deleted, *Spent* = other coin outflows (vendors, waypoints, listing fees).
+    *Net* = earned − spent − sold − used up. Gold per hour uses Earned. Items are valued with instant sell (highest buy
+    order) or sell listing (lowest listing), both after the 15% Trading Post fees, or vendor value; account-bound and
+    bind-on-use items count at vendor value, no-sell items at nothing. The choice is remembered.
+  - **Over time:** a chart of Earned, Spent & used and Net at every snapshot, and a list of all snapshots (coin in
+    wallet, delivery box and buy orders, the change since the previous snapshot, running totals, and every item and
+    currency that changed).
+  - Prices (`/v2/commerce/prices`, cached 15 minutes, shared with inventory cleanup) and vendor values are saved with
+    the session when it stops, so old sessions keep their value; the live view uses current prices. If prices fail
+    the session is stored without them and shows coin only. "Use as my gold per hour" copies a session's earned rate
+    into the legendary time-remaining calculator.
+  - **Export and import** (Settings › Play sessions): exports every account's stored sessions as JSON (every stored
+    field, grouped by GW2 account GUID; `format: gw-helper-play-sessions`, `version: 1`) or CSV (one row per session
+    with the account name and the breakdown in copper, valued with the current choice; cells that start like a formula
+    are prefixed with `'`). Import takes a JSON export (at most 50 MB, validated before anything is written), chosen
+    and read in the main process. Sessions are merged by ID: session IDs are random UUIDs, so they're unique across
+    devices, a session already present is kept as is, and importing the same file twice adds nothing. Each account
+    keeps its newest 50; accounts in the file that aren't added on this device are skipped and named in the result.
+    A running session is never exported or replaced.
+  - Stored per account in `<userData>/wallet-sessions.json` (last 50) and deleted with the account. Sessions saved
+    before snapshots existed still open; their value is computed from start and end only.
 - **Wiki panel:** every "Open on wiki" link opens the page in a resizable panel on the right of the window (drag its
   edge; back/forward, open in browser, close). It is an isolated Electron `WebContentsView` with its own session and no
   preload, locked to `https://wiki.guildwars2.com`; links to other https sites open in your browser, everything else is

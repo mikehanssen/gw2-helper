@@ -1,3 +1,4 @@
+import { readFile, stat, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { IPC_CHANNELS } from '@shared/ipc.ts'
 import { DPS_REPORT_ORIGIN } from '@shared/combat-logs.ts'
@@ -7,6 +8,7 @@ import { usefulLinkOrigins } from '@shared/useful-links.ts'
 import { EVENT_METAS } from '@shared/event-timers/event-metas.ts'
 import type { EventReminderOpened } from '@shared/event-timers/event-reminders.ts'
 import type { EventOccurrence } from '@shared/event-timers/event-schedule.ts'
+import type { SessionExportFormat } from '@shared/session-transfer.ts'
 import { app, BrowserWindow, clipboard, dialog, Notification, shell } from 'electron'
 import { createArcdpsService } from '@main/arcdps/arcdps-service.ts'
 import { createFileArcdpsSettingsRepository } from '@main/arcdps/arcdps-settings-repository.ts'
@@ -69,7 +71,12 @@ import { createItemPriceService } from '@main/prices/item-price-service.ts'
 import { createItemValueLoader } from '@main/prices/item-value-loader.ts'
 import { createWalletService } from '@main/wallet/wallet-service.ts'
 import { createFileWalletSessionRepository } from '@main/wallet/wallet-session-repository.ts'
+import { createSessionCheckpointScheduler } from '@main/wallet/session-checkpoint-scheduler.ts'
+import { createSessionTransferService } from '@main/wallet/session-transfer-service.ts'
+import type { OpenTextFile, SaveTextFile } from '@main/wallet/session-transfer-service.ts'
 import { createWalletSessionService } from '@main/wallet/wallet-session-service.ts'
+import { createTradingPostService } from '@main/trading-post/trading-post-service.ts'
+import { createCraftDetector } from '@main/recipes/craft-detector.ts'
 import { createMinisService } from '@main/minis/minis-service.ts'
 import { fetchGemStoreMiniItemIds } from '@main/minis/gem-store-minis.ts'
 import { fetchMiniAcquisitionData } from '@main/minis/mini-acquisitions.ts'
@@ -186,6 +193,35 @@ function broadcast(channel: string, payload?: unknown): void {
   for (const window of BrowserWindow.getAllWindows()) {
     if (!window.isDestroyed()) window.webContents.send(channel, payload)
   }
+}
+
+const EXPORT_FILTERS: Readonly<Record<SessionExportFormat, Electron.FileFilter>> = {
+  json: { name: 'JSON', extensions: ['json'] },
+  csv: { name: 'CSV', extensions: ['csv'] }
+}
+
+/** Exports go wherever the user picks; the file is theirs, so it gets normal permissions rather than `0600`. */
+const saveTextFile: SaveTextFile = async ({ defaultFileName, format, content }) => {
+  const parent = BrowserWindow.getFocusedWindow()
+  const options: Electron.SaveDialogOptions = {
+    defaultPath: join(app.getPath('downloads'), defaultFileName),
+    filters: [EXPORT_FILTERS[format]]
+  }
+  const result = parent ? await dialog.showSaveDialog(parent, options) : await dialog.showSaveDialog(options)
+  if (result.canceled || !result.filePath) return null
+  await writeFile(result.filePath, content, 'utf8')
+  return result.filePath
+}
+
+/** Checks the size before reading, so a huge file is refused without loading it. */
+const openTextFile: OpenTextFile = async (maxBytes) => {
+  const parent = BrowserWindow.getFocusedWindow()
+  const options: Electron.OpenDialogOptions = { properties: ['openFile'], filters: [EXPORT_FILTERS.json] }
+  const result = parent ? await dialog.showOpenDialog(parent, options) : await dialog.showOpenDialog(options)
+  const filePath = result.canceled ? undefined : result.filePaths[0]
+  if (!filePath) return null
+  if ((await stat(filePath)).size > maxBytes) return { filePath, content: null }
+  return { filePath, content: await readFile(filePath, 'utf8') }
 }
 
 async function chooseDirectory(title: string): Promise<string | null> {
@@ -374,9 +410,15 @@ app.whenReady().then(() => {
   const walletSessionService = createWalletSessionService({
     walletService,
     inventoryService,
+    tradingPostService: createTradingPostService({ gw2Client, getApiKey: accountService.getApiKey }),
     resolveItemDetails,
     repository: walletSessionRepository,
-    loadItemValues
+    loadItemValues,
+    detectCrafts: createCraftDetector({ gw2Client })
+  })
+  const sessionCheckpoints = createSessionCheckpointScheduler({
+    listAccountIds: async () => (await accountService.list()).map((account) => account.id),
+    walletSessionService
   })
   const inventoryCleanupService = createInventoryCleanupService({
     inventoryService,
@@ -423,7 +465,14 @@ app.whenReady().then(() => {
   const wikiContentService = createWikiContentService({ userAgent })
   registerWikiHandlers(() => wikiPanel, wikiContentService, isTrustedSender)
   registerInventoryHandlers({ inventoryService, inventoryCleanupService }, isTrustedSender)
-  registerWalletHandlers({ accountService, walletService, walletSessionService }, isTrustedSender)
+  const sessionTransferService = createSessionTransferService({
+    accountService,
+    repository: walletSessionRepository,
+    saveTextFile,
+    openTextFile
+  })
+  registerWalletHandlers({ accountService, walletService, walletSessionService, sessionTransferService }, isTrustedSender)
+  sessionCheckpoints.start()
   registerMinisHandlers(minisService, isTrustedSender)
   registerMaterialsHandlers(materialStorageService, isTrustedSender)
   registerLegendaryArmoryHandlers(legendaryArmoryService, isTrustedSender)
@@ -475,6 +524,7 @@ app.whenReady().then(() => {
     updateService.stop()
     logWatcher.stop()
     eventReminderService.stop()
+    sessionCheckpoints.stop()
   })
   createMainWindow()
   void updateService.start()

@@ -5,11 +5,12 @@ import { useSync } from '@renderer/sync/sync-context.tsx'
 import { VALUATION_MODE_OPTIONS } from '@renderer/wallet-session/valuation-mode.ts'
 import { useWalletSession } from '@renderer/wallet-session/wallet-session-context.tsx'
 import { goldPerHour } from '@shared/loot-value.ts'
-import { summarizeSessionValue } from '@shared/wallet-session.ts'
-import type { WalletSession } from '@shared/wallet-session.ts'
+import type { SessionBreakdown } from '@shared/session-breakdown.ts'
 
 interface SessionValueProps {
-  session: Pick<WalletSession, 'changes' | 'itemChanges' | 'itemValues'>
+  breakdown: SessionBreakdown
+  /** Whether items were tracked at all; when not, item figures are left out. */
+  hasItems: boolean
   /** Session span for the hourly rate; `endedAt` is "now" while the session runs. */
   startedAt: string
   endedAt: string
@@ -41,11 +42,20 @@ function UseAsGoldPerHour({ copperPerHour }: Readonly<{ copperPerHour: number }>
   )
 }
 
-/** Coin plus looted items at Trading Post or vendor prices, and the hourly rate. */
-export function SessionValue({ session, startedAt, endedAt }: Readonly<SessionValueProps>) {
+function Figure({ label, value, title, isHeadline = false }: Readonly<{ label: string; value: string; title: string; isHeadline?: boolean }>) {
+  return (
+    <div title={title}>
+      <dt className="faint small">{label}</dt>
+      <dd className={isHeadline ? 'session-value-total' : undefined}>{value}</dd>
+    </div>
+  )
+}
+
+/** What the session earned, where it went, and the hourly rate (based on what was earned). */
+export function SessionValue({ breakdown, hasItems, startedAt, endedAt }: Readonly<SessionValueProps>) {
   const { valuationMode, setValuationMode } = useWalletSession()
-  const value = summarizeSessionValue(session, valuationMode)
-  const perHour = goldPerHour(value.total, startedAt, endedAt)
+  const perHour = goldPerHour(breakdown.earned, startedAt, endedAt)
+  const hasItemFigures = hasItems && breakdown.hasItemValues
 
   return (
     <section className="session-changes-group session-value" aria-label="Session value">
@@ -60,27 +70,45 @@ export function SessionValue({ session, startedAt, endedAt }: Readonly<SessionVa
         />
       </div>
       <dl className="session-value-figures">
-        <div>
-          <dt className="faint small">Coin</dt>
-          <dd>{formatSignedGold(value.coin)}</dd>
-        </div>
-        <div>
-          <dt className="faint small">Items</dt>
-          <dd>{value.items === null ? 'Unavailable' : formatSignedGold(value.items)}</dd>
-        </div>
-        <div>
-          <dt className="faint small">Total</dt>
-          <dd className="session-value-total">{formatSignedGold(value.total)}</dd>
-        </div>
-        <div>
-          <dt className="faint small">Per hour</dt>
-          <dd>{perHour === null ? '—' : formatSignedGold(perHour)}</dd>
-        </div>
+        <Figure
+          label="Earned"
+          value={formatSignedGold(breakdown.earned)}
+          title={`Coin income ${formatGold(breakdown.coinIncome)} plus loot ${formatGold(breakdown.loot)}, whatever you spent it on afterwards`}
+          isHeadline
+        />
+        <Figure label="Per hour" value={perHour === null ? '—' : formatSignedGold(perHour)} title="Earned per hour" />
+        <Figure
+          label="Spent"
+          value={formatGold(breakdown.spent)}
+          title="Coin spent outside Trading Post purchases: vendors, waypoints, repairs, listing fees, gem exchange"
+        />
+        <Figure
+          label="Bought"
+          value={formatGold(breakdown.bought)}
+          title="Paid for Trading Post purchases; the items count at that price, so buying doesn’t lower what you earned"
+        />
+        {hasItemFigures && (
+          <>
+            <Figure label="Sold" value={formatGold(breakdown.sold)} title="Value of items you owned before the session and sold" />
+            <Figure
+              label="Used up"
+              value={formatGold(breakdown.usedUp)}
+              title="Items consumed, salvaged, deleted or used in crafts the API doesn’t list (such as the Mystic Forge)"
+            />
+          </>
+        )}
+        <Figure label="Net" value={formatSignedGold(breakdown.net)} title="Earned minus spent, sold and used up" />
       </dl>
-      {value.items === null && session.itemChanges && (
+      {breakdown.crafted > 0 && (
+        <p className="faint small">
+          {breakdown.crafted} {breakdown.crafted === 1 ? 'craft' : 'crafts'} found; crafted items count at the value of
+          their ingredients, so crafting neither earns nor loses.
+        </p>
+      )}
+      {hasItems && !breakdown.hasItemValues && (
         <p className="faint small">Item prices couldn’t be loaded for this session, so only coin is counted.</p>
       )}
-      {valuationMode !== 'vendor' && value.items !== null && (
+      {valuationMode !== 'vendor' && hasItemFigures && (
         <p className="faint small">Trading Post values are after the 15% fees; account-bound items count at vendor value.</p>
       )}
       {perHour !== null && <UseAsGoldPerHour copperPerHour={perHour} />}

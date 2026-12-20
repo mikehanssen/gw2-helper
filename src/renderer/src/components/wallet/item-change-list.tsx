@@ -1,3 +1,4 @@
+import { ItemIcon } from '@renderer/components/wallet/item-icon.tsx'
 import { formatGold, formatSignedGold } from '@renderer/lib/format.ts'
 import { itemDelta } from '@shared/item-session.ts'
 import type { ItemChange } from '@shared/item-session.ts'
@@ -38,11 +39,7 @@ export function ItemChangeList({ changes, emptyLabel, values }: Readonly<ItemCha
     <ul className="wallet-change-list">
       {changes.map((change) => (
         <li key={change.itemId} className="wallet-change">
-          {change.icon ? (
-            <img src={change.icon} alt="" width={24} height={24} loading="lazy" className="currency-icon" />
-          ) : (
-            <span className="currency-icon session-item-placeholder" aria-hidden="true" />
-          )}
+          <ItemIcon icon={change.icon} />
           <span className="wallet-change-name" title={change.name}>
             {change.name}
           </span>

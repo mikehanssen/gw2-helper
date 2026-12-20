@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import { IPC_CHANNELS } from '@shared/ipc.ts'
+import { sessionExportInputSchema } from '@shared/session-transfer.ts'
 import { walletSessionIdSchema } from '@shared/wallet-session.ts'
 import type { AccountService } from '@main/accounts/account-service.ts'
 import { handleAccountId, handleAccountRead, handleAccountWrite } from '@main/ipc/account-handlers.ts'
@@ -7,6 +8,7 @@ import { createHandlerRegistrar } from '@main/ipc/create-handler-registrar.ts'
 import { accountIdInputSchema, accountReadInputSchema } from '@main/ipc/input-schemas.ts'
 import type { SenderValidator } from '@main/ipc/trusted-sender.ts'
 import type { WalletService } from '@main/wallet/wallet-service.ts'
+import type { SessionTransferService } from '@main/wallet/session-transfer-service.ts'
 import type { WalletSessionService } from '@main/wallet/wallet-session-service.ts'
 
 const removeSessionInputSchema = z.object({ accountId: accountIdInputSchema, sessionId: walletSessionIdSchema })
@@ -15,10 +17,11 @@ interface WalletHandlerDeps {
   accountService: Pick<AccountService, 'list'>
   walletService: WalletService
   walletSessionService: WalletSessionService
+  sessionTransferService: SessionTransferService
 }
 
 export function registerWalletHandlers(
-  { accountService, walletService, walletSessionService }: Readonly<WalletHandlerDeps>,
+  { accountService, walletService, walletSessionService, sessionTransferService }: Readonly<WalletHandlerDeps>,
   isTrustedSender: SenderValidator
 ): void {
   const handle = createHandlerRegistrar(isTrustedSender)
@@ -80,4 +83,11 @@ export function registerWalletHandlers(
     async ({ accountId, sessionId }) =>
       walletSessionService.remove(accountId, sessionId)
   )
+
+  handle(IPC_CHANNELS.walletSessionsExport, 'export wallet sessions', (input) =>
+    sessionTransferService.exportAll(sessionExportInputSchema.parse(input))
+  )
+
+  // Takes no input: the file is chosen in a main-process dialog and read here, never passed through the renderer.
+  handle(IPC_CHANNELS.walletSessionsImport, 'import wallet sessions', () => sessionTransferService.importFile())
 }

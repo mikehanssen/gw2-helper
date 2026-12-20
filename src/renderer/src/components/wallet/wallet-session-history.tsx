@@ -6,7 +6,8 @@ import { formatClockTime, formatDate, formatDuration, formatSignedGold } from '@
 import { useWalletSession } from '@renderer/wallet-session/wallet-session-context.tsx'
 import { goldPerHour } from '@shared/loot-value.ts'
 import type { ValuationMode } from '@shared/loot-value.ts'
-import { countSessionChanges, summarizeSessionValue } from '@shared/wallet-session.ts'
+import { breakdownSession } from '@shared/session-breakdown.ts'
+import { countSessionChanges } from '@shared/wallet-session.ts'
 import type { WalletSession } from '@shared/wallet-session.ts'
 
 function sessionLabel(session: Readonly<WalletSession>): string {
@@ -19,9 +20,9 @@ function changeLabel(count: number): string {
   return `${count} ${count === 1 ? 'change' : 'changes'}`
 }
 
-/** "+12g 40s/h", so farms can be compared at a glance; null for sessions too short to rate. */
+/** "+12g 40s/h" earned, so farms can be compared at a glance; null for sessions too short to rate. */
 function rateLabel(session: Readonly<WalletSession>, mode: ValuationMode): string | null {
-  const perHour = goldPerHour(summarizeSessionValue(session, mode).total, session.startedAt, session.endedAt)
+  const perHour = goldPerHour(breakdownSession(session, mode).earned, session.startedAt, session.endedAt)
   return perHour === null ? null : `${formatSignedGold(perHour)}/h`
 }
 
@@ -47,13 +48,7 @@ export function WalletSessionHistory() {
                       .join(' · ')}
                   </span>
                 </summary>
-                <SessionChanges
-                  changes={session.changes}
-                  itemChanges={session.itemChanges}
-                  itemValues={session.itemValues}
-                  startedAt={session.startedAt}
-                  endedAt={session.endedAt}
-                />
+                <SessionChanges session={session} />
                 <div className="wallet-session-card-actions">
                   <button
                     type="button"

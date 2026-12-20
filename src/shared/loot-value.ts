@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import { TRADING_POST_PAYOUT, canVendor, isTradingPostSellable } from '@shared/inventory-cleanup.ts'
+import { allItemChanges } from '@shared/item-session.ts'
 import type { ItemChanges } from '@shared/item-session.ts'
 
 export const VALUATION_MODES = ['instant-sell', 'listing', 'vendor'] as const
@@ -59,7 +60,8 @@ export function unitValue(input: Readonly<ItemValueInput>, mode: ValuationMode):
 }
 
 /**
- * Values every item change. A move between bags and material storage nets to zero, since both sides are valued.
+ * Values every item change. A move between bags, material storage and the Trading Post nets to zero, since both
+ * sides are valued.
  * Items without a saved value count as 0.
  */
 export function valueItemChanges(
@@ -69,7 +71,7 @@ export function valueItemChanges(
 ): ItemChangeValuation {
   const byItemId = new Map<number, ItemValue>()
   let itemTotal = 0
-  for (const change of [...itemChanges.inventory, ...itemChanges.materials]) {
+  for (const change of allItemChanges(itemChanges)) {
     const input = values[String(change.itemId)]
     const unit = input ? unitValue(input, mode) : { unitValue: 0, basis: 'none' as const }
     const delta = change.after - change.before

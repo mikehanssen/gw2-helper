@@ -27,6 +27,7 @@ import type { MaterialStorage } from '@shared/materials.ts'
 import type { HistoryEntry } from '@shared/legendary/eta/rates.ts'
 import type { MiniOverview } from '@shared/minis.ts'
 import type { WalletOverview } from '@shared/wallet.ts'
+import type { SessionExportInput, SessionExportResult, SessionImportResult } from '@shared/session-transfer.ts'
 import type { WalletSessionPreview, WalletSessionState } from '@shared/wallet-session.ts'
 import type { WizardsVaultOverview } from '@shared/wizards-vault.ts'
 import type {
@@ -80,6 +81,8 @@ export const IPC_CHANNELS = {
   walletSessionStop: 'wallet:sessionStop',
   walletSessionDiscard: 'wallet:sessionDiscard',
   walletSessionRemove: 'wallet:sessionRemove',
+  walletSessionsExport: 'wallet:sessionsExport',
+  walletSessionsImport: 'wallet:sessionsImport',
   minisOverview: 'minis:overview',
   materialStorage: 'materials:storage',
   legendaryArmory: 'legendaryArmory:get',
@@ -172,12 +175,16 @@ export interface GwHelperApi {
     getSessions: (accountId: string) => Promise<IpcResult<WalletSessionState>>
     /** Snapshots the wallet and items as the session's starting point; a running session is kept as is. */
     startSession: (accountId: string) => Promise<IpcResult<WalletSessionState>>
-    /** Wallet and item changes since the running session started; cached unless `force`. */
+    /** Wallet, item and Trading Post changes plus the snapshots since the running session started; cached unless `force`. */
     getSessionPreview: (input: AccountReadInput) => Promise<IpcResult<WalletSessionPreview>>
     /** Snapshots the wallet and items again and stores what changed as a completed session. */
     stopSession: (accountId: string) => Promise<IpcResult<WalletSessionState>>
     discardSession: (accountId: string) => Promise<IpcResult<WalletSessionState>>
     removeSession: (input: { accountId: string; sessionId: string }) => Promise<IpcResult<WalletSessionState>>
+    /** Asks where to save, then writes every account's sessions as JSON (importable) or CSV (one row per session). */
+    exportAllSessions: (input: SessionExportInput) => Promise<IpcResult<SessionExportResult>>
+    /** Asks for an exported JSON file and merges its sessions into the matching accounts on this device. */
+    importSessions: () => Promise<IpcResult<SessionImportResult>>
   }
   minis: {
     /** Every miniature with the account's unlock state; cached for 5 minutes unless `force`. */

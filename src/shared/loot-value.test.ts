@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { distinctItemIds, goldPerHour, unitValue, valueItemChanges, valueItemStacks } from '@shared/loot-value.ts'
 import type { ItemValueInput, ItemValues } from '@shared/loot-value.ts'
+import { buildItemChanges } from '@shared/session-test-fixtures.ts'
 
 const TRADABLE: ItemValueInput = { buy: 100, sell: 120, vendorValue: 8, flags: [] }
 const BOUND: ItemValueInput = { buy: null, sell: null, vendorValue: 30, flags: ['AccountBound'] }
@@ -36,7 +37,7 @@ describe('valueItemChanges', () => {
   it('test_valueItemChanges_gainsAndLosses_netTotal', () => {
     const values: ItemValues = { '1': TRADABLE, '2': BOUND }
     const result = valueItemChanges(
-      { inventory: [change(1, 0, 10), change(2, 3, 1)], materials: [] },
+      buildItemChanges({ inventory: [change(1, 0, 10), change(2, 3, 1)], materials: [] }),
       values,
       'instant-sell'
     )
@@ -48,7 +49,7 @@ describe('valueItemChanges', () => {
 
   it('test_valueItemChanges_depositToMaterialStorage_netsToZero', () => {
     const result = valueItemChanges(
-      { inventory: [change(1, 5, 0)], materials: [change(1, 0, 5)] },
+      buildItemChanges({ inventory: [change(1, 5, 0)], materials: [change(1, 0, 5)] }),
       { '1': TRADABLE },
       'instant-sell'
     )
@@ -58,7 +59,7 @@ describe('valueItemChanges', () => {
   })
 
   it('test_valueItemChanges_missingValue_countsAsZero', () => {
-    const result = valueItemChanges({ inventory: [change(9, 0, 4)], materials: [] }, {}, 'listing')
+    const result = valueItemChanges(buildItemChanges({ inventory: [change(9, 0, 4)], materials: [] }), {}, 'listing')
 
     expect(result.byItemId.get(9)).toEqual({ unitValue: 0, total: 0, basis: 'none' })
     expect(result.itemTotal).toBe(0)

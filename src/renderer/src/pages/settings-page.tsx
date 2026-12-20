@@ -3,6 +3,7 @@ import { AppearanceTab } from '@renderer/components/settings/appearance-tab.tsx'
 import { ArcdpsTab } from '@renderer/components/settings/arcdps-tab.tsx'
 import { AccountSettingsCard } from '@renderer/components/settings/account-settings-card.tsx'
 import { GoalsTab } from '@renderer/components/settings/goals-tab.tsx'
+import { PlaySessionsTab } from '@renderer/components/settings/play-sessions-tab.tsx'
 import { RemindersTab } from '@renderer/components/settings/reminders-tab.tsx'
 import { UpdatesTab } from '@renderer/components/settings/updates-tab.tsx'
 import { useNavigation } from '@renderer/navigation/navigation-context.tsx'
@@ -14,6 +15,7 @@ const TABS: readonly { id: SettingsTab; label: string }[] = [
   { id: 'appearance', label: 'Appearance' },
   { id: 'goals', label: 'Goals' },
   { id: 'reminders', label: 'Reminders' },
+  { id: 'sessions', label: 'Play sessions' },
   { id: 'arcdps', label: 'arcdps' },
   { id: 'updates', label: 'Updates' }
 ]
@@ -23,6 +25,7 @@ function TabContent({ tab }: Readonly<{ tab: SettingsTab }>) {
   if (tab === 'appearance') return <AppearanceTab />
   if (tab === 'goals') return <GoalsTab />
   if (tab === 'reminders') return <RemindersTab />
+  if (tab === 'sessions') return <PlaySessionsTab />
   if (tab === 'arcdps') return <ArcdpsTab />
   return <UpdatesTab />
 }

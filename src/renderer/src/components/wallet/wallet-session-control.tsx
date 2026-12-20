@@ -65,7 +65,7 @@ function LiveSessionDialog({ accountId, session, isOpen, onClose, onStop }: Read
       <SessionDialog
         isOpen={isOpen && !isConfirmingDiscard}
         title="Play session"
-        subtitle={`Started ${formatClockTime(startedAt)} · running ${formatDuration(startedAt, now)}. The API updates wallets and inventories every few minutes.`}
+        subtitle={`Started ${formatClockTime(startedAt)} · running ${formatDuration(startedAt, now)}. The API updates wallets and inventories every few minutes; a snapshot is saved about every 5 minutes, even while this window is closed.`}
         onClose={onClose}
         actions={
           <>
@@ -85,13 +85,7 @@ function LiveSessionDialog({ accountId, session, isOpen, onClose, onStop }: Read
       >
         {error && <p className="small wallet-session-error">Couldn’t load session changes: {error}</p>}
         {preview ? (
-          <SessionChanges
-            changes={preview.changes}
-            itemChanges={preview.itemChanges}
-            itemValues={preview.itemValues}
-            startedAt={session.startedAt}
-            endedAt={preview.fetchedAt}
-          />
+          <SessionChanges session={{ ...preview, startedAt: session.startedAt, endedAt: preview.fetchedAt }} />
         ) : (
           <p className="muted small">Loading changes…</p>
         )}
@@ -143,13 +137,7 @@ function SummaryDialog({ session, onClose }: Readonly<{ session: WalletSession |
       }
     >
       {session && (
-        <SessionChanges
-          changes={session.changes}
-          itemChanges={session.itemChanges}
-          itemValues={session.itemValues}
-          startedAt={session.startedAt}
-          endedAt={session.endedAt}
-        />
+        <SessionChanges session={session} />
       )}
     </SessionDialog>
   )
@@ -200,7 +188,7 @@ export function WalletSessionControl({ accountId }: Readonly<{ accountId: string
           className="btn btn--small btn--secondary"
           onClick={() => void start()}
           disabled={isBusy}
-          title="Snapshot your wallet, inventory and material storage now and see what changes while you play"
+          title="Snapshot your wallet, items and Trading Post now and every 5 minutes, and see what you earn and spend while you play"
         >
           <Play size={14} strokeWidth={2} aria-hidden="true" />
           {isBusy ? 'Starting' : 'Start session'}

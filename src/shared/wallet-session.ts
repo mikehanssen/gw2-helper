@@ -1,9 +1,9 @@
 import { z } from 'zod'
-import { idCountsSchema } from '@shared/schemas.ts'
-import { itemChangesSchema, itemSnapshotSchema } from '@shared/item-session.ts'
-import type { ItemChanges } from '@shared/item-session.ts'
-import { itemValuesSchema, valueItemChanges } from '@shared/loot-value.ts'
-import type { ItemValues, ValuationMode } from '@shared/loot-value.ts'
+import { idCountsSchema, itemRefSchema } from '@shared/schemas.ts'
+import { allItemChanges, itemChangesSchema, itemSnapshotSchema } from '@shared/item-session.ts'
+import { itemValuesSchema } from '@shared/loot-value.ts'
+import { sessionCheckpointSchema } from '@shared/session-timeline.ts'
+import { coinHoldingsSchema, sessionCraftSchema, tradingPostTradesSchema } from '@shared/trading-post.ts'
 import { COIN_CURRENCY_ID } from '@shared/wallet.ts'
 import type { WalletCurrency } from '@shared/wallet.ts'
 
@@ -23,13 +23,41 @@ export const walletChangeSchema = z.object({
   after: z.number().int().nonnegative()
 })
 
+/** Everything read at the newest snapshot, so the next one can be stored as a difference. */
+export const sessionStateSnapshotSchema = z.object({
+  at: z.string(),
+  balances: walletBalancesSchema,
+  coin: coinHoldingsSchema,
+  items: itemSnapshotSchema.nullable()
+})
+
 export const activeWalletSessionSchema = z.object({
   id: walletSessionIdSchema,
   startedAt: z.string(),
   startBalances: walletBalancesSchema,
   /** Null when items couldn't be read at the start (e.g. the key lacks inventory access) or for older sessions. */
-  startItems: itemSnapshotSchema.nullable().default(null)
+  startItems: itemSnapshotSchema.nullable().default(null),
+  /** False when the Trading Post couldn't be read at the start; it is then left out for the whole session. */
+  tracksTradingPost: z.boolean().default(false),
+  /** Oldest first; the first is the start. Empty for sessions started before snapshots were taken. */
+  checkpoints: z.array(sessionCheckpointSchema).default([]),
+  latest: sessionStateSnapshotSchema.nullable().default(null)
 })
+
+/** Session data beyond the wallet changes; every field defaults for sessions stored before it existed. */
+const sessionDetailFields = {
+  /** Null when items weren't tracked for this session. */
+  itemChanges: itemChangesSchema.nullable().default(null),
+  /** Prices of the items involved; absent for older sessions or when prices failed. */
+  itemValues: itemValuesSchema.optional(),
+  /** Snapshots taken while the session ran, oldest first, ending with the stop. */
+  checkpoints: z.array(sessionCheckpointSchema).default([]),
+  /** Trading Post buys and sales filled during the session; null when the Trading Post wasn't tracked. */
+  trades: tradingPostTradesSchema.nullable().default(null),
+  crafts: z.array(sessionCraftSchema).default([]),
+  /** Names and icons for items in snapshots, trades and crafts that aren't in `itemChanges`. */
+  itemRefs: z.array(itemRefSchema).default([])
+}
 
 export const walletSessionSchema = z.object({
   id: walletSessionIdSchema,
@@ -37,19 +65,14 @@ export const walletSessionSchema = z.object({
   endedAt: z.string(),
   /** Only currencies whose balance changed, in wallet order with coin first. */
   changes: z.array(walletChangeSchema),
-  /** Null when items weren't tracked for this session. */
-  itemChanges: itemChangesSchema.nullable().default(null),
-  /** Prices of the changed items when the session stopped; absent for older sessions or when prices failed. */
-  itemValues: itemValuesSchema.optional()
+  ...sessionDetailFields
 })
 
 /** What changed so far in the running session. */
 export const walletSessionPreviewSchema = z.object({
   fetchedAt: z.string(),
   changes: z.array(walletChangeSchema),
-  itemChanges: itemChangesSchema.nullable(),
-  /** Current prices of the changed items; absent when they could not be fetched. */
-  itemValues: itemValuesSchema.optional()
+  ...sessionDetailFields
 })
 
 export const walletSessionStateSchema = z.object({
@@ -60,10 +83,15 @@ export const walletSessionStateSchema = z.object({
 
 export type WalletBalances = z.infer<typeof walletBalancesSchema>
 export type WalletChange = z.infer<typeof walletChangeSchema>
+export type SessionStateSnapshot = z.infer<typeof sessionStateSnapshotSchema>
 export type ActiveWalletSession = z.infer<typeof activeWalletSessionSchema>
 export type WalletSession = z.infer<typeof walletSessionSchema>
 export type WalletSessionState = z.infer<typeof walletSessionStateSchema>
 export type WalletSessionPreview = z.infer<typeof walletSessionPreviewSchema>
+/** What a stopped session stores besides its ID and times. */
+export type SessionResult = Omit<WalletSession, 'id' | 'startedAt' | 'endedAt'>
+/** A stored session or the running one's preview, with `endedAt` as "now" while it runs. */
+export type SessionDetails = SessionResult & Pick<WalletSession, 'startedAt' | 'endedAt'>
 
 export const EMPTY_WALLET_SESSION_STATE: WalletSessionState = { active: null, history: [] }
 
@@ -94,48 +122,19 @@ export function changeDelta(change: Readonly<WalletChange>): number {
   return change.after - change.before
 }
 
-/** Ends the active session with the balances in `currencies`, keeping at most `MAX_WALLET_SESSIONS`. */
+/** Ends the active session with `result`, keeping at most `MAX_WALLET_SESSIONS`. */
 export function completeSession(
   state: Readonly<WalletSessionState>,
-  currencies: readonly WalletCurrency[],
-  itemChanges: ItemChanges | null,
-  endedAt: string,
-  itemValues?: ItemValues
+  result: Readonly<SessionResult>,
+  endedAt: string
 ): WalletSessionState {
   if (!state.active) return state
-  const session: WalletSession = {
-    id: state.active.id,
-    startedAt: state.active.startedAt,
-    endedAt,
-    changes: diffWallet(state.active.startBalances, currencies),
-    itemChanges,
-    ...(itemValues ? { itemValues } : {})
-  }
+  const session: WalletSession = { id: state.active.id, startedAt: state.active.startedAt, endedAt, ...result }
   return { active: null, history: [session, ...state.history].slice(0, MAX_WALLET_SESSIONS) }
 }
 
 /** Wallet plus item changes, e.g. for a session's summary line. */
 export function countSessionChanges(session: Readonly<Pick<WalletSession, 'changes' | 'itemChanges'>>): number {
   const { changes, itemChanges } = session
-  return changes.length + (itemChanges ? itemChanges.inventory.length + itemChanges.materials.length : 0)
-}
-
-export interface SessionValue {
-  /** Change in coin, in copper. */
-  coin: number
-  /** Net value of the item changes; null when items weren't tracked or couldn't be priced. */
-  items: number | null
-  total: number
-}
-
-/** Coin plus the value of looted (and used-up) items, priced with `mode`. */
-export function summarizeSessionValue(
-  session: Readonly<Pick<WalletSession, 'changes' | 'itemChanges' | 'itemValues'>>,
-  mode: ValuationMode
-): SessionValue {
-  const coinChange = session.changes.find((change) => change.id === COIN_CURRENCY_ID)
-  const coin = coinChange ? changeDelta(coinChange) : 0
-  const items =
-    session.itemChanges && session.itemValues ? valueItemChanges(session.itemChanges, session.itemValues, mode).itemTotal : null
-  return { coin, items, total: coin + (items ?? 0) }
+  return changes.length + (itemChanges ? allItemChanges(itemChanges).length : 0)
 }

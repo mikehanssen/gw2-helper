@@ -20,6 +20,7 @@ import {
   characterQuestsSchema,
   charactersSchema,
   currenciesSchema,
+  deliverySchema,
   errorBodySchema,
   guildSchema,
   itemAttributeDetailsSchema,
@@ -36,6 +37,8 @@ import {
   professionsSchema,
   questsSchema,
   raidsSchema,
+  recipeIdsSchema,
+  recipesSchema,
   sharedInventorySchema,
   skillsSchema,
   specializationsSchema,
@@ -43,6 +46,7 @@ import {
   storySeasonsSchema,
   traitsSchema,
   tokenInfoSchema,
+  transactionsSchema,
   walletSchema,
   wizardsVaultProgressSchema
 } from '@main/gw2/gw2-schemas.ts'
@@ -57,6 +61,7 @@ import type {
   BackstoryAnswer,
   BackstoryQuestion,
   CurrencyDefinition,
+  Delivery,
   Gw2Account,
   Gw2Character,
   Guild,
@@ -75,12 +80,14 @@ import type {
   Profession,
   Quest,
   Raid,
+  Recipe,
   Skill,
   Specialization,
   Story,
   StorySeason,
   TokenInfo,
   Trait,
+  Transaction,
   WalletEntry,
   WizardsVaultProgress
 } from '@main/gw2/gw2-schemas.ts'
@@ -90,6 +97,11 @@ import { chunk } from '@shared/collections.ts'
 const GW2_API_BASE_URL = 'https://api.guildwars2.com/v2'
 const REQUEST_TIMEOUT_MS = DEFAULT_REQUEST_TIMEOUT_MS
 const SCHEMA_VERSION = 'latest'
+/** Largest page the Trading Post transaction endpoints serve. */
+export const TRANSACTION_PAGE_SIZE = 200
+
+export type TransactionSide = 'buys' | 'sells'
+export type TransactionState = 'current' | 'history'
 /** Maximum IDs per request on bulk endpoints such as /v2/items. */
 const BULK_PAGE_SIZE = 200
 /** Pages fetched at once; the full achievement list is ~40 pages and the API rate-limits bursts. */
@@ -200,6 +212,14 @@ export interface Gw2Client {
   getItemStats: (ids: readonly number[]) => Promise<ItemStatDefinition[]>
   /** Public guild name and tag. */
   getGuild: (guildId: string) => Promise<Guild>
+  /** Coins and items waiting in the Trading Post delivery box; needs the `tradingpost` scope. */
+  getDelivery: (apiKey: string) => Promise<Delivery>
+  /** One page of open (`current`) or filled (`history`) orders, newest first; needs the `tradingpost` scope. */
+  getTransactions: (apiKey: string, state: TransactionState, side: TransactionSide, page: number) => Promise<Transaction[]>
+  /** Public IDs of the recipes that craft the item. */
+  searchRecipesByOutput: (itemId: number) => Promise<number[]>
+  /** Public recipe definitions, fetched in pages of 200. */
+  getRecipes: (ids: readonly number[]) => Promise<Recipe[]>
 }
 
 /** Most issues share a cause, so a few are enough to diagnose a schema change. */
@@ -379,6 +399,16 @@ export function createGw2Client(fetchImpl: typeof fetch = fetch): Gw2Client {
     getProfessions: () => get(fetchImpl, '/professions?ids=all', null, professionsSchema),
     getItemAttributeDetails: (itemIds) => getPaged(fetchImpl, '/items', itemIds, itemAttributeDetailsSchema),
     getItemStats: (ids) => getPaged(fetchImpl, '/itemstats', ids, itemStatDefinitionsSchema),
-    getGuild: (guildId) => get(fetchImpl, `/guild/${encodeURIComponent(guildId)}`, null, guildSchema)
+    getGuild: (guildId) => get(fetchImpl, `/guild/${encodeURIComponent(guildId)}`, null, guildSchema),
+    getDelivery: (apiKey) => authorizedGet(fetchImpl, '/commerce/delivery', apiKey, deliverySchema),
+    getTransactions: (apiKey, state, side, page) =>
+      authorizedGet(
+        fetchImpl,
+        `/commerce/transactions/${state}/${side}?page=${page}&page_size=${TRANSACTION_PAGE_SIZE}`,
+        apiKey,
+        transactionsSchema
+      ),
+    searchRecipesByOutput: (itemId) => get(fetchImpl, `/recipes/search?output=${itemId}`, null, recipeIdsSchema),
+    getRecipes: (ids) => getPaged(fetchImpl, '/recipes', ids, recipesSchema)
   }
 }

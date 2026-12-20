@@ -291,3 +291,122 @@
   text-align: right;
   white-space: nowrap;
 }
+
+.session-craft-inputs {
+  max-width: 45%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Session timeline */
+.session-chart {
+  margin: 0;
+}
+
+.session-chart svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.session-chart polyline {
+  fill: none;
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+
+.session-chart circle {
+  stroke: none;
+}
+
+.session-chart-zero {
+  stroke: var(--border-strong);
+  stroke-dasharray: 4 4;
+}
+
+.session-chart-axis {
+  fill: var(--text-faint);
+  font-size: 11px;
+}
+
+.session-chart-line--earned {
+  --series: var(--accent);
+}
+
+.session-chart-line--outgoing {
+  --series: var(--gold);
+}
+
+.session-chart-line--net {
+  --series: var(--done);
+}
+
+.session-chart g polyline {
+  stroke: var(--series);
+}
+
+.session-chart g circle {
+  fill: var(--series);
+}
+
+.session-chart-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  margin-top: 4px;
+  color: var(--text-muted);
+}
+
+.session-chart-key {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.session-chart-swatch {
+  width: 12px;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--series);
+}
+
+.session-snapshots > summary {
+  cursor: pointer;
+}
+
+.session-snapshot-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.session-snapshot-row {
+  display: grid;
+  grid-template-columns: 64px minmax(90px, auto) minmax(90px, auto) 1fr auto;
+  align-items: baseline;
+  gap: 10px;
+  padding: 4px 0;
+  border-bottom: 1px solid var(--divider);
+  cursor: pointer;
+  font-variant-numeric: tabular-nums;
+}
+
+.session-snapshot-time {
+  font-weight: 600;
+}
+
+.session-snapshot-body {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px 0 10px 16px;
+}
+
+@media (max-width: 640px) {
+  .session-snapshot-row {
+    grid-template-columns: 56px 1fr 1fr;
+  }
+}

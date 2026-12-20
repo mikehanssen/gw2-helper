@@ -18,6 +18,8 @@ interface WalletSessionContextValue {
   stop: () => Promise<WalletSession | null>
   discard: () => Promise<void>
   remove: (sessionId: string) => Promise<void>
+  /** Reads the stored sessions again, e.g. after an import added some. */
+  reload: () => void
   /** How looted items are priced in every session view; remembered across launches. */
   valuationMode: ValuationMode
   setValuationMode: (mode: ValuationMode) => void
@@ -32,6 +34,9 @@ export function WalletSessionProvider({ accountId, children }: Readonly<{ accoun
   const [error, setError] = useState<string | null>(null)
   const [valuationMode, setStoredValuationMode] = useState<ValuationMode>(readStoredValuationMode)
 
+  // Bumped by `reload`, so the effect below reads the sessions again for the same account.
+  const [loadCount, setLoadCount] = useState(0)
+
   useEffect(() => {
     let isCurrent = true
     window.gwHelper.wallet
@@ -45,7 +50,11 @@ export function WalletSessionProvider({ accountId, children }: Readonly<{ accoun
     return () => {
       isCurrent = false
     }
-  }, [accountId])
+  }, [accountId, loadCount])
+
+  const reload = useCallback(() => {
+    setLoadCount((count) => count + 1)
+  }, [])
 
   const run = useCallback(async (action: () => Promise<IpcResult<WalletSessionState>>) => {
     setIsBusy(true)
@@ -88,8 +97,8 @@ export function WalletSessionProvider({ accountId, children }: Readonly<{ accoun
   }, [])
 
   const value = useMemo(
-    () => ({ state, isBusy, error, start, stop, discard, remove, valuationMode, setValuationMode }),
-    [state, isBusy, error, start, stop, discard, remove, valuationMode, setValuationMode]
+    () => ({ state, isBusy, error, start, stop, discard, remove, reload, valuationMode, setValuationMode }),
+    [state, isBusy, error, start, stop, discard, remove, reload, valuationMode, setValuationMode]
   )
   return <WalletSessionContext value={value}>{children}</WalletSessionContext>
 }

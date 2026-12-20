@@ -47,7 +47,9 @@ const api: GwHelperApi = {
     getSessionPreview: (input) => ipcRenderer.invoke(IPC_CHANNELS.walletSessionPreview, input),
     stopSession: (accountId) => ipcRenderer.invoke(IPC_CHANNELS.walletSessionStop, accountId),
     discardSession: (accountId) => ipcRenderer.invoke(IPC_CHANNELS.walletSessionDiscard, accountId),
-    removeSession: (input) => ipcRenderer.invoke(IPC_CHANNELS.walletSessionRemove, input)
+    removeSession: (input) => ipcRenderer.invoke(IPC_CHANNELS.walletSessionRemove, input),
+    exportAllSessions: (input) => ipcRenderer.invoke(IPC_CHANNELS.walletSessionsExport, input),
+    importSessions: () => ipcRenderer.invoke(IPC_CHANNELS.walletSessionsImport)
   },
   minis: {
     getOverview: (input) => ipcRenderer.invoke(IPC_CHANNELS.minisOverview, input)
