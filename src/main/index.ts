@@ -97,6 +97,13 @@ import type { WikiPanel } from '@main/wiki/wiki-panel.ts'
 import { registerUpdateHandlers } from '@main/ipc/register-update-handlers.ts'
 import { registerEventReminderHandlers } from '@main/ipc/register-event-reminder-handlers.ts'
 import { createFileAppSettingsRepository } from '@main/updates/app-settings-repository.ts'
+import { loadOnce } from '@main/cache/load-once.ts'
+import { createFileCalculatorStateRepository } from '@main/crafting/calculator-state-repository.ts'
+import { createCraftableItemSearch } from '@main/crafting/craftable-item-search.ts'
+import { createCraftingService } from '@main/crafting/crafting-service.ts'
+import { loadCustomRecipes } from '@main/crafting/custom-recipes-data.ts'
+import { createFileRecipeCatalogStore, createRecipeCatalog } from '@main/crafting/recipe-catalog.ts'
+import { registerCraftingHandlers } from '@main/ipc/register-crafting-handlers.ts'
 import { selectStrategyFactory } from '@main/updates/platform-strategy.ts'
 import { createUpdateService } from '@main/updates/update-service.ts'
 
@@ -116,6 +123,8 @@ const WALLET_SESSIONS_FILE_NAME = 'wallet-sessions.json'
 const ARCDPS_SETTINGS_FILE_NAME = 'arcdps-settings.json'
 const COMBAT_LOGS_FILE_NAME = 'combat-logs.json'
 const EVENT_REMINDERS_FILE_NAME = 'event-reminders.json'
+const CRAFTING_CALCULATOR_FILE_NAME = 'crafting-calculator.json'
+const RECIPE_CATALOG_FILE_NAME = 'recipe-catalog.json'
 /** Matches `appId` in electron-builder.yml; Windows only shows notifications for an app with this ID. */
 const APP_USER_MODEL_ID = 'com.gwhelper.app'
 const WINDOW_SIZE = { width: 1100, height: 720, minWidth: 820, minHeight: 560 }
@@ -342,6 +351,7 @@ app.whenReady().then(() => {
   const dashboardPreferences = createFileDashboardPreferencesRepository(join(userDataPath, DASHBOARD_FILE_NAME))
   const trackedAchievements = createFileTrackedAchievementsRepository(join(userDataPath, TRACKED_ACHIEVEMENTS_FILE_NAME))
   const notesRepository = createFileNotesRepository(join(userDataPath, NOTES_FILE_NAME))
+  const craftingStateRepository = createFileCalculatorStateRepository(join(userDataPath, CRAFTING_CALCULATOR_FILE_NAME))
   const mapCompletionRepository = createFileMapCompletionRepository(join(userDataPath, MAP_COMPLETION_FILE_NAME))
   const checklistRepository = createFileChecklistRepository(join(userDataPath, CHECKLISTS_FILE_NAME))
   const walletSessionRepository = createFileWalletSessionRepository(join(userDataPath, WALLET_SESSIONS_FILE_NAME))
@@ -373,7 +383,8 @@ app.whenReady().then(() => {
         notesRepository,
         mapCompletionRepository,
         checklistRepository,
-        walletSessionRepository
+        walletSessionRepository,
+        craftingStateRepository
       ]
       for (const store of stores) await store.delete(accountId)
     }
@@ -407,6 +418,21 @@ app.whenReady().then(() => {
   // One price cache for every feature that prices arbitrary items.
   const itemPriceService = createItemPriceService({ gw2Client })
   const loadItemValues = createItemValueLoader({ resolveItemDetails, priceService: itemPriceService })
+  const recipeCatalog = createRecipeCatalog({
+    gw2Client,
+    store: createFileRecipeCatalogStore(join(userDataPath, RECIPE_CATALOG_FILE_NAME)),
+    customRecipes: loadCustomRecipes()
+  })
+  const craftingService = createCraftingService({
+    catalog: recipeCatalog,
+    stateRepository: craftingStateRepository,
+    gw2Client,
+    getApiKey: accountService.getApiKey,
+    getInventoryIndex: inventoryService.getIndex,
+    getCurrencies: loadOnce(() => gw2Client.getCurrencies()),
+    priceService: itemPriceService,
+    resolveItemDetails
+  })
   const walletSessionService = createWalletSessionService({
     walletService,
     inventoryService,
@@ -488,6 +514,16 @@ app.whenReady().then(() => {
   registerKillproofHandlers(killproofService, isTrustedSender)
   registerDashboardHandlers({ accountService, preferencesRepository: dashboardPreferences }, isTrustedSender)
   registerNotesHandlers({ accountService, notesRepository }, isTrustedSender)
+  registerCraftingHandlers(
+    {
+      accountService,
+      stateRepository: craftingStateRepository,
+      craftingService,
+      searchItems: createCraftableItemSearch({ catalog: recipeCatalog, resolveItemDetails }),
+      saveTextFile
+    },
+    isTrustedSender
+  )
   registerCharacterHandlers({ accountService, charactersService, mapCompletionRepository }, isTrustedSender)
   registerAchievementHandlers(
     { accountService, achievementService, trackedRepository: trackedAchievements },

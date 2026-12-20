@@ -7,7 +7,10 @@ function recipe(id: number, outputItemId: number, ingredients: [number, number][
     id,
     output_item_id: outputItemId,
     output_item_count: outputCount,
-    ingredients: ingredients.map(([itemId, count]) => ({ type: 'Item', id: itemId, count }))
+    ingredients: ingredients.map(([itemId, count]) => ({ type: 'Item', id: itemId, count })),
+    disciplines: [],
+    min_rating: 0,
+    flags: []
   }
 }
 

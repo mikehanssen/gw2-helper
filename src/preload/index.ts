@@ -118,6 +118,13 @@ const api: GwHelperApi = {
     get: (accountId) => ipcRenderer.invoke(IPC_CHANNELS.notesGet, accountId),
     set: (input) => ipcRenderer.invoke(IPC_CHANNELS.notesSet, input)
   },
+  crafting: {
+    searchItems: (query) => ipcRenderer.invoke(IPC_CHANNELS.craftingSearchItems, query),
+    getState: (accountId) => ipcRenderer.invoke(IPC_CHANNELS.craftingGetState, accountId),
+    setState: (input) => ipcRenderer.invoke(IPC_CHANNELS.craftingSetState, input),
+    calculate: (input) => ipcRenderer.invoke(IPC_CHANNELS.craftingCalculate, input),
+    exportCsv: (input) => ipcRenderer.invoke(IPC_CHANNELS.craftingExportCsv, input)
+  },
   wiki: {
     open: (url) => ipcRenderer.invoke(IPC_CHANNELS.wikiOpen, url),
     close: () => ipcRenderer.invoke(IPC_CHANNELS.wikiClose),

@@ -13,6 +13,7 @@ export type Route =
   | { name: 'play-sessions' }
   | { name: 'minis' }
   | { name: 'materials' }
+  | { name: 'crafting-calculator' }
   | { name: 'legendary-armory' }
   | { name: 'mastery-points' }
   | { name: 'bank' }

@@ -40,6 +40,9 @@ import type {
   Weight
 } from '@shared/legendary/tracker-types.ts'
 import type { Notes, NoteKey } from '@shared/notes.ts'
+import type { CraftingExportSection } from '@shared/crafting/export.ts'
+import type { CalculatorState, CraftingResult } from '@shared/crafting/types.ts'
+import type { ItemRef } from '@shared/characters.ts'
 import type { UpdateState } from '@shared/updates.ts'
 import type { WikiArticle, WikiBounds, WikiSearchResult, WikiState } from '@shared/wiki.ts'
 
@@ -112,6 +115,11 @@ export const IPC_CHANNELS = {
   achievementsSetTracked: 'achievements:setTracked',
   notesGet: 'notes:get',
   notesSet: 'notes:set',
+  craftingSearchItems: 'crafting:searchItems',
+  craftingGetState: 'crafting:getState',
+  craftingSetState: 'crafting:setState',
+  craftingCalculate: 'crafting:calculate',
+  craftingExportCsv: 'crafting:exportCsv',
   charactersOverview: 'characters:overview',
   charactersDetail: 'characters:detail',
   charactersStoryJournal: 'characters:storyJournal',
@@ -303,6 +311,17 @@ export interface GwHelperApi {
     get: (accountId: string) => Promise<IpcResult<Notes>>
     /** Blank text removes the note. */
     set: (input: { accountId: string; key: NoteKey; text: string }) => Promise<IpcResult<Notes>>
+  }
+  /** Crafting calculator: recipe trees, costs and shopping lists for chosen items, with the page state saved per account. */
+  crafting: {
+    /** Items some recipe makes; the first search builds the recipe index (official + Mystic Forge + merchant). */
+    searchItems: (query: string) => Promise<IpcResult<ItemRef[]>>
+    getState: (accountId: string) => Promise<IpcResult<CalculatorState>>
+    setState: (input: { accountId: string; state: CalculatorState }) => Promise<IpcResult<CalculatorState>>
+    /** Calculates the saved state; `force` refetches owned items. */
+    calculate: (input: { accountId: string; force: boolean }) => Promise<IpcResult<CraftingResult>>
+    /** Asks where to save, then writes the section as CSV; null when the dialog was cancelled. */
+    exportCsv: (input: { accountId: string; section: CraftingExportSection }) => Promise<IpcResult<string | null>>
   }
   /** In-app wiki panel; only wiki.guildwars2.com URLs are accepted. */
   wiki: {

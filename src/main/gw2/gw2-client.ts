@@ -220,6 +220,8 @@ export interface Gw2Client {
   searchRecipesByOutput: (itemId: number) => Promise<number[]>
   /** Public recipe definitions, fetched in pages of 200. */
   getRecipes: (ids: readonly number[]) => Promise<Recipe[]>
+  /** Every public recipe ID (about 13,000). */
+  getAllRecipeIds: () => Promise<number[]>
 }
 
 /** Most issues share a cause, so a few are enough to diagnose a schema change. */
@@ -409,6 +411,7 @@ export function createGw2Client(fetchImpl: typeof fetch = fetch): Gw2Client {
         transactionsSchema
       ),
     searchRecipesByOutput: (itemId) => get(fetchImpl, `/recipes/search?output=${itemId}`, null, recipeIdsSchema),
-    getRecipes: (ids) => getPaged(fetchImpl, '/recipes', ids, recipesSchema)
+    getRecipes: (ids) => getPaged(fetchImpl, '/recipes', ids, recipesSchema),
+    getAllRecipeIds: () => get(fetchImpl, '/recipes', null, recipeIdsSchema)
   }
 }

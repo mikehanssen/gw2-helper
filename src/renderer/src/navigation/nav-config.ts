@@ -6,6 +6,7 @@ import {
   Flame,
   Gem,
   GraduationCap,
+  Hammer,
   History,
   House,
   Link,
@@ -126,6 +127,13 @@ export const NAV_GROUPS: readonly NavGroupConfig[] = [
         status: 'ready'
       },
       { id: 'materials', label: 'Materials', icon: Backpack, route: { name: 'materials' }, status: 'ready' },
+      {
+        id: 'crafting-calculator',
+        label: 'Crafting calculator',
+        icon: Hammer,
+        route: { name: 'crafting-calculator' },
+        status: 'ready'
+      },
       {
         id: 'legendary-armory',
         label: 'Legendary Armory',

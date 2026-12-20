@@ -366,7 +366,11 @@ export const recipesSchema = z.array(
     output_item_id: z.number().int(),
     output_item_count: z.number().int().positive(),
     /** `type` is Item, Currency or GuildUpgrade. */
-    ingredients: z.array(z.object({ type: z.string(), id: z.number().int(), count: z.number().int().positive() }))
+    ingredients: z.array(z.object({ type: z.string(), id: z.number().int(), count: z.number().int().positive() })),
+    disciplines: z.array(z.string()).default([]),
+    min_rating: z.number().int().nonnegative().default(0),
+    /** `LearnedFromItem` means a recipe sheet unlocks it; `AutoLearned` comes with the discipline. */
+    flags: z.array(z.string()).default([])
   })
 )
 

@@ -146,6 +146,7 @@ export function buildGw2Client(overrides: Partial<Gw2Client> = {}): Gw2Client {
     getTransactions: async () => [],
     searchRecipesByOutput: async () => [],
     getRecipes: async () => [],
+    getAllRecipeIds: async () => [],
     ...overrides
   }
 }
