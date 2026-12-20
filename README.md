@@ -12,6 +12,7 @@ npm run dev        # launch with hot reload
 npm run build      # production bundle in out/
 npm test           # unit tests (vitest)
 npm run typecheck
+npm run recipes:generate   # refresh the Mystic Forge + merchant recipe data from the wiki (~4 min)
 ```
 
 > If Electron fails with `Cannot read properties of undefined (reading 'whenReady')`, your shell has
@@ -94,6 +95,7 @@ this machine can't be opened offline.
 src/
   shared/     Zod schemas + IPC contract shared by all processes
     legendary/  Legendary armor seed data (verified GW2 IDs), check evaluator
+    crafting/   Recipe trees, craft-or-buy decisions, shopping list and steps; generated custom recipe data
   main/       Electron main process
     gw2/        GW2 API client and key/permission validation
     accounts/   Repository (JSON file), service, OS-keychain cipher
@@ -108,6 +110,7 @@ src/
     prices/     Trading Post prices per item, and item values for play sessions
     trading-post/ Delivery box, open orders and filled trades (play sessions)
     recipes/    Craft detection for play sessions (recipe lookups cached for the app's lifetime)
+    crafting/   Crafting calculator: recipe catalog (official + generated), item search, calculation service
     wallet/     Wallet overview, play sessions and the background snapshot scheduler
     updates/    Update service: electron-updater on Windows, GitHub release check on macOS; app settings repository
     storage/    Serialized, atomic JSON file store shared by the repositories
@@ -186,6 +189,22 @@ src/
   to **All items** to see every distinct item with its total count across tabs and which tabs hold it. Filter by
   name. The bank is fetched fresh each time the page opens (or on **Refresh**); item names and icons come from the
   shared item details cache. Item tiles open on the wiki panel.
+- **Crafting calculator** (sidebar › Account › Crafting calculator): pick one or more items (search covers every item
+  a recipe makes) and an amount to see the cost breakdown, a recipe tree (craft, buy or ignore each part; expand all,
+  best path, craft all, buy all), used owned materials, a shopping list, required disciplines and recipe sheets, and
+  numbered crafting steps. Options: buy-order or instant-buy prices, use own materials, daily cooldowns (craft or buy
+  the tradable items made from them), Mystic Forge promotions and reduce the amount by copies already owned. Each item
+  is crafted when that is cheaper than buying; with several recipes the cheapest crafting or Mystic Forge recipe wins
+  and merchants only fill in for items nothing else makes. Merchant currencies are shown separately, valued at
+  gw2efficiency's decision prices and compared with your wallet (`/v2/account/wallet`): a warning lists every currency
+  you are short of (e.g. Research Notes) and every item that can't be bought and has no known recipe. Recipes: the official `/v2/recipes` list (cached in `<userData>/recipe-catalog.json`
+  for 7 days), plus Mystic Forge recipes and merchant offers generated from the wiki into
+  `src/shared/crafting/data/custom-recipes.json` (`npm run recipes:generate`). Prices come from the shared 15-minute
+  Trading Post cache; owned items from the item search index (equipped gear never counts); unlocked recipes from
+  `/v2/account/recipes` and discipline ratings from `/v2/characters`. Items, options, overrides, expanded nodes and
+  checked rows are saved per account in `<userData>/crafting-calculator.json` (0600, deleted with the account), and the
+  last result stays in memory so reopening the page is instant. **Export to CSV** saves the shopping list or used
+  materials.
 - **Item worth** (Material storage, Bank and a character's Inventory): every stack shows what it is worth (on icon
   tiles, in the hover text), each category, tab or bag shows its subtotal, and the page shows the total in gold.
   Valued the same way as play sessions (instant sell, sell listing or vendor, after the 15% Trading Post fees;

@@ -1,4 +1,5 @@
 import { AchievementsProvider } from '@renderer/components/achievements/achievements-context.tsx'
+import { CraftingCalculatorProvider } from '@renderer/components/crafting/crafting-context.tsx'
 import { NotesProvider } from '@renderer/components/notes/notes-context.tsx'
 import { Sidebar } from '@renderer/components/shell/sidebar.tsx'
 import { OfflineBanner } from '@renderer/components/shell/offline-banner.tsx'
@@ -12,6 +13,7 @@ import { BankPage } from '@renderer/pages/bank-page.tsx'
 import { CharacterDetailPage } from '@renderer/pages/character-detail-page.tsx'
 import { CharactersPage } from '@renderer/pages/characters-page.tsx'
 import { CombatLogsPage } from '@renderer/pages/combat-logs-page.tsx'
+import { CraftingCalculatorPage } from '@renderer/pages/crafting-calculator-page.tsx'
 import { DragonResponseMissionsPage } from '@renderer/pages/dragon-response-missions-page.tsx'
 import { EventTimersPage } from '@renderer/pages/event-timers-page.tsx'
 import { GoalPage } from '@renderer/pages/goal-page.tsx'
@@ -53,6 +55,8 @@ function CurrentPage() {
       return <MinisPage />
     case 'materials':
       return <MaterialsPage />
+    case 'crafting-calculator':
+      return <CraftingCalculatorPage />
     case 'legendary-armory':
       return <LegendaryArmoryPage />
     case 'mastery-points':
@@ -96,17 +100,20 @@ export function AppShell() {
             <NotesProvider accountId={activeAccount.id}>
               <WalletSessionProvider accountId={activeAccount.id}>
                 <EventLootProvider accountId={activeAccount.id}>
-                  <WikiProvider>
-                    <div className="app-shell">
-                      <Sidebar />
-                      <main className="app-main">
-                        <TopBar />
-                        <OfflineBanner />
-                        <CurrentPage />
-                      </main>
-                      <WikiPanel />
-                    </div>
-                  </WikiProvider>
+                  {/* Keyed so a pending calculator edit is saved to the account it belongs to before switching. */}
+                  <CraftingCalculatorProvider key={activeAccount.id} accountId={activeAccount.id}>
+                    <WikiProvider>
+                      <div className="app-shell">
+                        <Sidebar />
+                        <main className="app-main">
+                          <TopBar />
+                          <OfflineBanner />
+                          <CurrentPage />
+                        </main>
+                        <WikiPanel />
+                      </div>
+                    </WikiProvider>
+                  </CraftingCalculatorProvider>
                 </EventLootProvider>
               </WalletSessionProvider>
             </NotesProvider>

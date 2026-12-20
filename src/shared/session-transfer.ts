@@ -93,7 +93,7 @@ export function toSessionsJson(accounts: readonly AccountSessions[], exportedAt:
 }
 
 /** Quoted, with a leading formula character neutralised so spreadsheets never run a cell as a formula. */
-function csvCell(value: string | number | boolean): string {
+export function csvCell(value: string | number | boolean): string {
   if (typeof value !== 'string') return String(value)
   const safe = /^[=+\-@\t\r]/.test(value) ? `'${value}` : value
   return `"${safe.replaceAll('"', '""')}"`

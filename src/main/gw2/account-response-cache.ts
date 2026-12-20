@@ -43,6 +43,7 @@ export function withAccountResponseCache(
     getCharacters: (apiKey) => shared('characters', apiKey, () => client.getCharacters(apiKey)),
     getWallet: (apiKey) => shared('wallet', apiKey, () => client.getWallet(apiKey)),
     getAccountAchievements: (apiKey) => shared('achievements', apiKey, () => client.getAccountAchievements(apiKey)),
-    getLegendaryArmory: (apiKey) => shared('legendaryarmory', apiKey, () => client.getLegendaryArmory(apiKey))
+    getLegendaryArmory: (apiKey) => shared('legendaryarmory', apiKey, () => client.getLegendaryArmory(apiKey)),
+    getAccountRecipes: (apiKey) => shared('recipes', apiKey, () => client.getAccountRecipes(apiKey))
   }
 }

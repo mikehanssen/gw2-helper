@@ -17,6 +17,7 @@ npm test                         # vitest run (all src/**/*.test.ts)
 npx vitest run src/main/wallet/wallet-service.test.ts   # one file
 npx vitest run -t "registerWalletHandlers"              # by test name
 npm run dist:mac / dist:win      # package locally into release/
+npm run recipes:generate         # regenerate Mystic Forge + merchant recipes from the wiki (crafting calculator)
 ```
 
 - If Electron fails with `Cannot read properties of undefined (reading 'whenReady')`, the shell has

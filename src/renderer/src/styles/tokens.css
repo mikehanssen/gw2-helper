@@ -41,6 +41,8 @@
 
   /* materials / currency */
   --gold: #e7b65c;
+  --coin-silver: #c6ccd6;
+  --coin-copper: #d08a5a;
 
   /* item rarity (in-game colours, Legendary lifted for contrast on dark surfaces) */
   --rarity-junk: #aaaaaa;
@@ -119,6 +121,8 @@
   --link-hover: #47299f;
 
   --gold: #9a6a0c;
+  --coin-silver: #6b7280;
+  --coin-copper: #9a5326;
 
   /* rarity colours darkened so they stay readable on light surfaces */
   --rarity-junk: #737373;

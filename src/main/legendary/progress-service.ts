@@ -67,7 +67,7 @@ async function settle<T>(
   }
 }
 
-function highestCraftingRatings(characters: readonly Gw2Character[]): Record<string, number> {
+export function highestCraftingRatings(characters: readonly Gw2Character[]): Record<string, number> {
   const ratings: Record<string, number> = {}
   for (const { discipline, rating } of characters.flatMap((character) => character.crafting)) {
     ratings[discipline] = Math.max(ratings[discipline] ?? 0, rating)
