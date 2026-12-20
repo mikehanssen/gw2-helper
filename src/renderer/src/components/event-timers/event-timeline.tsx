@@ -1,4 +1,4 @@
-import type { CSSProperties } from 'react'
+import type { CSSProperties, ReactNode } from 'react'
 import { Bell, BellRing, Check } from 'lucide-react'
 import { WikiLink } from '@renderer/components/wiki/wiki-link.tsx'
 import { formatClockTime } from '@renderer/lib/format.ts'
@@ -47,6 +47,8 @@ interface EventTimelineProps extends SegmentState {
   metas: readonly EventMeta[]
   range: TimelineWindow
   now: Date
+  /** Rendered above the axis and kept in view with it, e.g. the period navigation. */
+  controls?: ReactNode
 }
 
 function groupByCategory(metas: readonly EventMeta[]): ReadonlyArray<{ category: string; metas: EventMeta[] }> {
@@ -196,7 +198,8 @@ export function EventTimeline({
   lootedIds,
   isHidingLooted,
   remindedKeys,
-  onToggleReminder
+  onToggleReminder,
+  controls
 }: Readonly<EventTimelineProps>) {
   const nowMinutes = (now.getTime() - range.start.getTime()) / MS_PER_MINUTE
   const isNowVisible = nowMinutes >= 0 && nowMinutes <= range.totalMinutes
@@ -207,7 +210,10 @@ export function EventTimeline({
 
   return (
     <div className="timeline" style={style}>
-      <TimelineAxis range={range} now={now} />
+      <div className="timeline-sticky">
+        {controls}
+        <TimelineAxis range={range} now={now} />
+      </div>
       {groupByCategory(metas).map(({ category, metas: categoryMetas }) => (
         <section
           key={category}

@@ -93,6 +93,19 @@ export function isActive(occurrence: Readonly<EventOccurrence>, now: Date): bool
   return occurrence.start.getTime() <= now.getTime() && now.getTime() < occurrence.end.getTime()
 }
 
+/** World bosses that start at or after `now`, within `windowMinutes`, and pass `isIncluded`, earliest first. */
+export function upcomingWorldBosses(
+  metas: readonly EventMeta[],
+  now: Date,
+  windowMinutes: number,
+  isIncluded: (occurrence: Readonly<EventOccurrence>) => boolean = () => true
+): EventOccurrence[] {
+  const bosses = metas.filter((meta) => meta.isWorldBoss)
+  return upcomingOccurrences(bosses, now, windowMinutes).filter(
+    (occurrence) => occurrence.start.getTime() >= now.getTime() && isIncluded(occurrence)
+  )
+}
+
 /**
  * The first world boss that starts at or after `now` and passes `isIncluded`. Every boss spawns at least daily, so a
  * day ahead always has one unless the predicate excludes them all.
@@ -102,9 +115,7 @@ export function nextWorldBoss(
   now: Date,
   isIncluded: (occurrence: Readonly<EventOccurrence>) => boolean = () => true
 ): EventOccurrence | null {
-  const bosses = metas.filter((meta) => meta.isWorldBoss)
-  const upcoming = upcomingOccurrences(bosses, now, MINUTES_PER_DAY)
-  return upcoming.find((occurrence) => occurrence.start.getTime() >= now.getTime() && isIncluded(occurrence)) ?? null
+  return upcomingWorldBosses(metas, now, MINUTES_PER_DAY, isIncluded)[0] ?? null
 }
 
 export interface TimelineSpan {

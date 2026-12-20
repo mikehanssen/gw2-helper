@@ -6,7 +6,8 @@ import {
   nextWorldBoss,
   occurrencesBetween,
   timelineSpans,
-  upcomingOccurrences
+  upcomingOccurrences,
+  upcomingWorldBosses
 } from '@shared/event-timers/event-schedule.ts'
 import type { EventMeta } from '@shared/event-timers/event-schedule.ts'
 
@@ -108,6 +109,28 @@ describe('nextWorldBoss', () => {
 
   it('test_nextWorldBoss_noWorldBossMetas_returnsNull', () => {
     expect(nextWorldBoss([CROSSING_MIDNIGHT], utc('00:00'))).toBeNull()
+  })
+})
+
+describe('upcomingWorldBosses', () => {
+  it('test_upcomingWorldBosses_midSpawn_listsLaterBossesInOrder', () => {
+    const upcoming = upcomingWorldBosses(EVENT_METAS, utc('00:05'), 60)
+    const starts = upcoming.map((occurrence) => occurrence.start.getTime())
+    expect(upcoming.length).toBeGreaterThan(1)
+    expect(upcoming[0]?.segment.name).toBe('Svanir Shaman Chief')
+    expect(upcoming.every((occurrence) => occurrence.meta.isWorldBoss)).toBe(true)
+    expect(starts.every((start) => start >= utc('00:05').getTime() && start < utc('01:05').getTime())).toBe(true)
+    expect(starts).toEqual([...starts].sort((a, b) => a - b))
+  })
+
+  it('test_upcomingWorldBosses_predicate_excludesFilteredBosses', () => {
+    const upcoming = upcomingWorldBosses(
+      EVENT_METAS,
+      utc('00:05'),
+      60,
+      (occurrence) => occurrence.segment.name !== 'Svanir Shaman Chief'
+    )
+    expect(upcoming.map((occurrence) => occurrence.segment.name)).not.toContain('Svanir Shaman Chief')
   })
 })
 

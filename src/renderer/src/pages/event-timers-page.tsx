@@ -39,6 +39,34 @@ export function EventTimersPage() {
   const reminders = useEventReminders()
   const reminderSettings = reminders.resource.data?.settings
   const range = timelineWindow(now, periodOffset)
+  const periodNav = (
+    <div className="timeline-period-nav" role="group" aria-label="Time period">
+      <button
+        type="button"
+        className="btn btn--secondary btn--small"
+        onClick={() => setPeriodOffset((offset) => offset - 1)}
+      >
+        <ChevronLeft size={16} strokeWidth={2} aria-hidden="true" />
+        Earlier
+      </button>
+      <button
+        type="button"
+        className="btn btn--secondary btn--small"
+        onClick={() => setPeriodOffset(0)}
+        disabled={periodOffset === 0}
+      >
+        Now
+      </button>
+      <button
+        type="button"
+        className="btn btn--secondary btn--small"
+        onClick={() => setPeriodOffset((offset) => offset + 1)}
+      >
+        Later
+        <ChevronRight size={16} strokeWidth={2} aria-hidden="true" />
+      </button>
+    </div>
+  )
 
   return (
     <div className="page">
@@ -61,32 +89,6 @@ export function EventTimersPage() {
             Hide looted today
           </label>
         </div>
-        <div className="timeline-period-nav" role="group" aria-label="Time period">
-          <button
-            type="button"
-            className="btn btn--secondary btn--small"
-            onClick={() => setPeriodOffset((offset) => offset - 1)}
-          >
-            <ChevronLeft size={16} strokeWidth={2} aria-hidden="true" />
-            Earlier
-          </button>
-          <button
-            type="button"
-            className="btn btn--secondary btn--small"
-            onClick={() => setPeriodOffset(0)}
-            disabled={periodOffset === 0}
-          >
-            Now
-          </button>
-          <button
-            type="button"
-            className="btn btn--secondary btn--small"
-            onClick={() => setPeriodOffset((offset) => offset + 1)}
-          >
-            Later
-            <ChevronRight size={16} strokeWidth={2} aria-hidden="true" />
-          </button>
-        </div>
       </header>
 
       <LoadError subject="today's looted bosses and chests" error={loot.error} hasData={loot.data !== null} />
@@ -104,6 +106,7 @@ export function EventTimersPage() {
         isHidingLooted={isHidingLooted}
         remindedKeys={reminders.remindedKeys}
         onToggleReminder={reminders.setReminded}
+        controls={periodNav}
       />
     </div>
   )

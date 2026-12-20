@@ -222,7 +222,9 @@ src/
   `shared/event-timers/event-metas.ts`, checked against `/v2/worldbosses` and `/v2/mapchests`, and events without an
   ID stay timer-only. Cached for 5 minutes and never past daily reset (00:00 UTC). **Hide looted today** (saved in
   this browser profile) hides them on the timeline and in the top bar's "Next boss". If the loot can't be loaded the
-  timer still shows, with a note.
+  timer still shows, with a note. **Earlier** / **Now** / **Later** stay pinned above the timeline while scrolling.
+- **Next boss** (top bar): the next world boss and a countdown. Click it for every world boss spawning in the next
+  3 hours, with spawn time, countdown and a copyable waypoint, plus a link to the World bosses page.
 - **Event reminders:** the bell on any timer segment asks for a desktop notification before it starts. The scheduler
   runs in the main process every 30 seconds, so reminders fire while the window is minimised or in the background,
   but not when the app is closed. Events the active account already looted today don't ring. Clicking the
